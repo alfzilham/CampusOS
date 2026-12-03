@@ -1,0 +1,17 @@
+node_modules
+.next
+next-env.d.ts
+*.tsbuildinfo
+
+# Agents
+graphify-out/
+.claude/
+.agents/
+.python-version
+main.py
+pyproject.toml
+uv.lock
+.venv
+
+# Backups
+*.bak
