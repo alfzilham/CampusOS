@@ -5,6 +5,7 @@ import "package:go_router/go_router.dart";
 import "../../features/auth/presentation/auth_controller.dart";
 import "../../features/auth/presentation/login_screen.dart";
 import "../../features/academic/presentation/academic_screen.dart";
+import "../../features/learning_tools/presentation/study_tools_screen.dart";
 import "../../features/home/presentation/home_screen.dart";
 import "../../features/classes/presentation/classes_screen.dart";
 import "../../features/chat/presentation/chat_screen.dart";
@@ -72,6 +73,18 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: ":moduleSlug",
                 builder: (context, state) => AcademicModuleScreen(
                   slug: state.pathParameters["moduleSlug"]!,
+                ),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: "/app/alat-belajar",
+            builder: (context, state) => const StudyToolsScreen(),
+            routes: [
+              GoRoute(
+                path: ":toolId",
+                builder: (context, state) => StudyToolScreen(
+                  toolId: state.pathParameters["toolId"]!,
                 ),
               ),
             ],
@@ -376,6 +389,16 @@ class MoreScreen extends ConsumerWidget {
               subtitle: const Text("Contoh pesan dengan teman sekelas"),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push("/app/obrolan"),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.auto_awesome_outlined),
+              title: const Text("Alat belajar"),
+              subtitle: const Text("Pratinjau statis tanpa AI"),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push("/app/alat-belajar"),
             ),
           ),
           const SizedBox(height: 8),
