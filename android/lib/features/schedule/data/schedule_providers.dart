@@ -4,6 +4,7 @@ import "../../../core/config/campus_datetime.dart";
 import "../../../core/providers.dart";
 import "../../auth/presentation/auth_controller.dart";
 import "../../home/data/home_repository.dart";
+import "../../home/domain/campus_models.dart";
 import "../domain/schedule_models.dart";
 import "schedule_repository.dart";
 
@@ -27,4 +28,14 @@ final scheduleTermsProvider = FutureProvider<List<ScheduleTerm>>((ref) {
 final scheduleCoursesProvider = FutureProvider.family<List<ScheduleCourse>, String>((ref, termId) {
   if (ref.watch(authControllerProvider).isDemo) return ScheduleRepository.demoCourses(termId);
   return ref.watch(scheduleRepositoryProvider).loadCourses(termId);
+});
+
+final scheduleWeekEventsProvider = FutureProvider.family<List<ScheduleEvent>, DateTime>((
+  ref,
+  weekStart,
+) {
+  if (ref.watch(authControllerProvider).isDemo) {
+    return ScheduleRepository.demoWeekEvents(weekStart.year, weekStart.month, weekStart.day);
+  }
+  return ref.watch(scheduleRepositoryProvider).loadWeek(weekStart);
 });
