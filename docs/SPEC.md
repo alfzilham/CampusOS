@@ -60,7 +60,7 @@ Perbarui tabel ini dan OpenAPI pada PR yang memigrasikan modul terkait.
 | Schedule screens | Complete (#26, PR #32 merged) | Android day and semester views use merged owner-scoped schedule APIs. |
 | Calendar | Complete (#37, PR #38 merged) | Uses the existing owner-scoped schedule events API; weekly date selection, agenda list, 48dp day controls, and full date semantics (#39, PR #40 merged). |
 | Task list and detail | Complete (#27, PR #31 merged) | Paginated read API; no write, comment, attachment, or submission API exists. |
-| Classes | Web list, detail, and archive views use owner-scoped reads; participant roster remains unavailable. | `GET /api/v1/classes`, `/api/v1/classes/{classId}`, and `GET /api/v1/tasks` (`schedule:read`, `tasks:read`) | Web migration in #12; class read foundation in #28; mobile views tracked separately. |
+| Classes | Complete in this change (#47, PR #51) | Android reads owner-scoped class list, detail, and archive data. Fictional attendance history is read-only in demo mode; no attendance API or check-in exists. |
 | Attendance/presensi | Blocked on owner policy and data model (#28) | No attendance history or action endpoint; official attendance actions remain out of scope. |
 | Notifications | Owner-scoped inbox list and read-state APIs are available; no producer or UI migration yet. | `GET /api/v1/notifications`, `PATCH /api/v1/notifications/{notificationId}`, `POST /api/v1/notifications/read-all` (`notifications:read`, `notifications:write`) | API foundation in #29; no notification source is configured. |
 | News | Blocked on approved source/editor policy (#29) | No list/detail endpoints; content source, editor, and publication policy remain TBD. | News screens remain fixture-backed in demo mode. |
