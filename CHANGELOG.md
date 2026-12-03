@@ -5,6 +5,7 @@ All notable changes to CampusOS are documented here. This project follows [Keep 
 ## [Unreleased]
 
 ### Added
+- Android role-gated Asisten lab schedule and read-only attendance previews for the fictional assistant demo.
 - Android app installation guidance covers Chrome home-screen steps and honest offline/update boundaries.
 - Android Sosial empty state hides all external accounts until official links are verified.
 - Android Alat belajar previews with local quiz/flashcards, static guidance, and explicit no-AI/no-upload boundaries.

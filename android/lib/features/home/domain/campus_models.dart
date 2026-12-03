@@ -28,6 +28,14 @@ class Profile {
     username: "2300000001",
     role: "student",
   );
+
+  static const demoAssistant = Profile(
+    id: "demo-assistant",
+    name: "Asisten Demo",
+    email: "asisten.demo@contoh.id",
+    username: "0000000002",
+    role: "assistant",
+  );
 }
 
 class CampusTask {

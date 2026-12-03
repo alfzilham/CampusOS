@@ -8,6 +8,9 @@ import "../../features/academic/presentation/academic_screen.dart";
 import "../../features/learning_tools/presentation/study_tools_screen.dart";
 import "../../features/social/presentation/social_screen.dart";
 import "../../features/installation/presentation/install_screen.dart";
+import "../../features/assistant_lab/data/assistant_role_provider.dart";
+import "../../features/assistant_lab/presentation/assistant_attendance_screen.dart";
+import "../../features/assistant_lab/presentation/assistant_schedule_screen.dart";
 import "../../features/home/presentation/home_screen.dart";
 import "../../features/classes/presentation/classes_screen.dart";
 import "../../features/chat/presentation/chat_screen.dart";
@@ -93,6 +96,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(path: "/app/sosial", builder: (context, state) => const SocialScreen()),
           GoRoute(path: "/app/install", builder: (context, state) => const InstallScreen()),
+          GoRoute(
+            path: "/app/asisten-lab/absensi",
+            builder: (context, state) => const AssistantAttendanceScreen(),
+          ),
+          GoRoute(
+            path: "/app/asisten-lab/jadwal",
+            builder: (context, state) => const AssistantScheduleScreen(),
+          ),
           GoRoute(path: "/app/absensi", builder: (context, state) => const AttendanceScreen()),
           GoRoute(
             path: "/app/berita",
@@ -295,6 +306,13 @@ class MoreScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authControllerProvider);
+    final assistant = ref
+        .watch(assistantRoleProvider)
+        .when(
+          data: (isAssistant) => isAssistant,
+          loading: () => false,
+          error: (error, stackTrace) => false,
+        );
     return Scaffold(
       appBar: AppBar(title: const Text("Lainnya")),
       body: ListView(
@@ -303,7 +321,13 @@ class MoreScreen extends ConsumerWidget {
           Card(
             child: ListTile(
               leading: const CircleAvatar(child: Icon(Icons.person_outline)),
-              title: Text(auth.isDemo ? "Mahasiswa Demo" : "Akun CampusOS"),
+              title: Text(
+                auth.isDemo && auth.demoRole == "assistant"
+                    ? "Asisten Demo"
+                    : auth.isDemo
+                    ? "Mahasiswa Demo"
+                    : "Akun CampusOS",
+              ),
               subtitle: Text(auth.isDemo ? "Mode demo fiktif" : "Profil akademik"),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push("/app/profil"),
@@ -374,6 +398,32 @@ class MoreScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
+          if (assistant) ...[
+            Text("ASISTEN LAB", style: Theme.of(context).textTheme.labelMedium),
+            const SizedBox(height: 8),
+            Card(
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.fact_check_outlined),
+                    title: const Text("Absensi asisten"),
+                    subtitle: const Text("Ringkasan presensi pendampingan"),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push("/app/asisten-lab/absensi"),
+                  ),
+                  const Divider(height: 1, indent: 56),
+                  ListTile(
+                    leading: const Icon(Icons.science_outlined),
+                    title: const Text("Jadwal asisten"),
+                    subtitle: const Text("Pertemuan praktikum yang didampingi"),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push("/app/asisten-lab/jadwal"),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
           Text("KELAS & KOMUNIKASI", style: Theme.of(context).textTheme.labelMedium),
           const SizedBox(height: 8),
           Card(

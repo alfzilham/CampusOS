@@ -37,7 +37,7 @@ class HomeRepository {
   }
 }
 
-HomeData demoHomeData() {
+HomeData demoHomeData({Profile profile = Profile.demo}) {
   final today = CampusDateTime.now();
   final startsAt = CampusDateTime.fromJakarta(
     year: today.year,
@@ -46,7 +46,7 @@ HomeData demoHomeData() {
     hour: 10,
   );
   return HomeData(
-    profile: Profile.demo,
+    profile: profile,
     tasks: CampusTask.demo,
     scheduleAvailable: true,
     events: [
