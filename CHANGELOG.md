@@ -5,6 +5,7 @@ All notable changes to CampusOS are documented here. This project follows [Keep 
 ## [Unreleased]
 
 ### Added
+- Android changelog provides searchable, filterable local prototype notes and clearly states that it is not synchronized with GitHub Releases.
 - Android documentation hub provides searchable offline guides for navigation, features, roles, and prototype boundaries.
 - Android role-gated Asisten lab schedule and read-only attendance previews for the fictional assistant demo.
 - Android app installation guidance covers Chrome home-screen steps and honest offline/update boundaries.

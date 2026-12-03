@@ -12,6 +12,7 @@ import "../../features/assistant_lab/data/assistant_role_provider.dart";
 import "../../features/assistant_lab/presentation/assistant_attendance_screen.dart";
 import "../../features/assistant_lab/presentation/assistant_schedule_screen.dart";
 import "../../features/documentation/presentation/documentation_screen.dart";
+import "../../features/changelog/presentation/changelog_screen.dart";
 import "../../features/home/presentation/home_screen.dart";
 import "../../features/classes/presentation/classes_screen.dart";
 import "../../features/chat/presentation/chat_screen.dart";
@@ -100,6 +101,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: "/app/dokumentasi",
             builder: (context, state) => const DocumentationScreen(),
+          ),
+          GoRoute(
+            path: "/app/changelog",
+            builder: (context, state) => const ChangelogScreen(),
           ),
           GoRoute(
             path: "/app/asisten-lab/absensi",
@@ -514,6 +519,14 @@ class MoreScreen extends ConsumerWidget {
                   subtitle: const Text("Panduan dan batasan fitur CampusOS"),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push("/app/dokumentasi"),
+                ),
+                const Divider(height: 1, indent: 56),
+                ListTile(
+                  leading: const Icon(Icons.history_rounded),
+                  title: const Text("Catatan perubahan"),
+                  subtitle: const Text("Ringkasan pembaruan aplikasi"),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push("/app/changelog"),
                 ),
                 const Divider(height: 1, indent: 56),
                 ListTile(
