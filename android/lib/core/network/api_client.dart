@@ -7,6 +7,7 @@ import "../../features/home/domain/campus_models.dart";
 import "../../features/classes/domain/campus_class.dart";
 import "../../features/schedule/domain/schedule_models.dart";
 import "../../features/notifications/domain/campus_notification.dart";
+import "../../features/academic/domain/academic_module.dart";
 
 class ApiClient {
   ApiClient({required this._dio});
@@ -125,6 +126,20 @@ class ApiClient {
     }
     return updated;
   }
+
+  Future<AcademicModulePage> getAcademicModulePage({int page = 1, int limit = 100}) async {
+    final response = await _dio.get<Object?>(
+      "/academic/modules",
+      queryParameters: {"page": page, "limit": limit},
+    );
+    return AcademicModulePage.fromEnvelope(_map(response.data));
+  }
+
+  Future<AcademicModule> getAcademicModule(String slug) async => AcademicModule.fromJson(
+    _dataMap(
+      await _dio.get<Object?>("/academic/modules/${Uri.encodeComponent(slug)}"),
+    ),
+  );
 
   static Object? _data(Object? payload) {
     if (payload is! Map) throw const AppError("Respons server tidak sesuai kontrak API.");

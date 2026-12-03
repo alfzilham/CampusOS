@@ -5,6 +5,7 @@ All notable changes to CampusOS are documented here. This project follows [Keep 
 ## [Unreleased]
 
 ### Added
+- Android MyAcademic hub and module placeholder pages, backed by the shared academic metadata API in server mode and clearly labeled fixtures in demo mode.
 - Android Media library with fictional file metadata, search, type filtering, and a non-downloadable example preview; server mode explains the missing media API.
 - Android Obrolan demo inbox, search, fictional contact compose, and session-only message threads; server mode explains that messaging APIs are not available.
 - Android Jelajah example catalogue grouped by Kelas Merdeka and SPADA, with search and explicit no-registration details.
