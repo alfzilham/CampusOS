@@ -80,7 +80,7 @@ export interface ScheduleEvent {
   endsAt?: Date;
   room?: string;
   source: string;
-  lastUpdatedAt: Date;
+  lastUpdatedAt?: Date;
   taskId?: string;
 }
 

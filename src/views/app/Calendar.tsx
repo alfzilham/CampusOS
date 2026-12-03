@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { CalendarX2, ChevronLeft, ChevronRight, FilterX, MapPin } from "lucide-react";
 import { Button, ButtonLink, IconButton } from "../../components/ui/Button";
 import { Card, EmptyState, ErrorState, PageHeader, Skeleton, SyncNote } from "../../components/ui/display";
@@ -7,14 +7,15 @@ import { Dialog } from "../../components/ui/overlay";
 import { KindBadge, ScheduleViewLinks, SourceChip, StatusBadge, eventStatus, kindMeta } from "../../components/schedule/schedule";
 import { useDemo, useMockAction, useViewState } from "../../lib/demo";
 import { DEMO_NOW, addDays, dayNum, longDate, plainDate, sameDay, time, weekStart, weekday, ymd } from "../../lib/format";
-import { courseById, courses, events, type EventKind, type ScheduleEvent } from "../../lib/fixtures";
+import { courses as fixtureCourses, events as fixtureEvents, type EventKind } from "../../lib/fixtures";
+import { fetchCalendarData, type CalendarCourse, type CalendarEvent } from "../../lib/calendar-data";
 
 const START = 7, END = 18, HOUR = 56; // grid 07:00–18:00, px per hour
 const KINDS: EventKind[] = ["kuliah", "praktikum", "tugas"];
 const hoursOf = (d: Date) => Number(time(d).slice(0, 2)) + Number(time(d).slice(3, 5)) / 60;
 
 /** Greedy lanes so overlapping sessions sit side by side. shortcut: lane count is per day, not per overlap cluster; fine for a demo week. */
-function lanes(list: ScheduleEvent[]) {
+function lanes(list: CalendarEvent[]) {
   const ends: number[] = [];
   const lane = new Map<string, number>();
   for (const e of [...list].sort((a, b) => +a.startsAt - +b.startsAt)) {
@@ -32,36 +33,104 @@ function rangeLabel(s: Date, e: Date) {
 
 export default function Calendar() {
   const view = useViewState();
-  const { toast, markSynced } = useDemo();
+  const { toast, markSynced, demoMode, authReady, user } = useDemo();
   const mock = useMockAction();
   const [weekOffset, setWeekOffset] = useState(0);
-  const [selected, setSelected] = useState(() => DEMO_NOW);
+  const [selected, setSelected] = useState(() => demoMode ? DEMO_NOW : new Date());
   const [course, setCourse] = useState("all");
   const [kinds, setKinds] = useState<EventKind[]>(KINDS);
   const [mode, setMode] = useState<"agenda" | "minggu">(() => (typeof matchMedia !== "undefined" && matchMedia("(min-width: 1024px)").matches ? "minggu" : "agenda"));
-  const [open, setOpen] = useState<ScheduleEvent | null>(null);
+  const [open, setOpen] = useState<CalendarEvent | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [requestVersion, setRequestVersion] = useState(0);
+  const [remote, setRemote] = useState<{
+    key: string;
+    status: "ready" | "error";
+    events: CalendarEvent[];
+    courses: CalendarCourse[];
+  }>({ key: "", status: "error", events: [], courses: [] });
   const stripRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const base = addDays(weekStart(DEMO_NOW), weekOffset * 7);
+  const now = demoMode ? DEMO_NOW : new Date();
+  const base = addDays(weekStart(now), weekOffset * 7);
+  const to = addDays(base, 7);
+  const rangeKey = `${base.toISOString()}/${to.toISOString()}`;
+  const requestKey = `${rangeKey}/${requestVersion}`;
+  const remoteIsCurrent = remote.key === requestKey;
+
+  useEffect(() => {
+    if (demoMode || !authReady || !user) return;
+    const controller = new AbortController();
+    const [fromIso, toIso] = rangeKey.split("/") as [string, string];
+    void fetchCalendarData(new Date(fromIso), new Date(toIso), controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) setRemote({ key: requestKey, status: "ready", ...data });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setRemote({ key: requestKey, status: "error", events: [], courses: [] });
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setRefreshing(false);
+      });
+    return () => controller.abort();
+  }, [authReady, demoMode, rangeKey, requestKey, user]);
+
   const days = Array.from({ length: 7 }, (_, i) => addDays(base, i));
   const goWeek = (n: number) => {
     const next = n === 0 ? 0 : weekOffset + n;
     setWeekOffset(next);
-    setSelected(next === 0 ? DEMO_NOW : addDays(weekStart(DEMO_NOW), next * 7));
+    setSelected(next === 0 ? now : addDays(weekStart(now), next * 7));
   };
 
-  const weekEvents = view === "empty" ? [] : events.filter((e) => days.some((d) => sameDay(d, e.startsAt)));
+  const displayView = demoMode
+    ? view
+    : !authReady || !remoteIsCurrent || (remote.status === "ready" && refreshing)
+      ? "loading"
+      : remote.status === "error"
+        ? "error"
+        : "normal";
+  const sourceEvents: CalendarEvent[] = useMemo(
+    () => demoMode ? fixtureEvents : remoteIsCurrent ? remote.events : [],
+    [demoMode, remote.events, remoteIsCurrent],
+  );
+  const calendarCourses = useMemo(
+    () => demoMode
+      ? fixtureCourses.filter((item) => !item.archived).map(({ id, code, title }) => ({ id, code, title }))
+      : remoteIsCurrent ? remote.courses : [],
+    [demoMode, remote.courses, remoteIsCurrent],
+  );
+  const courseById = useMemo(() => {
+    const result = new Map(calendarCourses.map((item) => [item.id, item]));
+    for (const event of sourceEvents) {
+      if (event.kind !== "tugas" && !result.has(event.courseId)) {
+        result.set(event.courseId, { id: event.courseId, code: event.courseCode ?? event.courseId, title: event.title });
+      }
+    }
+    return result;
+  }, [calendarCourses, sourceEvents]);
+  const courseOptions = [...courseById.values()].sort((a, b) => a.code.localeCompare(b.code, "id"));
+  const weekEvents = displayView === "empty" ? [] : sourceEvents.filter((e) => days.some((d) => sameDay(d, e.startsAt)));
   const shown = weekEvents.filter((e) => kinds.includes(e.kind) && (course === "all" || e.courseId === course));
   const filtered = course !== "all" || kinds.length !== KINDS.length;
   const resetFilters = () => { setCourse("all"); setKinds(KINDS); };
   const onDay = (d: Date) => shown.filter((e) => sameDay(e.startsAt, d)).sort((a, b) => +a.startsAt - +b.startsAt);
 
-  const refresh = () => {
+  const refresh = async () => {
+    if (!demoMode) {
+      setRefreshing(true);
+      setRequestVersion((version) => version + 1);
+      return;
+    }
     setRefreshing(true);
-    mock(null).then(() => { markSynced(); toast("Kalender diperbarui (demo)", "success"); })
-      .catch(() => toast("Kalender belum dapat diperbarui. Periksa koneksi.", "error"))
-      .finally(() => setRefreshing(false));
+    try {
+      await mock(null);
+      markSynced();
+      toast("Kalender diperbarui (demo)", "success");
+    } catch {
+      toast("Kalender belum dapat diperbarui. Periksa koneksi.", "error");
+    } finally {
+      setRefreshing(false);
+    }
   };
 
   const stripKey = (e: KeyboardEvent, i: number) => {
@@ -75,7 +144,7 @@ export default function Calendar() {
   const toolbar = (
     <div className="mb-4 flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="secondary" onClick={() => goWeek(0)} disabled={weekOffset === 0 && sameDay(selected, DEMO_NOW)}>Hari ini</Button>
+        <Button variant="secondary" onClick={() => goWeek(0)} disabled={weekOffset === 0 && sameDay(selected, now)}>Hari ini</Button>
         <IconButton label="Minggu sebelumnya" onClick={() => goWeek(-1)}><ChevronLeft aria-hidden className="size-5" /></IconButton>
         <IconButton label="Minggu berikutnya" onClick={() => goWeek(1)}><ChevronRight aria-hidden className="size-5" /></IconButton>
         <h2 aria-live="polite" className="min-w-0 text-h3 font-bold tabular">{rangeLabel(days[0], days[6])}</h2>
@@ -83,7 +152,7 @@ export default function Calendar() {
       <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
         <Combobox
           label="Filter kelas" hideLabel className="md:w-64" value={course} onChange={setCourse}
-          options={[{ value: "all", label: "Semua kelas" }, ...courses.filter((c) => !c.archived).map((c) => ({ value: c.id, label: `${c.code} · ${c.title}` }))]}
+          options={[{ value: "all", label: "Semua kelas" }, ...courseOptions.map((c) => ({ value: c.id, label: `${c.code} · ${c.title}` }))]}
         />
         <div role="group" aria-label="Jenis acara" className="flex flex-wrap gap-1.5">
           {KINDS.map((k) => {
@@ -108,12 +177,12 @@ export default function Calendar() {
   );
 
   const header = <PageHeader title="Kalender" description="Kuliah, praktikum dan tenggat tugas dalam satu minggu." />;
-  if (view === "loading")
+  if (displayView === "loading")
     return <>{header}<ScheduleViewLinks current="kalender" />{toolbar}<div aria-busy="true"><span className="sr-only">Memuat kalender…</span><Skeleton className="h-[480px] rounded-lg" /></div></>;
-  if (view === "error")
-    return <>{header}<ScheduleViewLinks current="kalender" />{toolbar}<ErrorState onRetry={refresh} /></>;
+  if (displayView === "error")
+    return <>{header}<ScheduleViewLinks current="kalender" />{toolbar}<ErrorState title="Kalender belum dapat dimuat" onRetry={refresh}>{demoMode ? undefined : "Data kalender dari akun Anda belum tersedia. Periksa koneksi lalu coba lagi."}</ErrorState></>;
 
-  const evButton = (e: ScheduleEvent, cls: string, style?: CSSProperties) => (
+  const evButton = (e: CalendarEvent, cls: string, style?: CSSProperties) => (
     <button
       key={e.id} type="button" style={style} onClick={() => setOpen(e)}
       aria-label={`${e.title}, ${kindMeta[e.kind].label}, ${longDate(e.startsAt)} pukul ${time(e.startsAt)}${e.endsAt ? ` sampai ${time(e.endsAt)}` : ""}`}
@@ -129,7 +198,7 @@ export default function Calendar() {
     body = (
       <Card>
         <EmptyState icon={<CalendarX2 />} title="Tidak ada jadwal di minggu ini" action={<Button variant="secondary" onClick={() => goWeek(0)}>Kembali ke minggu ini</Button>}>
-          Data contoh tidak memuat kuliah, praktikum atau tenggat pada {rangeLabel(days[0], days[6])}.
+          {demoMode ? "Data contoh tidak memuat kuliah, praktikum atau tenggat" : "Tidak ada kuliah, praktikum atau tenggat"} pada {rangeLabel(days[0], days[6])}.
         </EmptyState>
       </Card>
     );
@@ -147,7 +216,7 @@ export default function Calendar() {
         <div className="grid min-w-[760px] grid-cols-[56px_repeat(7,minmax(0,1fr))]">
           <div className="border-b border-line" />
           {days.map((d) => {
-            const today = sameDay(d, DEMO_NOW);
+            const today = sameDay(d, now);
             return (
               <div key={+d} className={`border-b border-l border-line px-2 py-2 text-center ${today ? "bg-green-soft" : ""}`}>
                 <p className={`text-caption ${today ? "font-bold text-primary" : "text-muted"}`}>{weekday(d)}</p>
@@ -158,7 +227,7 @@ export default function Calendar() {
           })}
           <div className="flex items-start justify-end border-b border-line px-1.5 py-2 text-caption text-muted">Tenggat</div>
           {days.map((d) => (
-            <div key={+d} className={`flex min-h-12 flex-col gap-1 border-b border-l border-line p-1 ${sameDay(d, DEMO_NOW) ? "bg-green-soft/50" : ""}`}>
+            <div key={+d} className={`flex min-h-12 flex-col gap-1 border-b border-l border-line p-1 ${sameDay(d, now) ? "bg-green-soft/50" : ""}`}>
               {onDay(d).filter((e) => e.kind === "tugas").map((e) => evButton(e, "min-h-11 w-full"))}
             </div>
           ))}
@@ -172,8 +241,8 @@ export default function Calendar() {
           {days.map((d) => {
             const list = onDay(d).filter((e) => e.kind !== "tugas");
             const { lane, n } = lanes(list);
-            const today = sameDay(d, DEMO_NOW);
-            const nowTop = (hoursOf(DEMO_NOW) - START) * HOUR;
+            const today = sameDay(d, now);
+            const nowTop = (hoursOf(now) - START) * HOUR;
             return (
               <div key={+d} className={`relative border-l border-line ${today ? "bg-green-soft/40" : ""}`} style={{ height: (END - START) * HOUR }}>
                 {Array.from({ length: END - START }, (_, i) => <div key={i} aria-hidden className="absolute inset-x-0 border-t border-line/70" style={{ top: i * HOUR }} />)}
@@ -199,7 +268,7 @@ export default function Calendar() {
       <div className="max-w-[760px]">
         <ul className="mb-4 grid grid-cols-7 gap-1" aria-label="Pilih hari">
           {days.map((d, i) => {
-            const sel = sameDay(d, selected), today = sameDay(d, DEMO_NOW), n = onDay(d).length;
+            const sel = sameDay(d, selected), today = sameDay(d, now), n = onDay(d).length;
             return (
               <li key={+d}>
                 <button
@@ -228,8 +297,8 @@ export default function Calendar() {
                   <span className="w-14 shrink-0 text-label tabular"><span className="block font-bold">{time(e.startsAt)}</span>{e.endsAt && <span className="block text-muted">{time(e.endsAt)}</span>}</span>
                   <span className="min-w-0 flex-1 border-l border-line pl-4">
                     <span className="block font-semibold [overflow-wrap:anywhere]">{e.title}</span>
-                    <span className="block text-label text-muted">{courseById(e.courseId)?.code}{e.room ? ` · ${e.room}` : ""}</span>
-                    <span className="mt-2 flex flex-wrap gap-1.5"><KindBadge kind={e.kind} />{e.kind !== "tugas" && <StatusBadge status={eventStatus(e)} />}</span>
+                    <span className="block text-label text-muted">{e.courseCode ?? courseById.get(e.courseId)?.code}{e.room ? ` · ${e.room}` : ""}</span>
+                    <span className="mt-2 flex flex-wrap gap-1.5"><KindBadge kind={e.kind} />{e.kind !== "tugas" && <StatusBadge status={eventStatus(e, now, weekEvents)} />}</span>
                   </span>
                 </button>
               </li>
@@ -240,13 +309,15 @@ export default function Calendar() {
     );
   }
 
-  const c = open && courseById(open.courseId);
+  const c = open && (courseById.get(open.courseId) ?? (open.kind !== "tugas"
+    ? { id: open.courseId, code: open.courseCode ?? open.courseId, title: open.title }
+    : undefined));
   return (
     <>
       {header}
       <ScheduleViewLinks current="kalender" />
       {toolbar}
-      {view === "stale" && <div className="mb-4"><SyncNote stale onRefresh={refresh} refreshing={refreshing} /></div>}
+      {demoMode && displayView === "stale" && <div className="mb-4"><SyncNote stale onRefresh={refresh} refreshing={refreshing} /></div>}
       <div className="min-w-0">{body}</div>
 
       <div className="mt-4 flex flex-col gap-3 text-caption text-muted md:flex-row md:flex-wrap md:items-center md:justify-between">
@@ -255,16 +326,17 @@ export default function Calendar() {
             const m = kindMeta[k];
             return <li key={k} className="flex items-center gap-1.5"><span aria-hidden className={`h-4 w-3 rounded-sm border-l-4 ${m.bar}`} /><m.icon aria-hidden className="size-4" />{m.label}</li>;
           })}
-          {mode === "minggu" && <li className="flex items-center gap-1.5"><span aria-hidden className="h-0.5 w-4 bg-danger" />Waktu sekarang ({time(DEMO_NOW)})</li>}
+          {mode === "minggu" && <li className="flex items-center gap-1.5"><span aria-hidden className="h-0.5 w-4 bg-danger" />Waktu sekarang ({time(now)})</li>}
         </ul>
-        <p className="flex flex-wrap items-center gap-1.5">Sumber: {[...new Set(events.map((e) => e.source))].map((s) => <SourceChip key={s} source={s} />)}</p>
+        <p className="flex flex-wrap items-center gap-1.5">Sumber: {[...new Set(weekEvents.map((e) => e.source))].map((s) => <SourceChip key={s} source={s} />)}</p>
       </div>
-      {view !== "stale" && <div className="mt-3"><SyncNote onRefresh={refresh} refreshing={refreshing} /></div>}
+      {demoMode && displayView !== "stale" && <div className="mt-3"><SyncNote onRefresh={refresh} refreshing={refreshing} /></div>}
+      {!demoMode && <div className="mt-3 flex justify-end"><Button variant="tertiary" size="sm" onClick={refresh}>Perbarui kalender</Button></div>}
 
       <Dialog
         open={!!open} onClose={() => setOpen(null)} variant="sheet" size="sm"
         title={open?.title ?? ""}
-        footer={open && (
+        footer={demoMode && open && (
           open.kind === "tugas" && open.taskId
             ? <ButtonLink to={`/app/tugas/${open.taskId}`}>Buka tugas</ButtonLink>
             : <ButtonLink to={`/app/kelas/${open.courseId}`}>Buka kelas</ButtonLink>
