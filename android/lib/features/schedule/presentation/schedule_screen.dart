@@ -139,7 +139,7 @@ class ScheduleEventCard extends StatelessWidget {
               height: 66,
               margin: const EdgeInsets.only(right: 14),
               decoration: BoxDecoration(
-                color: CampusTheme.primary,
+                color: Theme.of(context).colorScheme.primary,
                 borderRadius: BorderRadius.circular(4),
               ),
             ),

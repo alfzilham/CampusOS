@@ -355,18 +355,18 @@ class _StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CampusColors>()!;
-    final (label, color) = switch (status) {
-      "done" => ("Selesai", CampusTheme.primary),
-      "assigned" => ("Ditugaskan", CampusTheme.yellow),
-      "not-submitted" => ("Belum dikumpulkan", CampusTheme.danger),
-      _ => ("Status tidak dikenal", colors.muted),
+    final (label, color, background) = switch (status) {
+      "done" => ("Selesai", colors.statusDone, colors.statusDoneFill),
+      "assigned" => ("Ditugaskan", colors.statusAssigned, colors.statusAssignedFill),
+      "not-submitted" => ("Belum dikumpulkan", colors.statusMissing, colors.statusMissingFill),
+      _ => ("Status tidak dikenal", colors.muted, colors.subtle),
     };
     return Semantics(
       label: "Status: $label",
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.13),
+          color: background,
           borderRadius: BorderRadius.circular(99),
         ),
         child: Text(

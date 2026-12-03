@@ -27,7 +27,7 @@ class AsyncPanel extends StatelessWidget {
             Icon(
               offline ? Icons.wifi_off_rounded : Icons.cloud_off_rounded,
               size: 36,
-              color: CampusTheme.primary,
+              color: Theme.of(context).colorScheme.primary,
             ),
             const SizedBox(height: 16),
             Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),
@@ -67,7 +67,7 @@ class EmptyPanel extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
     child: Column(
       children: [
-        Icon(icon, size: 36, color: CampusTheme.primary),
+        Icon(icon, size: 36, color: Theme.of(context).colorScheme.primary),
         const SizedBox(height: 12),
         Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 6),
