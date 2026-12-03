@@ -61,4 +61,5 @@ Perbarui tabel ini dan OpenAPI pada PR yang memigrasikan modul terkait.
 | Task list and detail | In progress (#27) | Read API exists; this mobile slice adds paginated list/detail; no write, comment, attachment, or submission API exists. |
 | Classes and attendance/presensi | Blocked on API (#28) | No class or attendance endpoints are in the current OpenAPI contract. |
 | Notifications and news | Blocked on API (#29) | No notification or news endpoints are in the current OpenAPI contract. |
-| Profile/settings and remaining web modules | Planned | Profile read is available; settings and remaining module APIs are TBD. |
+| Profile/settings | In progress (#33) | Profile uses merged `GET /api/v1/me`; appearance preference is local to the Android app. |
+| Remaining web modules | Planned | Their API coverage and role gates remain TBD. |

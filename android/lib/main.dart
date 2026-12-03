@@ -6,6 +6,7 @@ import "package:intl/intl.dart";
 import "core/router/app_router.dart";
 import "core/theme/campus_theme.dart";
 import "features/auth/presentation/auth_controller.dart";
+import "features/settings/data/appearance_controller.dart";
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,7 +26,7 @@ class CampusOSApp extends ConsumerWidget {
     debugShowCheckedModeBanner: false,
     theme: CampusTheme.light(),
     darkTheme: CampusTheme.dark(),
-    themeMode: ThemeMode.system,
+    themeMode: ref.watch(appearanceControllerProvider),
     locale: const Locale("id", "ID"),
     supportedLocales: const [Locale("id", "ID"), Locale("en", "US")],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
