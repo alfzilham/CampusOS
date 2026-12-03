@@ -1,0 +1,103 @@
+import { useState } from "react";
+import { BookOpen, Database, GraduationCap, HardDrive, Link2Off, School, Trash2 } from "lucide-react";
+import { PageHeader, Badge, Alert, SkeletonList, ErrorState, SyncNote } from "../../components/ui/display";
+import { Button } from "../../components/ui/Button";
+import { Dialog } from "../../components/ui/overlay";
+import { useDemo, useViewState } from "../../lib/demo";
+import { useRetry } from "../../components/more/useRetry";
+import { SignOutButton } from "../../components/more/rows";
+
+const sources = [
+  { id: "sim", name: "SIM Kuliah", icon: School, use: "jadwal, absensi, RPS dan kontrak kuliah" },
+  { id: "edlink", name: "EdLink", icon: BookOpen, use: "kelas, berita dan obrolan" },
+  { id: "classroom", name: "Google Classroom", icon: GraduationCap, use: "tugas, materi dan komentar" },
+];
+
+export default function Account() {
+  const view = useViewState();
+  const retry = useRetry();
+  const { toast, markSynced } = useDemo();
+  const [learn, setLearn] = useState<(typeof sources)[number] | null>(null);
+  const [wipe, setWipe] = useState(false);
+
+  const header = <PageHeader title="Kelola akun" description="Koneksi sumber data, privasi dan sesi di perangkat ini." />;
+  if (view === "loading") return <div className="mx-auto max-w-[800px]">{header}<SkeletonList rows={3} label="Memuat akun" /></div>;
+  if (view === "error") return <div className="mx-auto max-w-[800px]">{header}<ErrorState title="Status akun belum dapat dimuat" onRetry={retry} /></div>;
+
+  // Local-only action, so it works offline too.
+  const clear = () => { setWipe(false); toast("Data lokal dihapus (demo).", "success"); };
+
+  return (
+    <div className="mx-auto flex max-w-[800px] flex-col gap-8">
+      {header}
+      {view === "stale" && <SyncNote stale onRefresh={markSynced} />}
+
+      <section aria-labelledby="koneksi">
+        <h2 id="koneksi" className="text-h2 font-bold">Koneksi sumber data</h2>
+        <p className="mb-3 text-label text-muted">CampusOS belum terhubung ke sistem mana pun. Semua data yang tampil adalah data contoh.</p>
+        {view === "empty" ? (
+          <Alert tone="info" title="Belum ada sumber data yang dikenali">Daftar sumber data akan muncul setelah keputusan integrasi dibuat.</Alert>
+        ) : (
+          <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
+            {sources.map((s) => (
+              <li key={s.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+                <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-md bg-subtle text-primary"><s.icon className="size-5" /></span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-label font-semibold">{s.name}</p>
+                  <Badge className="mt-1 whitespace-normal py-0.5" icon={<Link2Off aria-hidden className="size-3.5 shrink-0" />}>Belum terhubung (keputusan integrasi belum dibuat)</Badge>
+                </div>
+                <Button variant="secondary" size="sm" className="self-start sm:self-center" onClick={() => setLearn(s)}>Pelajari<span className="sr-only"> tentang {s.name}</span></Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="privasi">
+        <h2 id="privasi" className="text-h2 font-bold">Privasi</h2>
+        <p className="mb-3 text-label text-muted">Yang disimpan di perangkat ini:</p>
+        <ul className="mb-4 flex flex-col gap-2">
+          <li className="flex gap-3 rounded-lg border border-line bg-surface p-4">
+            <Database aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />
+            <span className="text-label"><span className="font-semibold">Sesi demo.</span> Peran akun contoh yang sedang dipakai. Tidak ada kata sandi.</span>
+          </li>
+          <li className="flex gap-3 rounded-lg border border-line bg-surface p-4">
+            <HardDrive aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />
+            <span className="text-label"><span className="font-semibold">Preferensi tampilan.</span> Misalnya sidebar diciutkan, warna avatar dan kurangi gerakan.</span>
+          </li>
+        </ul>
+        <Button variant="secondary" icon={<Trash2 aria-hidden className="size-5" />} onClick={() => setWipe(true)}>Hapus data lokal</Button>
+      </section>
+
+      <section aria-labelledby="sesi" className="border-t border-line pt-6">
+        <h2 id="sesi" className="mb-3 text-h2 font-bold">Sesi</h2>
+        <SignOutButton />
+      </section>
+
+      <Dialog
+        open={!!learn}
+        onClose={() => setLearn(null)}
+        title={learn ? `Tentang ${learn.name}` : ""}
+        footer={<Button onClick={() => setLearn(null)}>Mengerti</Button>}
+      >
+        {learn && <>
+          <p className="text-body">Jika nanti terhubung, {learn.name} bisa menjadi sumber untuk {learn.use}.</p>
+          <p className="mt-3 text-body">Saat ini cara menghubungkannya belum diputuskan, jadi tidak ada tombol hubungkan. CampusOS tidak akan pernah meminta kata sandi {learn.name} Anda di halaman ini.</p>
+          <div className="mt-4"><Alert tone="warning" title="Jaga kata sandi Anda">Jangan memasukkan kata sandi akun kampus ke aplikasi yang tidak resmi.</Alert></div>
+        </>}
+      </Dialog>
+
+      <Dialog
+        open={wipe}
+        onClose={() => setWipe(false)}
+        size="sm"
+        title="Hapus data lokal?"
+        description="Preferensi tampilan di perangkat ini akan dikembalikan ke bawaan. Sesi demo tetap aktif."
+        footer={<>
+          <Button variant="secondary" onClick={() => setWipe(false)}>Batal</Button>
+          <Button variant="destructive" onClick={clear}>Hapus</Button>
+        </>}
+      />
+    </div>
+  );
+}
