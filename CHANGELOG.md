@@ -6,6 +6,7 @@ All notable changes to CampusOS are documented here. This project follows [Keep 
 
 ### Added
 - Android profile details and persisted system/light/dark appearance settings.
+- Android schedule views for today's classes and semester courses, backed by the schedule read API.
 - Android task list and read-only detail screens with API pagination and status filters.
 - Repository contribution, security, support, licensing, and environment documentation.
 - CampusOS brand assets and PWA icon variants.

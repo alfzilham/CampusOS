@@ -1,0 +1,46 @@
+import "package:campusos/core/theme/campus_theme.dart";
+import "package:campusos/features/home/domain/campus_models.dart";
+import "package:campusos/features/schedule/data/schedule_providers.dart";
+import "package:campusos/features/schedule/domain/schedule_models.dart";
+import "package:campusos/features/schedule/presentation/schedule_screen.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:material_ui/material_ui.dart";
+import "package:intl/date_symbol_data_local.dart";
+
+void main() {
+  testWidgets("today schedule displays localized event details", (tester) async {
+    await initializeDateFormatting("id_ID");
+    final event = ScheduleEvent(
+      id: "event-1",
+      courseId: "course-1",
+      title: "Pemrograman Dasar",
+      kind: "kuliah",
+      startsAt: DateTime.utc(2026, 12, 3, 3),
+      endsAt: DateTime.utc(2026, 12, 3, 4, 40),
+      room: "Ruang 204",
+      source: "seed",
+      courseCode: "IF101",
+      section: "A",
+      sks: 3,
+    );
+    final data = ScheduleTodayData(date: DateTime.utc(2026, 12, 3), events: [event]);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [scheduleTodayProvider.overrideWith((ref) => data)],
+        child: MaterialApp(
+          theme: CampusTheme.light(),
+          locale: const Locale("id", "ID"),
+          home: const ScheduleScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text("Pemrograman Dasar"), findsOneWidget);
+    expect(find.text("IF101 · Kelas A"), findsOneWidget);
+    expect(find.text("Ruang 204"), findsOneWidget);
+    expect(find.text("10:00"), findsOneWidget);
+  });
+}

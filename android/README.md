@@ -60,7 +60,7 @@ flutter test integration_test/ -d <emulator-id> --dart-define=CAMPUSOS_DEMO_MODE
 
 To install the debug APK on a running emulator use `flutter install`. Integration tests run against an Android emulator; `flutter test` covers unit, widget, and contract checks.
 
-Small and large emulator captures for task, profile, and settings screens are in `screenshots/`.
+Small and large emulator captures for task, schedule, profile, and settings screens are in `screenshots/`.
 
 ## Release signing
 
