@@ -2,7 +2,7 @@
 
 ## System overview
 
-CampusOS is a Next.js web app and a versioned REST API intended for the web client and a separate Flutter client. Demo UI remains fixture based. The server foundation provides shared web/mobile identity, profile reads, and owner-scoped read-only task and schedule endpoints. The task screens and calendar have not yet been migrated; the daily and semester schedule screens use the API in server mode.
+CampusOS is a Next.js web app and a versioned REST API intended for the web client and a separate Flutter client. Demo UI remains fixture based. The server foundation provides shared web/mobile identity, profile reads, and owner-scoped read-only task and schedule endpoints. In server mode, the web calendar reads schedule events and due tasks from the API; Android daily, semester, and weekly calendar views use owner-scoped APIs. Web task screens and remaining modules still use demo fixtures.
 
 ```mermaid
 flowchart LR
@@ -55,7 +55,7 @@ The PostgreSQL migrations are committed, but have not been applied to a database
 
 ## Mobile (Android)
 
-The Flutter project root is `android/`; it consumes profile, task, and schedule REST APIs using OAuth authorization code + PKCE and Bearer JWTs. The mobile schedule client uses the merged owner-scoped schedule endpoints. Feature code is organized by feature under `lib/features/`; shared routing, network, secure storage, configuration, theme, and errors live under `lib/core/`. API DTO fields follow `docs/openapi.yaml`; API responses are parsed through the documented `{ data, meta }` envelope. The app has an explicit local demo mode for fictional fixtures when the database is unavailable; it never treats demo actions or records as official.
+The Flutter project root is `android/`; it consumes profile, task, and schedule REST APIs using OAuth authorization code + PKCE and Bearer JWTs. The mobile schedule client uses the merged owner-scoped schedule endpoints. Feature code is organized by feature under `lib/features/`; shared routing, network, secure storage, configuration, theme, and errors live under `lib/core/`. API DTO fields follow `docs/openapi.yaml`; API responses are parsed through the documented `{ data, meta }` envelope. The app has an explicit local demo mode for fictional fixtures when the database is unavailable; it never treats demo actions or records as official. Light and dark Android themes use theme-specific semantic colors, with widget tests measuring text contrast against WCAG AA's 4.5:1 threshold.
 
 Dependencies are deliberately limited:
 
