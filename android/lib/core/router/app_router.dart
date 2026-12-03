@@ -6,6 +6,7 @@ import "../../features/auth/presentation/auth_controller.dart";
 import "../../features/auth/presentation/login_screen.dart";
 import "../../features/academic/presentation/academic_screen.dart";
 import "../../features/learning_tools/presentation/study_tools_screen.dart";
+import "../../features/social/presentation/social_screen.dart";
 import "../../features/home/presentation/home_screen.dart";
 import "../../features/classes/presentation/classes_screen.dart";
 import "../../features/chat/presentation/chat_screen.dart";
@@ -89,6 +90,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          GoRoute(path: "/app/sosial", builder: (context, state) => const SocialScreen()),
           GoRoute(path: "/app/absensi", builder: (context, state) => const AttendanceScreen()),
           GoRoute(
             path: "/app/berita",
@@ -441,6 +443,18 @@ class MoreScreen extends ConsumerWidget {
                   onTap: () => context.push("/app/pengaturan"),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text("BANTUAN", style: Theme.of(context).textTheme.labelMedium),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.share_outlined),
+              title: const Text("Sosial"),
+              subtitle: const Text("Tautan resmi CampusOS yang terverifikasi"),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push("/app/sosial"),
             ),
           ),
           const SizedBox(height: 24),

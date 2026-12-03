@@ -5,6 +5,7 @@ All notable changes to CampusOS are documented here. This project follows [Keep 
 ## [Unreleased]
 
 ### Added
+- Android Sosial empty state hides all external accounts until official links are verified.
 - Android Alat belajar previews with local quiz/flashcards, static guidance, and explicit no-AI/no-upload boundaries.
 - Android MyAcademic hub and module placeholder pages, backed by the shared academic metadata API in server mode and clearly labeled fixtures in demo mode.
 - Android Media library with fictional file metadata, search, type filtering, and a non-downloadable example preview; server mode explains the missing media API.
