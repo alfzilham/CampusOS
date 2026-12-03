@@ -71,6 +71,7 @@ Perbarui tabel ini dan OpenAPI pada PR yang memigrasikan modul terkait.
 | Media | Complete for demo (#72, PR #74) | Demo-only fictional file list with search, type filter, and non-downloadable preview. Server mode reports missing owner-scoped media API; tracked by API issue #73. |
 | MyAcademic | Complete (#75, PR #76) | Android reads the shared module catalog and detail metadata with `academic:read`; module pages remain explicit placeholders pending official integrations. |
 | Alat belajar | Complete (#77, PR #78) | Android implements static learning previews only; no AI, upload, persistence, or learning-tools API is used. |
+| Sosial | Complete (#79, PR #80) | Android shows an intentional empty state until official CampusOS accounts are verified; no unverified links or API are used. |
 | Notifications | Web inbox reads and updates owner-scoped API data in server mode; explicit demo mode uses fictional fixtures. | `GET /api/v1/notifications`, `PATCH /api/v1/notifications/{notificationId}`, `POST /api/v1/notifications/read-all` (`notifications:read`, `notifications:write`) | API in #29 and web migration in #4; no notification source is configured. |
 | News | Complete demo list/detail (#53, PR #55) | Fictional education examples only; campus news is empty and server mode explains the approved source/API gap tracked by #29. |
 | Profile/settings | Complete (#33, PR #34 merged) | Profile uses merged `GET /api/v1/me`; appearance preference is local to the Android app. |
