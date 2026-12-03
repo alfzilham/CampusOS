@@ -57,7 +57,7 @@ Perbarui tabel ini dan OpenAPI pada PR yang memigrasikan modul terkait.
 | Slice | Status | Catatan |
 |---|---|---|
 | Foundation, OAuth/PKCE, secure token refresh, profile/task reads, home shell | Complete (#24, PR #30 merged) |  |
-| Schedule screens | In progress (#26) | Android day and semester views use merged owner-scoped schedule APIs. |
+| Schedule screens | Complete (#26, PR #32 merged) | Android day and semester views use merged owner-scoped schedule APIs; calendar remains planned. |
 | Task list and detail | Complete (#27, PR #31 merged) | Paginated read API; no write, comment, attachment, or submission API exists. |
 | Classes and attendance/presensi | Blocked on API (#28) | No class or attendance endpoints are in the current OpenAPI contract. |
 | Notifications and news | Blocked on API (#29) | No notification or news endpoints are in the current OpenAPI contract. |
