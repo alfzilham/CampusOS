@@ -13,6 +13,7 @@ import "../../features/assistant_lab/presentation/assistant_attendance_screen.da
 import "../../features/assistant_lab/presentation/assistant_schedule_screen.dart";
 import "../../features/documentation/presentation/documentation_screen.dart";
 import "../../features/changelog/presentation/changelog_screen.dart";
+import "../../features/account/presentation/account_screen.dart";
 import "../../features/home/presentation/home_screen.dart";
 import "../../features/classes/presentation/classes_screen.dart";
 import "../../features/chat/presentation/chat_screen.dart";
@@ -161,6 +162,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(path: "/app/lainnya", builder: (context, state) => const MoreScreen()),
           GoRoute(path: "/app/profil", builder: (context, state) => const ProfileScreen()),
+          GoRoute(path: "/app/akun", builder: (context, state) => const AccountScreen()),
           GoRoute(
             path: "/app/pengaturan",
             builder: (context, state) => const SettingsScreen(),
@@ -491,6 +493,21 @@ class MoreScreen extends ConsumerWidget {
           Card(
             child: Column(
               children: [
+                ListTile(
+                  leading: const Icon(Icons.person_outline_rounded),
+                  title: const Text("Profil"),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push("/app/profil"),
+                ),
+                const Divider(height: 1, indent: 56),
+                ListTile(
+                  leading: const Icon(Icons.manage_accounts_outlined),
+                  title: const Text("Kelola akun"),
+                  subtitle: const Text("Koneksi sumber data, privasi, dan sesi"),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push("/app/akun"),
+                ),
+                const Divider(height: 1, indent: 56),
                 ListTile(
                   leading: const Icon(Icons.notifications_none_rounded),
                   title: const Text("Notifikasi"),
