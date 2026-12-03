@@ -5,6 +5,7 @@ import "package:go_router/go_router.dart";
 import "../../features/auth/presentation/auth_controller.dart";
 import "../../features/auth/presentation/login_screen.dart";
 import "../../features/home/presentation/home_screen.dart";
+import "../../features/classes/presentation/classes_screen.dart";
 import "../../features/schedule/presentation/calendar_screen.dart";
 import "../../features/profile/presentation/profile_screen.dart";
 import "../../features/settings/presentation/settings_screen.dart";
@@ -35,13 +36,27 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const ScheduleScreen(),
           ),
           GoRoute(path: "/app/kalender", builder: (context, state) => const CalendarScreen()),
+          GoRoute(path: "/app/absensi", builder: (context, state) => const AttendanceScreen()),
           GoRoute(
             path: "/app/kelas",
-            builder: (context, state) => const ModuleScreen(
-              title: "Kelas",
-              body: "Daftar kelas akan tersedia setelah API kelas ditambahkan.",
-              icon: Icons.menu_book_rounded,
-            ),
+            builder: (context, state) => const ClassesScreen(),
+            routes: [
+              GoRoute(path: "arsip", builder: (context, state) => const ArchivedClassesScreen()),
+              GoRoute(
+                path: ":classId",
+                builder: (context, state) => ClassDetailScreen(
+                  classId: state.pathParameters["classId"]!,
+                ),
+                routes: [
+                  GoRoute(
+                    path: "presensi",
+                    builder: (context, state) => ClassAttendanceScreen(
+                      classId: state.pathParameters["classId"]!,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
           GoRoute(
             path: "/app/tugas",
@@ -239,6 +254,16 @@ class MoreScreen extends ConsumerWidget {
               subtitle: const Text("Lihat agenda per tanggal"),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push("/app/kalender"),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.fact_check_outlined),
+              title: const Text("Absensi"),
+              subtitle: const Text("Ringkasan kehadiran per kelas"),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push("/app/absensi"),
             ),
           ),
           const SizedBox(height: 20),

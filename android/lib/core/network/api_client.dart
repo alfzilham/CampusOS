@@ -4,6 +4,7 @@ import "../config/app_config.dart";
 import "../errors/app_error.dart";
 import "../../features/auth/data/auth_service.dart";
 import "../../features/home/domain/campus_models.dart";
+import "../../features/classes/domain/campus_class.dart";
 import "../../features/schedule/domain/schedule_models.dart";
 
 class ApiClient {
@@ -36,6 +37,22 @@ class ApiClient {
 
   Future<CampusTask> getTask(String taskId) async =>
       CampusTask.fromJson(_dataMap(await _dio.get<Object?>("/tasks/$taskId")));
+
+  Future<CampusClassPage> getClassPage({
+    required bool archived,
+    int page = 1,
+    int limit = 100,
+  }) async {
+    final response = await _dio.get<Object?>(
+      "/classes",
+      queryParameters: {"page": page, "limit": limit, "archived": archived},
+    );
+    return CampusClassPage.fromEnvelope(_map(response.data));
+  }
+
+  Future<CampusClass> getClass(String classId) async => CampusClass.fromJson(
+    _dataMap(await _dio.get<Object?>("/classes/${Uri.encodeComponent(classId)}")),
+  );
 
   Future<List<ScheduleEvent>> getScheduleEvents({
     required DateTime from,
