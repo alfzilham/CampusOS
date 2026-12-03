@@ -8,6 +8,7 @@ All notable changes to CampusOS are documented here. This project follows [Keep 
 - Owner-scoped class list and detail read endpoints, including archived filtering and available meeting events.
 - Web class list, archive, and detail views use owner-scoped APIs in server mode; fictional data stays in demo mode and participant rosters remain unavailable.
 - Owner-scoped notification inbox list and read-state APIs with same-origin protection for cookie mutations and dedicated OAuth scopes.
+- Web notification inbox uses the owner-scoped API in server mode and keeps fictional notifications in explicit demo mode.
 - Web weekly calendar reads owner-scoped schedule events and due tasks in server mode while demo mode keeps fictional fixtures.
 - Android light/dark semantic colors with WCAG AA text contrast coverage.
 - Android calendar day controls meet the 48dp touch target and expose full date labels to assistive technology.
