@@ -8,6 +8,7 @@ import {
 import { useDemo, useViewState } from "../../lib/demo";
 import { academicModules, attendanceWindows, courseById, courses, events, news, terms } from "../../lib/fixtures";
 import { useTasks, type StoredTask } from "../../components/tasks/taskStore";
+import { useOwnedTasks } from "../../components/tasks/useOwnedTasks";
 import { DEMO_NOW, greeting, longDate, relative, sameDay, shortDate, time } from "../../lib/format";
 import { Badge, Card, DemoTag, EmptyState, ErrorState, SectionHeader, Skeleton, SyncNote } from "../../components/ui/display";
 import { ButtonLink } from "../../components/ui/Button";
@@ -76,9 +77,9 @@ function TodayHero({ empty }: { empty: boolean }) {
   );
 }
 
-function TaskRow({ t }: { t: StoredTask }) {
+function TaskRow({ t, now = DEMO_NOW, courseLabel }: { t: StoredTask; now?: Date; courseLabel?: string | null }) {
   const c = courseById(t.courseId);
-  const soon = t.dueAt && +t.dueAt - +DEMO_NOW < 48 * 3_600_000;
+  const soon = t.dueAt && +t.dueAt - +now < 48 * 3_600_000;
   return (
     <li>
       <Link to={`/app/tugas/${t.id}`} className="flex min-h-[72px] items-center gap-3 rounded-md px-3 py-3 hover:bg-subtle">
@@ -87,7 +88,7 @@ function TaskRow({ t }: { t: StoredTask }) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-label font-semibold">{t.title}</span>
-          <span className="block truncate text-caption text-muted">{c?.title}</span>
+          <span className="block truncate text-caption text-muted">{courseLabel === undefined ? c?.title : courseLabel}</span>
         </span>
         <span className="flex shrink-0 flex-col items-end gap-1 text-right">
           {t.dueAt ? <span className="text-caption text-muted tabular">{shortDate(t.dueAt)}, {time(t.dueAt)}</span> : <span className="text-caption text-muted">Tanpa tenggat</span>}
@@ -115,14 +116,17 @@ function HomeSkeleton() {
 }
 
 export default function Home() {
-  const { user, online, markSynced, toast } = useDemo();
+  const { user, online, markSynced, toast, demoMode } = useDemo();
   const view = useViewState();
   const [refreshing, setRefreshing] = useState(false);
   const allTasks = useTasks();
+  const owned = useOwnedTasks();
+  const taskNow = demoMode ? DEMO_NOW : new Date();
+  const tasks = demoMode ? allTasks : owned.tasks;
   const term = terms.find((t) => t.active)!;
   const empty = view === "empty";
-  const open = (empty ? [] : allTasks)
-    .filter((t) => t.status === "assigned" && t.dueAt && t.dueAt > DEMO_NOW)
+  const open = (demoMode && empty ? [] : tasks)
+    .filter((t) => t.status === "assigned" && t.dueAt && t.dueAt > taskNow)
     .sort((a, b) => +a.dueAt! - +b.dueAt!)
     .slice(0, 3);
   const myClasses = courses.filter((c) => !c.archived && c.termId === term.id);
@@ -166,8 +170,15 @@ export default function Home() {
           <section aria-labelledby="tasks-h">
             <SectionHeader id="tasks-h" title="Tugas terdekat" action={{ label: "Lihat semua", to: "/app/tugas" }} />
             <Card>
-              {open.length ? (
-                <ul className="divide-y divide-line p-1">{open.map((t) => <TaskRow key={t.id} t={t} />)}</ul>
+              {!demoMode && owned.status === "loading" ? (
+                <Skeleton className="m-3 h-16 rounded-lg" />
+              ) : !demoMode && owned.status === "error" ? (
+                <ErrorState title={owned.error || "Tugas belum dapat dimuat"} onRetry={owned.refresh} />
+              ) : open.length ? (
+                <ul className="divide-y divide-line p-1">{open.map((t) => {
+                  const course = owned.classes.find((item) => item.courseId === t.courseId);
+                  return <TaskRow key={t.id} t={t} now={taskNow} courseLabel={demoMode ? undefined : course?.title ?? null} />;
+                })}</ul>
               ) : (
                 <EmptyState icon={<ClipboardList />} title="Tidak ada tugas mendatang" action={<ButtonLink to="/app/tugas" variant="secondary">Buka daftar tugas</ButtonLink>}>
                   Tugas baru dari dosen akan muncul di sini beserta tenggatnya.
