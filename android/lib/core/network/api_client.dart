@@ -6,6 +6,7 @@ import "../../features/auth/data/auth_service.dart";
 import "../../features/home/domain/campus_models.dart";
 import "../../features/classes/domain/campus_class.dart";
 import "../../features/schedule/domain/schedule_models.dart";
+import "../../features/notifications/domain/campus_notification.dart";
 
 class ApiClient {
   ApiClient({required this._dio});
@@ -90,6 +91,39 @@ class ApiClient {
       queryParameters: {"termId": termId, "page": page, "limit": limit},
     );
     return _dataList(response.data).map(ScheduleCourse.fromJson).toList(growable: false);
+  }
+
+  Future<Map<String, Object?>> getNotificationPage({
+    required int page,
+    required int limit,
+    required bool unreadOnly,
+  }) async {
+    final response = await _dio.get<Object?>(
+      "/notifications",
+      queryParameters: {"page": page, "limit": limit, "unreadOnly": unreadOnly},
+    );
+    return _map(response.data);
+  }
+
+  Future<NotificationReadState> updateNotificationReadState(
+    String id, {
+    required bool read,
+  }) async {
+    final response = await _dio.patch<Object?>(
+      "/notifications/${Uri.encodeComponent(id)}",
+      data: {"read": read},
+    );
+    return NotificationReadState.fromJson(_map(_data(response.data)));
+  }
+
+  Future<int> markAllNotificationsRead() async {
+    final response = await _dio.post<Object?>("/notifications/read-all");
+    final data = _map(_data(response.data));
+    final updated = data["updated"];
+    if (updated is! int || updated < 0) {
+      throw const AppError("Status pembaruan notifikasi tidak sesuai kontrak API.");
+    }
+    return updated;
   }
 
   static Object? _data(Object? payload) {

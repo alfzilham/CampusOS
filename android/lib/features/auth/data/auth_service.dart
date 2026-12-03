@@ -13,6 +13,17 @@ final authServiceProvider = Provider<AuthService>(
 );
 
 class AuthService {
+  static const oauthScopes = [
+    "openid",
+    "profile",
+    "offline_access",
+    "profile:read",
+    "tasks:read",
+    "schedule:read",
+    "notifications:read",
+    "notifications:write",
+  ];
+
   AuthService({required this._appAuth, required this._tokenStore});
 
   final FlutterAppAuth _appAuth;
@@ -29,14 +40,7 @@ class AuthService {
         AppConfig.oauthClientId,
         AppConfig.redirectUri,
         discoveryUrl: AppConfig.discoveryUrl,
-        scopes: const [
-          "openid",
-          "profile",
-          "offline_access",
-          "profile:read",
-          "tasks:read",
-          "schedule:read",
-        ],
+        scopes: oauthScopes,
         additionalParameters: const {"resource": AppConfig.resource},
       ),
     );
@@ -83,14 +87,7 @@ class AuthService {
           AppConfig.redirectUri,
           discoveryUrl: AppConfig.discoveryUrl,
           refreshToken: refreshToken,
-          scopes: const [
-            "openid",
-            "profile",
-            "offline_access",
-            "profile:read",
-            "tasks:read",
-            "schedule:read",
-          ],
+          scopes: oauthScopes,
           additionalParameters: const {"resource": AppConfig.resource},
         ),
       );
