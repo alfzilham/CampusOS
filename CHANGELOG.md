@@ -5,6 +5,7 @@ All notable changes to CampusOS are documented here. This project follows [Keep 
 ## [Unreleased]
 
 ### Added
+- Android task list and read-only detail screens with API pagination and status filters.
 - Repository contribution, security, support, licensing, and environment documentation.
 - CampusOS brand assets and PWA icon variants.
 - A PostgreSQL/Prisma foundation with shared web and mobile authentication, profile and owner-scoped task read endpoints, and an OpenAPI contract.

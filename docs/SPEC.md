@@ -55,9 +55,9 @@ Perbarui tabel ini dan OpenAPI pada PR yang memigrasikan modul terkait.
 
 | Slice | Status | Catatan |
 |---|---|---|
-| Foundation, OAuth/PKCE, secure token refresh, profile/task reads, home shell | Complete locally (#24) | PR pending; schedule API is still pending in PR #25. |
+| Foundation, OAuth/PKCE, secure token refresh, profile/task reads, home shell | Complete (#24, PR #30 merged) | Schedule API remains pending in PR #25. |
 | Schedule screens | Planned (#26) | Depends on the schedule API migration in PR #25. |
-| Task list and detail | Planned (#27) | Read API exists; no write, comment, attachment, or submission API exists. |
+| Task list and detail | In progress (#27) | Read API exists; this mobile slice adds paginated list/detail; no write, comment, attachment, or submission API exists. |
 | Classes and attendance/presensi | Blocked on API (#28) | No class or attendance endpoints are in the current OpenAPI contract. |
 | Notifications and news | Blocked on API (#29) | No notification or news endpoints are in the current OpenAPI contract. |
 | Profile/settings and remaining web modules | Planned | Profile read is available; settings and remaining module APIs are TBD. |

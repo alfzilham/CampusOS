@@ -55,9 +55,10 @@ dart format .
 flutter analyze
 flutter test
 flutter build apk --debug
+flutter test integration_test/tasks_flow_test.dart -d <emulator-id> --dart-define=CAMPUSOS_DEMO_MODE=true
 ```
 
-To install the debug APK on a running emulator use `flutter install`. Integration tests live under `integration_test/` as end-to-end flows are added.
+To install the debug APK on a running emulator use `flutter install`. Integration tests run against an Android emulator; `flutter test` covers unit, widget, and contract checks.
 
 ## Release signing
 

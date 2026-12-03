@@ -19,6 +19,20 @@ class ApiClient {
     return data.map((item) => CampusTask.fromJson(_map(item))).toList(growable: false);
   }
 
+  Future<Map<String, Object?>> getTaskPage({
+    required int page,
+    required int limit,
+    String? status,
+  }) async {
+    final query = <String, Object?>{"page": page, "limit": limit};
+    if (status case final String currentStatus) query["status"] = currentStatus;
+    final response = await _dio.get<Object?>(
+      "/tasks",
+      queryParameters: query,
+    );
+    return _map(response.data);
+  }
+
   Future<CampusTask> getTask(String taskId) async =>
       CampusTask.fromJson(_dataMap(await _dio.get<Object?>("/tasks/$taskId")));
 
