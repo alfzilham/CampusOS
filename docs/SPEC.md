@@ -33,7 +33,7 @@ Tabel ini adalah batas target; guard UI saat ini bukan otorisasi.
 
 ## API contract summary
 
-REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile memakai OAuth authorization code + PKCE dan Bearer JWT dengan scope `profile:read`, `tasks:read`, atau `schedule:read` sesuai endpoint. Envelope REST, error, pagination, status code, dan endpoint terperinci ada di [openapi.yaml](openapi.yaml). OAuth protocol routes mempertahankan format protokol Better Auth. UI jadwal harian dan semester membaca API di server mode; kalender dan layar terkait tugas lain masih bermigrasi. Belum ada database yang dimigrasikan di lingkungan ini.
+REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile memakai OAuth authorization code + PKCE dan Bearer JWT dengan scope `profile:read`, `tasks:read`, atau `schedule:read` sesuai endpoint. Envelope REST, error, pagination, status code, dan endpoint terperinci ada di [openapi.yaml](openapi.yaml). OAuth protocol routes mempertahankan format protokol Better Auth. Di Android, beranda, daftar/detail tugas, profil/pengaturan, jadwal harian/semester, dan kalender mingguan memakai endpoint baca yang terdokumentasi pada server mode. Belum ada database yang dimigrasikan di lingkungan ini.
 
 ## Status migrasi
 
@@ -42,8 +42,8 @@ REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile m
 | Auth | Demo fixture; server auth tersedia untuk akun yang diprovisikan | Better Auth cookie + OAuth/PKCE | Fondasi tersedia; provisioning akun belum ditetapkan |
 | Tugas | Android reads API; web demo tetap fixture | GET list/detail dengan owner filter dan scope `tasks:read` | Android list/detail selesai (#27, PR #31); write, komentar, lampiran belum |
 | Profil | Demo tetap memakai fixtures; server mode memakai profil akun terautentikasi | `GET /api/v1/me` mengembalikan nama, email, username/NIM, dan role | Identitas profil tersedia; program studi, foto profil, dan pengeditan belum didukung |
-| Jadwal harian, semester, dan kalender | Demo memakai fixtures; server mode memakai term, course, dan event API milik akun | `GET /api/v1/schedule/terms`, `/courses`, `/events` (`schedule:read`) | Android day/semester selesai (#26, PR #32); kalender mingguan sedang dikerjakan (#37) |
-| Kalender | Fixture/demo | Jadwal event API tersedia; layar kalender belum dimigrasi | Belum |
+| Jadwal harian, semester, dan kalender | Demo memakai fixtures; server mode memakai term, course, dan event API milik akun | `GET /api/v1/schedule/terms`, `/courses`, `/events` (`schedule:read`) | Android day/semester selesai (#26, PR #32); kalender mingguan selesai (#37, PR #38) |
+| Kalender | Fixture/demo | Jadwal event API tersedia; Android memakai API pada server mode | Android mingguan selesai (#37, PR #38); target sentuh dan label tanggal diperbaiki (#39, PR #40) |
 | Kelas dan arsip | Fixture/demo | Belum | Belum |
 | Absensi mahasiswa dan asisten | Fixture/demo | Belum | Belum |
 | Notifikasi | Fixture/demo | Belum | Belum |
@@ -58,9 +58,10 @@ Perbarui tabel ini dan OpenAPI pada PR yang memigrasikan modul terkait.
 |---|---|---|
 | Foundation, OAuth/PKCE, secure token refresh, profile/task reads, home shell | Complete (#24, PR #30 merged) |  |
 | Schedule screens | Complete (#26, PR #32 merged) | Android day and semester views use merged owner-scoped schedule APIs. |
-| Calendar | In progress (#37) | Uses the existing owner-scoped schedule events API; weekly date selection and agenda list. |
+| Calendar | Complete (#37, PR #38 merged) | Uses the existing owner-scoped schedule events API; weekly date selection, agenda list, 48dp day controls, and full date semantics (#39, PR #40 merged). |
 | Task list and detail | Complete (#27, PR #31 merged) | Paginated read API; no write, comment, attachment, or submission API exists. |
 | Classes and attendance/presensi | Blocked on API (#28) | No class or attendance endpoints are in the current OpenAPI contract. |
 | Notifications and news | Blocked on API (#29) | No notification or news endpoints are in the current OpenAPI contract. |
 | Profile/settings | Complete (#33, PR #34 merged) | Profile uses merged `GET /api/v1/me`; appearance preference is local to the Android app. |
+| Accessibility and light/dark themes | Complete (#41, PR #42 merged) | Theme semantic colors meet WCAG AA contrast checks; task status badges are covered in both themes. |
 | Remaining web modules | Planned | Their API coverage and role gates remain TBD. |
