@@ -22,15 +22,17 @@ class HomeRepository {
   final ApiClient _apiClient;
 
   Future<HomeData> load() async {
+    final from = CampusDateTime.startOfTodayUtc();
     final results = await Future.wait<Object>([
       _apiClient.getProfile(),
       _apiClient.getTasks(limit: 20),
+      _apiClient.getScheduleEvents(from: from, to: from.add(const Duration(days: 1))),
     ]);
     return HomeData(
       profile: results[0] as Profile,
       tasks: results[1] as List<CampusTask>,
-      events: const [],
-      scheduleAvailable: false,
+      events: results[2] as List<ScheduleEvent>,
+      scheduleAvailable: true,
     );
   }
 }

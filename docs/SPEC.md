@@ -40,9 +40,9 @@ REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile m
 | Modul | Status data | API | Selesai |
 |---|---|---|---|
 | Auth | Demo fixture; server auth tersedia untuk akun yang diprovisikan | Better Auth cookie + OAuth/PKCE | Fondasi tersedia; provisioning akun belum ditetapkan |
-| Tugas | UI masih fixture/demo; seed fiktif tersedia | GET list/detail dengan owner filter dan scope `tasks:read` | API tersedia; UI, write, komentar, lampiran belum |
+| Tugas | Android reads API; web demo tetap fixture | GET list/detail dengan owner filter dan scope `tasks:read` | Android list/detail selesai (#27, PR #31); write, komentar, lampiran belum |
 | Profil | Demo tetap memakai fixtures; server mode memakai profil akun terautentikasi | `GET /api/v1/me` mengembalikan nama, email, username/NIM, dan role | Identitas profil tersedia; program studi, foto profil, dan pengeditan belum didukung |
-| Jadwal harian dan semester | Demo memakai fixtures; server mode memakai term, course, dan event API milik akun | `GET /api/v1/schedule/terms`, `/courses`, `/events` (`schedule:read`) | Jadwal harian/semester tersedia; kalender dan agenda tugas masih belum |
+| Jadwal harian dan semester | Demo memakai fixtures; server mode memakai term, course, dan event API milik akun | `GET /api/v1/schedule/terms`, `/courses`, `/events` (`schedule:read`) | Android day and semester views in progress (#26, PR #32); calendar and task agenda remain |
 | Kalender | Fixture/demo | Jadwal event API tersedia; layar kalender belum dimigrasi | Belum |
 | Kelas dan arsip | Fixture/demo | Belum | Belum |
 | Absensi mahasiswa dan asisten | Fixture/demo | Belum | Belum |
@@ -56,10 +56,10 @@ Perbarui tabel ini dan OpenAPI pada PR yang memigrasikan modul terkait.
 
 | Slice | Status | Catatan |
 |---|---|---|
-| Foundation, OAuth/PKCE, secure token refresh, profile/task reads, home shell | Complete (#24, PR #30 merged) | Schedule API remains pending in PR #25. |
-| Schedule screens | Planned (#26) | Depends on the schedule API migration in PR #25. |
-| Task list and detail | In progress (#27) | Read API exists; this mobile slice adds paginated list/detail; no write, comment, attachment, or submission API exists. |
+| Foundation, OAuth/PKCE, secure token refresh, profile/task reads, home shell | Complete (#24, PR #30 merged) |  |
+| Schedule screens | In progress (#26) | Android day and semester views use merged owner-scoped schedule APIs. |
+| Task list and detail | Complete (#27, PR #31 merged) | Paginated read API; no write, comment, attachment, or submission API exists. |
 | Classes and attendance/presensi | Blocked on API (#28) | No class or attendance endpoints are in the current OpenAPI contract. |
 | Notifications and news | Blocked on API (#29) | No notification or news endpoints are in the current OpenAPI contract. |
-| Profile/settings | In progress (#33) | Profile uses merged `GET /api/v1/me`; appearance preference is local to the Android app. |
+| Profile/settings | Complete (#33, PR #34 merged) | Profile uses merged `GET /api/v1/me`; appearance preference is local to the Android app. |
 | Remaining web modules | Planned | Their API coverage and role gates remain TBD. |

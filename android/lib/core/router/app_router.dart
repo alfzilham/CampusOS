@@ -7,6 +7,7 @@ import "../../features/auth/presentation/login_screen.dart";
 import "../../features/home/presentation/home_screen.dart";
 import "../../features/profile/presentation/profile_screen.dart";
 import "../../features/settings/presentation/settings_screen.dart";
+import "../../features/schedule/presentation/schedule_screen.dart";
 import "../../features/tasks/presentation/tasks_screen.dart";
 import "../theme/campus_theme.dart";
 
@@ -31,11 +32,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: "/app", builder: (context, state) => const HomeScreen()),
           GoRoute(
             path: "/app/jadwal",
-            builder: (context, state) => const ModuleScreen(
-              title: "Jadwal",
-              body: "Layar agenda dan jadwal semester akan tersedia berikutnya.",
-              icon: Icons.calendar_month_rounded,
-            ),
+            builder: (context, state) => const ScheduleScreen(),
           ),
           GoRoute(
             path: "/app/kelas",

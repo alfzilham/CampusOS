@@ -4,6 +4,7 @@ import "../config/app_config.dart";
 import "../errors/app_error.dart";
 import "../../features/auth/data/auth_service.dart";
 import "../../features/home/domain/campus_models.dart";
+import "../../features/schedule/domain/schedule_models.dart";
 
 class ApiClient {
   ApiClient({required this._dio});
@@ -36,6 +37,44 @@ class ApiClient {
   Future<CampusTask> getTask(String taskId) async =>
       CampusTask.fromJson(_dataMap(await _dio.get<Object?>("/tasks/$taskId")));
 
+  Future<List<ScheduleEvent>> getScheduleEvents({
+    required DateTime from,
+    required DateTime to,
+    int page = 1,
+    int limit = 100,
+  }) async {
+    final response = await _dio.get<Object?>(
+      "/schedule/events",
+      queryParameters: {
+        "from": from.toUtc().toIso8601String(),
+        "to": to.toUtc().toIso8601String(),
+        "page": page,
+        "limit": limit,
+      },
+    );
+    return _dataList(response.data).map(ScheduleEvent.fromJson).toList(growable: false);
+  }
+
+  Future<List<ScheduleTerm>> getScheduleTerms({int page = 1, int limit = 100}) async {
+    final response = await _dio.get<Object?>(
+      "/schedule/terms",
+      queryParameters: {"page": page, "limit": limit},
+    );
+    return _dataList(response.data).map(ScheduleTerm.fromJson).toList(growable: false);
+  }
+
+  Future<List<ScheduleCourse>> getScheduleCourses(
+    String termId, {
+    int page = 1,
+    int limit = 100,
+  }) async {
+    final response = await _dio.get<Object?>(
+      "/schedule/courses",
+      queryParameters: {"termId": termId, "page": page, "limit": limit},
+    );
+    return _dataList(response.data).map(ScheduleCourse.fromJson).toList(growable: false);
+  }
+
   static Object? _data(Object? payload) {
     if (payload is! Map) throw const AppError("Respons server tidak sesuai kontrak API.");
     final error = payload["error"];
@@ -46,6 +85,12 @@ class ApiClient {
   }
 
   static Map<String, Object?> _dataMap(Response<Object?> response) => _map(_data(response.data));
+
+  static List<Map<String, Object?>> _dataList(Object? payload) {
+    final data = _data(payload);
+    if (data is! List) throw const AppError("Format daftar data tidak sesuai kontrak API.");
+    return data.map(_map).toList(growable: false);
+  }
 
   static Map<String, Object?> _map(Object? value) {
     if (value is! Map) throw const AppError("Record server tidak sesuai kontrak API.");
