@@ -1,8 +1,11 @@
 import "package:campusos/core/theme/campus_theme.dart";
 import "package:campusos/features/home/domain/campus_models.dart";
 import "package:campusos/features/schedule/data/schedule_providers.dart";
+import "package:campusos/features/schedule/data/schedule_repository.dart";
 import "package:campusos/features/schedule/domain/schedule_models.dart";
+import "package:campusos/features/schedule/presentation/calendar_screen.dart";
 import "package:campusos/features/schedule/presentation/schedule_screen.dart";
+import "package:campusos/core/config/campus_datetime.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
@@ -42,5 +45,40 @@ void main() {
     expect(find.text("IF101 · Kelas A"), findsOneWidget);
     expect(find.text("Ruang 204"), findsOneWidget);
     expect(find.text("10:00"), findsOneWidget);
+  });
+
+  testWidgets("calendar marks class days and shows empty selected dates", (tester) async {
+    await initializeDateFormatting("id_ID");
+    final today = CampusDateTime.now();
+    final week = DateTime.utc(today.year, today.month, today.day - today.weekday + 1);
+    final emptyDate = List.generate(7, (index) => week.add(Duration(days: index))).firstWhere(
+      (date) => date.weekday != today.weekday,
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          scheduleWeekEventsProvider.overrideWith(
+            (ref, date) => ScheduleRepository.demoWeekEvents(date.year, date.month, date.day),
+          ),
+        ],
+        child: MaterialApp(
+          theme: CampusTheme.light(),
+          locale: const Locale("id", "ID"),
+          home: const CalendarScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text("Pemrograman Dasar"), findsOneWidget);
+    expect(find.byTooltip("Minggu berikutnya"), findsOneWidget);
+
+    await tester.tap(
+      find.byKey(ValueKey("calendar-day-${emptyDate.year}-${emptyDate.month}-${emptyDate.day}")),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text("Tidak ada agenda"), findsOneWidget);
   });
 }

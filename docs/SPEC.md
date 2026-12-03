@@ -9,7 +9,7 @@ Spesifikasi ini membedakan implementasi prototipe, fondasi backend, dan migrasi 
 | Login | Masuk, keluar, sesi kedaluwarsa, return ke route app. | Demo menerima identitas fiktif; mode server memakai Better Auth untuk akun terprovisi, email/username (NIM), cookie web, dan OAuth native. Signup publik mati. |
 | Tugas | Daftar menurut status, detail, tenggat, komentar dan lampiran. | GET daftar/detail API tersedia dan dibatasi owner. UI serta komentar/lampiran/submission masih fixture; aturan submission TBD. |
 | Profil/akun | Lihat identitas dan opsi akun. | Field yang dapat diedit serta verifikasi identitas TBD. |
-| Jadwal/kalender | Agenda harian, filter semester, kalender mingguan. | Zona waktu dan sumber jadwal resmi perlu disepakati; demo memakai Asia/Jakarta. |
+| Jadwal/kalender | Agenda harian, filter semester, kalender mingguan dengan agenda per tanggal. | Zona waktu dan sumber jadwal resmi perlu disepakati; demo memakai Asia/Jakarta. |
 | Kelas | Kelas aktif/arsip, detail, peserta dan presensi ringkasan. | Query kelas/peserta harus menghormati keanggotaan dan izin user. |
 | Absensi | Tampilkan status, eligible window, dan riwayat sesuai role. | Tidak ada aksi resmi sampai kebijakan, provider, audit, dan anti-abuse disetujui. Asisten terpisah dari mahasiswa. |
 | Notifikasi | Daftar, status baca, deep link. | User hanya dapat membaca/mengubah notifikasinya. Kanal push belum ditetapkan. |
@@ -42,7 +42,7 @@ REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile m
 | Auth | Demo fixture; server auth tersedia untuk akun yang diprovisikan | Better Auth cookie + OAuth/PKCE | Fondasi tersedia; provisioning akun belum ditetapkan |
 | Tugas | Android reads API; web demo tetap fixture | GET list/detail dengan owner filter dan scope `tasks:read` | Android list/detail selesai (#27, PR #31); write, komentar, lampiran belum |
 | Profil | Demo tetap memakai fixtures; server mode memakai profil akun terautentikasi | `GET /api/v1/me` mengembalikan nama, email, username/NIM, dan role | Identitas profil tersedia; program studi, foto profil, dan pengeditan belum didukung |
-| Jadwal harian dan semester | Demo memakai fixtures; server mode memakai term, course, dan event API milik akun | `GET /api/v1/schedule/terms`, `/courses`, `/events` (`schedule:read`) | Android day and semester views in progress (#26, PR #32); calendar and task agenda remain |
+| Jadwal harian, semester, dan kalender | Demo memakai fixtures; server mode memakai term, course, dan event API milik akun | `GET /api/v1/schedule/terms`, `/courses`, `/events` (`schedule:read`) | Android day/semester selesai (#26, PR #32); kalender mingguan sedang dikerjakan (#37) |
 | Kalender | Fixture/demo | Jadwal event API tersedia; layar kalender belum dimigrasi | Belum |
 | Kelas dan arsip | Fixture/demo | Belum | Belum |
 | Absensi mahasiswa dan asisten | Fixture/demo | Belum | Belum |
@@ -57,7 +57,8 @@ Perbarui tabel ini dan OpenAPI pada PR yang memigrasikan modul terkait.
 | Slice | Status | Catatan |
 |---|---|---|
 | Foundation, OAuth/PKCE, secure token refresh, profile/task reads, home shell | Complete (#24, PR #30 merged) |  |
-| Schedule screens | Complete (#26, PR #32 merged) | Android day and semester views use merged owner-scoped schedule APIs; calendar remains planned. |
+| Schedule screens | Complete (#26, PR #32 merged) | Android day and semester views use merged owner-scoped schedule APIs. |
+| Calendar | In progress (#37) | Uses the existing owner-scoped schedule events API; weekly date selection and agenda list. |
 | Task list and detail | Complete (#27, PR #31 merged) | Paginated read API; no write, comment, attachment, or submission API exists. |
 | Classes and attendance/presensi | Blocked on API (#28) | No class or attendance endpoints are in the current OpenAPI contract. |
 | Notifications and news | Blocked on API (#29) | No notification or news endpoints are in the current OpenAPI contract. |

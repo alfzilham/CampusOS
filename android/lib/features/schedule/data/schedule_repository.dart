@@ -1,6 +1,7 @@
 import "../../../core/config/campus_datetime.dart";
 import "../../../core/network/api_client.dart";
 import "../../home/data/home_repository.dart";
+import "../../home/domain/campus_models.dart";
 import "../domain/schedule_models.dart";
 
 class ScheduleRepository {
@@ -19,6 +20,58 @@ class ScheduleRepository {
   Future<List<ScheduleTerm>> loadTerms() => _apiClient.getScheduleTerms();
 
   Future<List<ScheduleCourse>> loadCourses(String termId) => _apiClient.getScheduleCourses(termId);
+
+  Future<List<ScheduleEvent>> loadWeek(DateTime weekStart) {
+    final from = CampusDateTime.fromJakarta(
+      year: weekStart.year,
+      month: weekStart.month,
+      day: weekStart.day,
+    );
+    final nextWeek = weekStart.add(const Duration(days: 7));
+    final to = CampusDateTime.fromJakarta(
+      year: nextWeek.year,
+      month: nextWeek.month,
+      day: nextWeek.day,
+    );
+    return _apiClient.getScheduleEvents(from: from, to: to);
+  }
+
+  static List<ScheduleEvent> demoWeekEvents(int year, int month, int day) {
+    final templates = demoHomeData().events;
+    final weekStart = DateTime.utc(year, month, day);
+    return [
+      for (final template in templates)
+        for (var offset = 0; offset < 7; offset++)
+          if (weekStart.add(Duration(days: offset)).weekday ==
+              CampusDateTime.inJakarta(template.startsAt).weekday)
+            ScheduleEvent(
+              id: "${template.id}-${weekStart.year}-${weekStart.month}-${weekStart.day + offset}",
+              courseId: template.courseId,
+              title: template.title,
+              kind: template.kind,
+              startsAt: _atDay(template.startsAt, weekStart.add(Duration(days: offset))),
+              endsAt: template.endsAt == null
+                  ? null
+                  : _atDay(template.endsAt!, weekStart.add(Duration(days: offset))),
+              room: template.room,
+              source: template.source,
+              courseCode: template.courseCode,
+              section: template.section,
+              sks: template.sks,
+            ),
+    ];
+  }
+
+  static DateTime _atDay(DateTime instant, DateTime day) {
+    final wall = CampusDateTime.inJakarta(instant);
+    return CampusDateTime.fromJakarta(
+      year: day.year,
+      month: day.month,
+      day: day.day,
+      hour: wall.hour,
+      minute: wall.minute,
+    );
+  }
 
   static const demoTerms = [
     ScheduleTerm(id: "demo-term-current", label: "Semester Ganjil 2026/2027", active: true),

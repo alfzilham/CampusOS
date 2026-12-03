@@ -5,6 +5,7 @@ All notable changes to CampusOS are documented here. This project follows [Keep 
 ## [Unreleased]
 
 ### Added
+- Android weekly calendar with date selection and schedule event markers.
 - Android profile details and persisted system/light/dark appearance settings.
 - Android schedule views for today's classes and semester courses, backed by the schedule read API.
 - Android task list and read-only detail screens with API pagination and status filters.

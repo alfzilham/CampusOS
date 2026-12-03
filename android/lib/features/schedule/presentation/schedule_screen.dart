@@ -55,7 +55,7 @@ class _TodaySchedule extends ConsumerWidget {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => AsyncPanel(
         title: "Jadwal belum dapat dimuat",
-        body: _errorMessage(error),
+        body: scheduleErrorMessage(error),
         offline: true,
         onRetry: () => ref.invalidate(scheduleTodayProvider),
       ),
@@ -87,7 +87,7 @@ class _TodaySchedule extends ConsumerWidget {
                 ...events.map(
                   (event) => Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: _EventCard(event: event),
+                    child: ScheduleEventCard(event: event),
                   ),
                 ),
             ],
@@ -98,8 +98,8 @@ class _TodaySchedule extends ConsumerWidget {
   }
 }
 
-class _EventCard extends StatelessWidget {
-  const _EventCard({required this.event});
+class ScheduleEventCard extends StatelessWidget {
+  const ScheduleEventCard({super.key, required this.event});
 
   final ScheduleEvent event;
 
@@ -201,7 +201,7 @@ class _SemesterScheduleState extends ConsumerState<_SemesterSchedule> {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => AsyncPanel(
         title: "Semester belum dapat dimuat",
-        body: _errorMessage(error),
+        body: scheduleErrorMessage(error),
         offline: true,
         onRetry: () => ref.invalidate(scheduleTermsProvider),
       ),
@@ -247,7 +247,7 @@ class _SemesterScheduleState extends ConsumerState<_SemesterSchedule> {
                 ),
                 error: (error, _) => AsyncPanel(
                   title: "Mata kuliah belum dapat dimuat",
-                  body: _errorMessage(error),
+                  body: scheduleErrorMessage(error),
                   offline: true,
                   onRetry: () => ref.invalidate(scheduleCoursesProvider(selected.id)),
                 ),
@@ -346,7 +346,7 @@ class _CourseCard extends StatelessWidget {
   }
 }
 
-String _errorMessage(Object error) {
+String scheduleErrorMessage(Object error) {
   final message = error.toString();
   if (message.contains("SocketException") || message.contains("connection error")) {
     return "Periksa koneksi internet atau pastikan server sedang berjalan.";

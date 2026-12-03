@@ -55,7 +55,7 @@ The PostgreSQL migrations are committed, but have not been applied to a database
 
 ## Mobile (Android)
 
-The Flutter project root is `android/`; it consumes the profile and task REST APIs using OAuth authorization code + PKCE and Bearer JWTs. The mobile schedule client targets the owner-scoped endpoints in open PR #25; until that API merges, API-backed schedule requests are unavailable on `main`. Feature code is organized by feature under `lib/features/`; shared routing, network, secure storage, configuration, theme, and errors live under `lib/core/`. API DTO fields follow `docs/openapi.yaml`; API responses are parsed through the documented `{ data, meta }` envelope. The app has an explicit local demo mode for fictional fixtures when the database is unavailable; it never treats demo actions or records as official.
+The Flutter project root is `android/`; it consumes profile, task, and schedule REST APIs using OAuth authorization code + PKCE and Bearer JWTs. The mobile schedule client uses the merged owner-scoped schedule endpoints. Feature code is organized by feature under `lib/features/`; shared routing, network, secure storage, configuration, theme, and errors live under `lib/core/`. API DTO fields follow `docs/openapi.yaml`; API responses are parsed through the documented `{ data, meta }` envelope. The app has an explicit local demo mode for fictional fixtures when the database is unavailable; it never treats demo actions or records as official.
 
 Dependencies are deliberately limited:
 

@@ -5,6 +5,7 @@ import "package:go_router/go_router.dart";
 import "../../features/auth/presentation/auth_controller.dart";
 import "../../features/auth/presentation/login_screen.dart";
 import "../../features/home/presentation/home_screen.dart";
+import "../../features/schedule/presentation/calendar_screen.dart";
 import "../../features/profile/presentation/profile_screen.dart";
 import "../../features/settings/presentation/settings_screen.dart";
 import "../../features/schedule/presentation/schedule_screen.dart";
@@ -34,6 +35,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: "/app/jadwal",
             builder: (context, state) => const ScheduleScreen(),
           ),
+          GoRoute(path: "/app/kalender", builder: (context, state) => const CalendarScreen()),
           GoRoute(
             path: "/app/kelas",
             builder: (context, state) => const ModuleScreen(
@@ -98,7 +100,7 @@ class AppShell extends ConsumerWidget {
   final Widget child;
 
   int get _index {
-    if (location.startsWith("/app/jadwal")) return 1;
+    if (location.startsWith("/app/jadwal") || location.startsWith("/app/kalender")) return 1;
     if (location.startsWith("/app/kelas")) return 2;
     if (location.startsWith("/app/tugas")) return 3;
     if (location == "/app" || location == "/app/") return 0;
@@ -224,6 +226,18 @@ class MoreScreen extends ConsumerWidget {
               subtitle: Text(auth.isDemo ? "Mode demo fiktif" : "Profil akademik"),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push("/app/profil"),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text("AKADEMIK", style: Theme.of(context).textTheme.labelMedium),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.calendar_month_outlined),
+              title: const Text("Kalender"),
+              subtitle: const Text("Lihat agenda per tanggal"),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push("/app/kalender"),
             ),
           ),
           const SizedBox(height: 20),
