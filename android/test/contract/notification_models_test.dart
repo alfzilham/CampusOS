@@ -43,6 +43,20 @@ void main() {
     });
     expect(noLink.href, isNull);
     expect(noLink.readAt, DateTime.parse("2026-12-04T08:01:00Z"));
+
+    expect(
+      () => CampusNotification.fromJson({
+        "id": "notif-3",
+        "kind": "unknown",
+        "title": "Invalid kind",
+        "body": "This value is outside the API enum.",
+        "href": null,
+        "createdAt": "2026-12-04T08:00:00Z",
+        "read": false,
+        "readAt": null,
+      }),
+      throwsFormatException,
+    );
   });
 
   test("notification page reads the documented nested pagination envelope", () {
