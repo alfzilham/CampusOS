@@ -7,6 +7,7 @@ import "../../features/auth/presentation/login_screen.dart";
 import "../../features/home/presentation/home_screen.dart";
 import "../../features/classes/presentation/classes_screen.dart";
 import "../../features/news/presentation/news_screen.dart";
+import "../../features/notifications/presentation/notifications_screen.dart";
 import "../../features/schedule/presentation/calendar_screen.dart";
 import "../../features/profile/presentation/profile_screen.dart";
 import "../../features/settings/presentation/settings_screen.dart";
@@ -90,11 +91,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: "/app/notifikasi",
-            builder: (context, state) => const ModuleScreen(
-              title: "Notifikasi",
-              body: "API notifikasi belum tersedia.",
-              icon: Icons.notifications_none_rounded,
-            ),
+            builder: (context, state) => const NotificationsScreen(),
           ),
         ],
       ),

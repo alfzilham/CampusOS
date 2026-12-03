@@ -63,6 +63,7 @@ Perbarui tabel ini dan OpenAPI pada PR yang memigrasikan modul terkait.
 | Task list and detail | Complete (#27, PR #31 merged) | Paginated read API; no write, comment, attachment, or submission API exists. |
 | Classes | Complete in this change (#47, PR #51) | Android reads owner-scoped class list, detail, and archive data. Fictional attendance history is read-only in demo mode; no attendance API or check-in exists. |
 | Attendance/presensi | Blocked on owner policy and data model (#28) | No attendance history or action endpoint; official attendance actions remain out of scope. |
+| Notifications | Complete (#57, PR #59) | Android uses owner-scoped list/read-state APIs with all/unread filters and pagination; demo mode uses fictional local examples. No producer or push channel is configured. |
 | Notifications | Web inbox reads and updates owner-scoped API data in server mode; explicit demo mode uses fictional fixtures. | `GET /api/v1/notifications`, `PATCH /api/v1/notifications/{notificationId}`, `POST /api/v1/notifications/read-all` (`notifications:read`, `notifications:write`) | API in #29 and web migration in #4; no notification source is configured. |
 | News | Complete demo list/detail (#53, PR #55) | Fictional education examples only; campus news is empty and server mode explains the approved source/API gap tracked by #29. |
 | Profile/settings | Complete (#33, PR #34 merged) | Profile uses merged `GET /api/v1/me`; appearance preference is local to the Android app. |
