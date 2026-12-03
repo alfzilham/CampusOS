@@ -34,6 +34,27 @@ describe("task controllers", () => {
     expect(repository.listOwnedTasks).not.toHaveBeenCalled();
   });
 
+  it("passes due-date range filters through to the owner-scoped repository", async () => {
+    const repository: TaskRepository = {
+      listOwnedTasks: vi.fn().mockResolvedValue({ items: [], total: 0 }),
+      findOwnedTask: vi.fn(),
+    };
+    const controllers = createTaskControllers({
+      getActor: vi.fn().mockResolvedValue({ id: "user-a", role: "student" }),
+      repository,
+    });
+
+    const response = await controllers.list(new Request("https://campusos.test/api/v1/tasks?dueFrom=2026-11-30T00%3A00%3A00%2B07%3A00&dueTo=2026-12-07T00%3A00%3A00%2B07%3A00"));
+
+    expect(response.status).toBe(200);
+    expect(repository.listOwnedTasks).toHaveBeenCalledWith("user-a", {
+      page: 1,
+      limit: 20,
+      dueFrom: new Date("2026-11-30T00:00:00+07:00"),
+      dueTo: new Date("2026-12-07T00:00:00+07:00"),
+    });
+  });
+
   it("preserves an OAuth insufficient-scope challenge in the API error envelope", async () => {
     const repository: TaskRepository = {
       listOwnedTasks: vi.fn(),

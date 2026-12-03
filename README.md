@@ -6,7 +6,7 @@
 
 CampusOS is a student academic workspace for schedules, classes, assignments, and attendance.
 
-CampusOS is an Indonesian academic workspace prototype with a fixture-driven web experience and a PostgreSQL-backed REST API foundation. The current API supports web authentication, native OAuth, profile reads, and owner-scoped task reads. Task screens still use fixtures until their migration issue is completed.
+CampusOS is an Indonesian academic workspace prototype with a fixture-driven web experience and a PostgreSQL-backed REST API foundation. The current API supports web authentication, native OAuth, profile reads, owner-scoped task reads, and owner-scoped schedule terms, courses, and events. Task screens and the calendar still use fixtures until their migration issues are completed.
 
 The web prototype covers the 44 screens from the design canvas; that describes screen coverage, not backend completeness.
 

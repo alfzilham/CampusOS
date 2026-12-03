@@ -11,6 +11,7 @@ servers:
 tags:
   - name: Identity
   - name: Tasks
+  - name: Schedule
   - name: OAuth
 paths:
   /api/v1/me:
@@ -56,6 +57,8 @@ paths:
           schema:
             type: string
             enum: [assigned, not-submitted, done]
+        - { name: dueFrom, in: query, schema: { type: string, format: date-time }, description: Inclusive lower bound for task due dates. }
+        - { name: dueTo, in: query, schema: { type: string, format: date-time }, description: Exclusive upper bound for task due dates. }
       responses:
         "200":
           description: Tasks and offset pagination metadata.
@@ -71,6 +74,95 @@ paths:
                         items: { $ref: "#/components/schemas/Task" }
                       meta:
                         $ref: "#/components/schemas/PaginatedMeta"
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /api/v1/schedule/terms:
+    get:
+      tags: [Schedule]
+      summary: List academic terms owned by the authenticated account
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [schedule:read]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 100 } }
+      responses:
+        "200":
+          description: Academic terms ordered with the active term first.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/ScheduleTerm" } }
+                      meta: { $ref: "#/components/schemas/PaginatedMeta" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /api/v1/schedule/courses:
+    get:
+      tags: [Schedule]
+      summary: List courses and meeting times in an owned academic term
+      description: The authenticated owner ID is applied to course and term queries. Search and pagination are applied in the database.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [schedule:read]
+      parameters:
+        - { name: termId, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 64 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: q, in: query, schema: { type: string, maxLength: 100 }, description: Case-insensitive search in course code and title. }
+      responses:
+        "200":
+          description: Owned course rows with available meeting slots.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/ScheduleCourse" } }
+                      meta: { $ref: "#/components/schemas/PaginatedMeta" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /api/v1/schedule/events:
+    get:
+      tags: [Schedule]
+      summary: List owned class and practicum events in a date range
+      description: The authenticated owner ID is enforced through the course relation. The date range is inclusive at `from` and exclusive at `to`.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [schedule:read]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date-time }, description: Exclusive upper bound; must be later than `from`. }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: courseId, in: query, schema: { type: string, minLength: 1, maxLength: 64 } }
+        - { name: kind, in: query, schema: { type: string, enum: [kuliah, praktikum] } }
+      responses:
+        "200":
+          description: Owned schedule events, ordered by start time.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/ScheduleEvent" } }
+                      meta: { $ref: "#/components/schemas/PaginatedMeta" }
         "400": { $ref: "#/components/responses/InvalidRequest" }
         "401": { $ref: "#/components/responses/Unauthenticated" }
         "403": { $ref: "#/components/responses/InsufficientScope" }
@@ -177,7 +269,7 @@ paths:
         - { name: state, in: query, required: true, schema: { type: string } }
         - { name: code_challenge, in: query, required: true, schema: { type: string } }
         - { name: code_challenge_method, in: query, required: true, schema: { const: S256 } }
-        - { name: scope, in: query, required: true, schema: { type: string, example: "openid profile offline_access profile:read tasks:read" } }
+        - { name: scope, in: query, required: true, schema: { type: string, example: "openid profile offline_access profile:read tasks:read schedule:read" } }
         - { name: resource, in: query, required: true, schema: { type: string, format: uri, example: "https://campusos.example.edu/api/v1" } }
       responses:
         "302": { description: Redirect to the CampusOS sign-in/consent page or the registered client callback. }
@@ -341,6 +433,7 @@ components:
             offline_access: Request a refresh token
             profile:read: Read the authenticated CampusOS profile
             tasks:read: Read tasks owned by the authenticated account
+            schedule:read: Read schedule data owned by the authenticated account
   schemas:
     SuccessEnvelope:
       type: object
@@ -402,6 +495,46 @@ components:
         status: { type: string, enum: [assigned, not-submitted, done] }
         allowLate: { type: boolean }
         source: { type: string }
+    ScheduleTerm:
+      type: object
+      required: [id, label, active]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        active: { type: boolean }
+    ScheduleCourse:
+      type: object
+      required: [id, termId, code, title, section, sks, events]
+      properties:
+        id: { type: string, description: Owner-scoped source identifier used for display routing. }
+        termId: { type: string }
+        code: { type: string }
+        title: { type: string }
+        section: { type: string }
+        sks: { type: integer, minimum: 0 }
+        events:
+          type: array
+          items:
+            type: object
+            required: [startsAt, endsAt]
+            properties:
+              startsAt: { type: string, format: date-time }
+              endsAt: { type: [string, "null"], format: date-time }
+    ScheduleEvent:
+      type: object
+      required: [id, courseId, title, kind, startsAt, endsAt, room, source, courseCode, section, sks]
+      properties:
+        id: { type: string }
+        courseId: { type: string }
+        title: { type: string }
+        kind: { type: string, enum: [kuliah, praktikum] }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: [string, "null"], format: date-time }
+        room: { type: [string, "null"] }
+        source: { type: string }
+        courseCode: { type: string }
+        section: { type: string }
+        sks: { type: integer, minimum: 0 }
   responses:
     InvalidRequest:
       description: Query or path input failed validation.

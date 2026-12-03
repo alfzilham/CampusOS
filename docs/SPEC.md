@@ -33,7 +33,7 @@ Tabel ini adalah batas target; guard UI saat ini bukan otorisasi.
 
 ## API contract summary
 
-REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile memakai OAuth authorization code + PKCE dan Bearer JWT dengan scope `profile:read` atau `tasks:read` sesuai endpoint. Envelope REST, error, pagination, status code, dan endpoint terperinci ada di [openapi.yaml](openapi.yaml). OAuth protocol routes mempertahankan format protokol Better Auth. Fondasi API telah ditulis, tetapi migrasi UI tugas masih berlangsung dan belum ada database yang dimigrasikan di lingkungan ini.
+REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile memakai OAuth authorization code + PKCE dan Bearer JWT dengan scope `profile:read`, `tasks:read`, atau `schedule:read` sesuai endpoint. Envelope REST, error, pagination, status code, dan endpoint terperinci ada di [openapi.yaml](openapi.yaml). OAuth protocol routes mempertahankan format protokol Better Auth. UI jadwal harian dan semester membaca API di server mode; kalender dan layar terkait tugas lain masih bermigrasi. Belum ada database yang dimigrasikan di lingkungan ini.
 
 ## Status migrasi
 
@@ -42,7 +42,8 @@ REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile m
 | Auth | Demo fixture; server auth tersedia untuk akun yang diprovisikan | Better Auth cookie + OAuth/PKCE | Fondasi tersedia; provisioning akun belum ditetapkan |
 | Tugas | UI masih fixture/demo; seed fiktif tersedia | GET list/detail dengan owner filter dan scope `tasks:read` | API tersedia; UI, write, komentar, lampiran belum |
 | Profil | Demo tetap memakai fixtures; server mode memakai profil akun terautentikasi | `GET /api/v1/me` mengembalikan nama, email, username/NIM, dan role | Identitas profil tersedia; program studi, foto profil, dan pengeditan belum didukung |
-| Jadwal dan kalender | Fixture/demo | Belum | Belum |
+| Jadwal harian dan semester | Demo memakai fixtures; server mode memakai term, course, dan event API milik akun | `GET /api/v1/schedule/terms`, `/courses`, `/events` (`schedule:read`) | Jadwal harian/semester tersedia; kalender dan agenda tugas masih belum |
+| Kalender | Fixture/demo | Jadwal event API tersedia; layar kalender belum dimigrasi | Belum |
 | Kelas dan arsip | Fixture/demo | Belum | Belum |
 | Absensi mahasiswa dan asisten | Fixture/demo | Belum | Belum |
 | Notifikasi | Fixture/demo | Belum | Belum |

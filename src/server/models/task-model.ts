@@ -64,7 +64,14 @@ function toDto(task: {
 
 export async function listOwnedTasks(ownerId: string, query: TaskListQuery): Promise<OwnedTaskPage> {
   const prisma = getPrisma();
-  const where = { ownerId, ...(query.status ? { status: dbStatus[query.status] } : {}) };
+  const where = {
+    ownerId,
+    ...(query.status ? { status: dbStatus[query.status] } : {}),
+    ...(query.dueFrom || query.dueTo ? { dueAt: {
+      ...(query.dueFrom ? { gte: query.dueFrom } : {}),
+      ...(query.dueTo ? { lt: query.dueTo } : {}),
+    } } : {}),
+  };
   const [rows, total] = await prisma.$transaction([
     prisma.task.findMany({
       where,
