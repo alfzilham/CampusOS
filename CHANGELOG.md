@@ -5,6 +5,7 @@ All notable changes to CampusOS are documented here. This project follows [Keep 
 ## [Unreleased]
 
 ### Added
+- Android Obrolan demo inbox, search, fictional contact compose, and session-only message threads; server mode explains that messaging APIs are not available.
 - Android Jelajah example catalogue grouped by Kelas Merdeka and SPADA, with search and explicit no-registration details.
 - Android Contracts catalogue with semester filtering, search, pagination, and explicit unavailable detail fields in demo mode.
 - Android RPS catalogue with semester filtering, search, pagination, fictional sample data, and an explicit server API gap state.
