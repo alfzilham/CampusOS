@@ -2,7 +2,9 @@
 
 ## 1. Prinsip dan breakpoint
 
-Mobile-first PWA adalah sumber desain utama, bukan versi dashboard desktop yang diperkecil. Breakpoint usulan berbasis ruang konten; ubah jika uji konten menunjukkan masalah. Gunakan media/container queries dan intrinsic sizing, tidak mendeteksi device lewat user agent untuk layout.
+Mobile-first PWA adalah sumber desain utama, bukan versi dashboard desktop yang diperkecil. Angka artboard dan gutter di tabel berikut adalah rekomendasi desain, bukan breakpoint yang semuanya dikonfigurasi di kode. Implementasi memakai prefix responsif Tailwind `sm`, `md`, `lg`, `xl`, dan `2xl` di komponen; repo tidak mendefinisikan ulang nilai default. Nilai minimum Tailwind v4 yang berlaku adalah 640, 768, 1024, 1280, dan 1536 px. Gunakan media/container queries dan intrinsic sizing, tidak mendeteksi device lewat user agent untuk layout.
+
+Contoh yang terverifikasi: header publik dan app shell menyesuaikan pada `md`/`lg`; sidebar dokumentasi inline mulai `md`; kolom fokus login mulai `lg` dan ilustrasi lebar mulai `xl`. Tidak ada breakpoint khusus untuk tiap ukuran artboard di bawah ini. Peta kelas sumber dapat dicari pada `src/views/`, `src/components/`, dan `src/layouts/`.
 
 | Mode | CSS width | Target artboard | Gutter | Navigasi dan grid |
 |---|---:|---|---:|---|

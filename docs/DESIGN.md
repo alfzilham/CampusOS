@@ -21,29 +21,29 @@ Visual thesis: **ruang belajar terorganisasi**. Seperti notebook putih yang dibe
 
 ## 2. Token warna
 
-| CSS token | Hex | Fungsi |
+| Token Tailwind (`src/app.css`) | Hex | Fungsi |
 |---|---|---|
-| `--bg` | `#F7F8F4` | Latar app, sedikit hangat |
-| `--surface` | `#FFFFFF` | Card, form, sheet |
-| `--surface-subtle` | `#EEF2E9` | Group dan hover lembut |
-| `--text` | `#17251E` | Teks utama |
-| `--text-muted` | `#526259` | Teks sekunder |
-| `--border` | `#DFE6DD` | Separator dekoratif |
-| `--control-border` | `#7A8B7D` | Batas control yang perlu kontras |
-| `--primary` | `#13794C` | Button, active nav, link |
-| `--primary-hover` | `#0F603D` | Hover / pressed |
-| `--forest` | `#103C2D` | Panel fokus/brand |
-| `--on-primary` | `#FFFFFF` | Teks pada primary/forest |
-| `--green-soft` | `#E3F1E6` | Selected, success bg |
-| `--yellow` | `#F9B411` | Highlight kuning, aksen |
-| `--yellow-soft` | `#FFF3CE` | Warning/due-soon surface |
-| `--yellow-ink` | `#694700` | Teks warning |
-| `--success` | `#13794C` | Selesai/hadir |
-| `--danger` | `#A62B32` | Gagal/terlambat, teks + ikon |
-| `--danger-soft` | `#FCEBEC` | Error surface |
-| `--info` | `#255A75` | Informasi non-brand jika perlu |
-| `--info-soft` | `#E8F2F6` | Info surface |
-| `--focus` | `#13794C` | Focus ring 2–3 px dengan offset |
+| `--color-bg` | `#F7F8F4` | Latar app, sedikit hangat |
+| `--color-surface` | `#FFFFFF` | Card, form, sheet |
+| `--color-subtle` | `#EEF2E9` | Group dan hover lembut |
+| `--color-ink` | `#17251E` | Teks utama |
+| `--color-muted` | `#526259` | Teks sekunder |
+| `--color-line` | `#DFE6DD` | Separator dekoratif |
+| `--color-control` | `#7A8B7D` | Batas control yang perlu kontras |
+| `--color-primary` | `#13794C` | Button, active nav, link |
+| `--color-primary-hover` | `#0F603D` | Hover / pressed |
+| `--color-forest` | `#103C2D` | Panel fokus/brand |
+| `--color-on-primary` | `#FFFFFF` | Teks pada primary/forest |
+| `--color-green-soft` | `#E3F1E6` | Selected, success bg |
+| `--color-yellow` | `#F9B411` | Highlight kuning, aksen |
+| `--color-yellow-soft` | `#FFF3CE` | Warning/due-soon surface |
+| `--color-yellow-ink` | `#694700` | Teks warning |
+| `--color-success` | `#13794C` | Selesai/hadir |
+| `--color-danger` | `#A62B32` | Gagal/terlambat, teks + ikon |
+| `--color-danger-soft` | `#FCEBEC` | Error surface |
+| `--color-info` | `#255A75` | Informasi non-brand jika perlu |
+| `--color-info-soft` | `#E8F2F6` | Info surface |
+| `--color-focus` | `#13794C` | Focus ring 2–3 px dengan offset |
 
 Warna status merah/biru terbatas pada fungsi semantik, bukan palet brand. Kuning terang selalu memakai teks gelap; jangan putih di atas kuning. Di panel hijau gelap gunakan teks putih; fokus menggunakan ring putih + outline gelap bila diperlukan. Border dekoratif bukan satu-satunya tanda input. Uji tiap pasangan pada rendering aktual, termasuk placeholder, disabled state dan overlay. Target 70% neutral, 25% green (termasuk tint), 5% yellow secara kualitatif; jangan menghitung proporsi secara kaku.
 
@@ -98,3 +98,7 @@ WCAG 2.2 AA sebagai target; 4.5:1 teks biasa, 3:1 teks besar dan non-text contro
 ## 7. Copy dan konten
 
 Gunakan bahasa Indonesia natural: “Belum masuk waktu absensi”, “Tidak ada kelas hari ini”, “Tugas belum diserahkan”, “Data terakhir diperbarui …”, “Coba lagi”, “Lihat semua tugas”. Jangan menjanjikan data real-time, nilai, kehadiran, integrasi, atau AI yang tidak teruji. Gunakan contoh fiktif seperti “Mahasiswa Demo”, “Pemrograman Dasar”, “IF101”, “Dosen Demo”, periode 2026/2027 Ganjil contoh; label demo pada fixture. Tanggal `id-ID`, zona `Asia/Jakarta`, 24 jam. Nama institusi sebagai konteks, bukan klaim afiliasi.
+
+## 8. Komponen yang dipakai sekarang
+
+Nilai token di atas disinkronkan dengan `src/app.css` setelah aset brand dipasang. Komponen dasar yang ada di `src/components/ui/` meliputi tombol, form field/input/password/search/combobox, segmented control, dialog/menu, card, badge, alert, empty/error/skeleton state, breadcrumb, responsive table, attachment row, accordion, avatar, dan toast. Daftar ini menjelaskan komponen yang ditemukan saat dokumentasi diperbarui; spesifikasi komponen yang belum ada tetap arahan desain, bukan klaim implementasi.

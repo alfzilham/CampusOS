@@ -2,7 +2,7 @@
 
 ## 1. Design delivery lifecycle
 
-Alur kerja Claude Design: audit → analisis → IA → token → wireframe → high-fidelity → interaksi → QA → handoff. Seluruh paket merupakan brief untuk prototipe, tidak memberi izin deploy, membuat webhook produksi, login ke sistem pihak ketiga, atau mengubah backend. Nama CampusOS merupakan nama kerja. Semua integrasi yang tidak dibuktikan adalah keputusan terbuka.
+Alur desain awal: audit → analisis → IA → token → wireframe → high-fidelity → interaksi → QA → handoff. Repo kini juga mencakup implementasi Next.js dan mengikuti issue/PR untuk perubahan kode. Arahan lama tetap mendeskripsikan batas dan bukti prototipe; pekerjaan fullstack yang diminta dicatat sebagai target terpisah di `PRD.md`, `SPEC.md`, dan `ARCHITECTURE.md`. Tidak ada izin deploy produksi atau memakai integrasi pihak ketiga tanpa keputusan dan kredensial resmi. Nama CampusOS dipakai oleh repo; status merek dagang/afiliasi belum ditetapkan.
 
 ```mermaid
 flowchart TD

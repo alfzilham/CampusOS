@@ -2,7 +2,7 @@
 
 ## 1. Scope dan provenance
 
-Prototipe interaktif frontend untuk mahasiswa, bukan LMS atau SIM produksi. `TERAMATI` berarti isi terlihat di screenshot; `USULAN` berarti layout, route, atau perilaku baru yang diperlukan untuk pengalaman gabungan. `BELUM DIPUTUSKAN` berarti backend, API, integrasi, permission atau detail layar yang belum didukung bukti. Semua route di sini adalah usulan IA, bukan URL asli layanan. Jangan menyalin informasi pribadi, nama, NIM, email, foto, tautan tugas asli, atau captcha dari screenshot. Gunakan fixture sintetis.
+Layar dan perilaku di dokumen ini berasal dari prototipe interaktif frontend untuk mahasiswa, bukan LMS atau SIM kampus. `TERAMATI` berarti isi terlihat di screenshot; `USULAN` berarti layout, route, atau perilaku yang dirancang; `BELUM DIPUTUSKAN` berarti backend, API, integrasi, permission atau detail layar belum punya bukti. Route CampusOS yang terdaftar pada `src/app/` dan `src/lib/routes.ts` adalah route web aktual; semuanya berbeda dari URL asli layanan eksternal. Backend dan API `/api/v1` direncanakan di issue terpisah. Jangan menyalin informasi pribadi, nama, NIM, email, foto, tautan tugas asli, atau captcha dari screenshot. Gunakan fixture sintetis.
 
 ### Inventaris screenshot (27/27)
 
