@@ -10,9 +10,9 @@ Spesifikasi ini membedakan implementasi prototipe, fondasi backend, dan migrasi 
 | Tugas | Daftar, detail, tenggat, komentar dan lampiran. | Server mode memakai GET daftar/detail owner-scoped; demo mode tetap memakai fixture. Komentar, lampiran, unggahan, dan pengumpulan belum didukung API; aturan submission TBD. |
 | Profil/akun | Lihat identitas dan opsi akun. | Field yang dapat diedit serta verifikasi identitas TBD. |
 | Jadwal/kalender | Agenda harian, filter semester, kalender mingguan dengan agenda per tanggal. | Zona waktu dan sumber jadwal resmi perlu disepakati; demo memakai Asia/Jakarta. |
-| Kelas | Kelas aktif/arsip, detail, peserta dan presensi ringkasan. | Query kelas/peserta harus menghormati keanggotaan dan izin user. |
-| Absensi | Tampilkan status, eligible window, dan riwayat sesuai role. | Tidak ada aksi resmi sampai kebijakan, provider, audit, dan anti-abuse disetujui. Asisten terpisah dari mahasiswa. |
-| Notifikasi | Daftar, status baca, deep link. | User hanya dapat membaca/mengubah notifikasinya. Kanal push belum ditetapkan. |
+| Kelas | Daftar, arsip, dan detail kelas. | Server mode memakai data milik akun; roster peserta dan presensi belum tersedia karena kebijakan data belum disetujui. |
+| Absensi | Mode demo menampilkan simulasi status dan aksi tanpa menyimpan presensi. | Server mode belum memiliki API riwayat atau aksi presensi; layar simulasi hanya tersedia dalam demo. Kebijakan dan model data masih menunggu persetujuan. |
+| Notifikasi | Daftar, status baca, dan deep link milik akun. | Server mode web membaca dan mengubah status baca melalui API owner-scoped; demo memakai fixture. Kanal push belum ditetapkan. |
 | Berita | Daftar/detail konten. | Pemilik/editor dan sumber konten TBD. |
 | Modul tersisa | RPS, kontrak, Jelajah, obrolan, media, akademik, alat belajar, sosial, PWA. | Data dan integrasi masih fixture atau placeholder; spesifikasi endpoint setelah prioritas pemilik. |
 
@@ -26,14 +26,14 @@ Ringkasan ini bukan schema database. Entitas yang tampak di fixture meliputi use
 |---|---|---|
 | Data profil, tugas, notifikasi milik sendiri | Milik sendiri | Milik sendiri |
 | Data kelas yang terdaftar | Sesuai membership server | Sesuai membership server |
-| Route jadwal/absensi asisten | Ditolak server | Hanya data penugasan asisten sendiri |
+| Layar asisten | Guard UI menolak role mahasiswa; simulasi hanya demo | Endpoint assignment dan presensi asisten belum tersedia; setiap API baru wajib menegakkan role dan owner di server |
 | Aksi administratif atau lintas-user | Tidak diberikan | Tidak diberikan kecuali role terpisah disetujui |
 
-Tabel ini adalah batas target; guard UI saat ini bukan otorisasi.
+Guard UI bukan otorisasi. Endpoint data yang tersedia memeriksa sesi/scope, role, dan owner di server; belum ada endpoint khusus assignment asisten atau presensi.
 
 ## API contract summary
 
-REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile memakai OAuth authorization code + PKCE dan Bearer JWT dengan scope `profile:read`, `tasks:read`, `schedule:read`, atau `academic:read` sesuai endpoint. Envelope REST, error, pagination, status code, dan endpoint terperinci ada di [openapi.yaml](openapi.yaml). OAuth protocol routes mempertahankan format protokol Better Auth. Di server mode, Android memakai endpoint baca untuk beranda, tugas, profil, jadwal, dan kalender mingguan; kalender web membaca acara jadwal dan tenggat tugas untuk pekan terpilih; hub MyAcademic membaca metadata katalog melalui API. Tujuan modul akademik tetap placeholder tanpa integrasi resmi. Belum ada database yang dimigrasikan di lingkungan ini.
+REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile memakai OAuth authorization code + PKCE dan Bearer JWT dengan scope `profile:read`, `tasks:read`, `schedule:read`, `notifications:read`, `notifications:write`, atau `academic:read` sesuai endpoint. Envelope REST, error, pagination, status code, dan endpoint terperinci ada di [openapi.yaml](openapi.yaml). OAuth protocol routes mempertahankan format protokol Better Auth. Di server mode, Android memakai endpoint baca untuk beranda, tugas, profil, jadwal, kalender mingguan, dan notifikasi; web membaca profil, daftar/detail tugas, kalender, kelas, dan notifikasi melalui API. Hub MyAcademic membaca metadata katalog melalui API. Tujuan modul akademik tetap placeholder tanpa integrasi resmi. Belum ada database yang dimigrasikan di lingkungan ini.
 
 ## Status migrasi
 
@@ -44,9 +44,9 @@ REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile m
 | Profil | Demo tetap memakai fixtures; server mode memakai profil akun terautentikasi | `GET /api/v1/me` mengembalikan nama, email, username/NIM, dan role | Identitas profil tersedia; program studi, foto profil, dan pengeditan belum didukung |
 | Jadwal harian dan semester | Demo memakai fixtures; server mode Android memakai term, course, dan event API milik akun | `GET /api/v1/schedule/terms`, `/courses`, `/events` (`schedule:read`) | Android selesai (#26, PR #32); tampilan web masih fixture |
 | Kalender | Demo memakai fixtures; server mode membaca acara jadwal dan tenggat tugas milik akun | `GET /api/v1/schedule/events` dan `GET /api/v1/tasks?dueFrom&dueTo` | Kalender web dimigrasikan (#8); Android mingguan selesai (#37, PR #38), aksesibilitas diperbaiki (#39, PR #40) |
-| Kelas dan arsip | Fixture/demo | Belum | Belum |
-| Absensi mahasiswa dan asisten | Fixture/demo | Belum | Belum |
-| Notifikasi | Fixture/demo | Belum | Belum |
+| Kelas dan arsip | Demo memakai fixtures; server mode web dan Android membaca kelas milik akun | `GET /api/v1/classes` dan `GET /api/v1/classes/{classId}`; roster peserta dan presensi belum tersedia | Web selesai (#12); Android selesai (#47, PR #51) |
+| Absensi mahasiswa dan asisten | Simulasi hanya dalam demo; server mode menjelaskan API belum tersedia | Belum ada | Belum; menunggu kebijakan dan model data (#14, #28) |
+| Notifikasi | Demo memakai fixtures; server mode web dan Android membaca serta mengubah status notifikasi milik akun | `GET /api/v1/notifications`, `PATCH /api/v1/notifications/{notificationId}`, `POST /api/v1/notifications/read-all` (`notifications:read`, `notifications:write`) | Web selesai (#52); Android selesai (#57, PR #59); belum ada producer |
 | Berita | Fixture/demo | Belum | Belum |
 | MyAcademic hub | Demo uses fixture metadata; server mode reads the authenticated module catalog API. | `GET /api/v1/academic/modules` and `GET /api/v1/academic/modules/{slug}` (`academic:read`) | Metadata API available; module destinations remain placeholders without official campus integrations. |
 | RPS, kontrak, komunikasi, media, modul lainnya | Fixture/demo atau placeholder | Belum | Belum |

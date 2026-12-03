@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   description: >-
     Versioned CampusOS REST resources and Better Auth web/OAuth endpoints. REST resources use
-    the CampusOS envelope. Better Auth and OAuth endpoints retain their protocol response formats.
+    the CampusOS envelope. Better Auth and OAuth endpoints retain their protocol response formats. No attendance history, assistant assignment, or official check-in endpoint is currently defined; these remain blocked on approved ownership policy and data model.
 servers:
   - url: http://localhost:3000
     description: Local development
