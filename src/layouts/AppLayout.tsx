@@ -7,6 +7,7 @@ import { useDemo, usePref } from "../lib/demo";
 import { authClient } from "../lib/auth-client";
 import { groups, isActive, tabFor, tabs, type NavGroup } from "../lib/nav";
 import { notifications } from "../lib/fixtures";
+import { notificationsChangedEvent } from "../lib/notification-events";
 import { useAutoHide, useDocumentTitle, useRouteMeta } from "../lib/hooks";
 import { Brand, BrandMark } from "../components/Brand";
 import { Button, IconButton } from "../components/ui/Button";
@@ -23,8 +24,39 @@ export function RequireAuth() {
   return <AppLayout />;
 }
 
-function useUnread() {
-  return notifications.filter((n) => !n.read).length;
+function useUnread(pathname: string, demoMode: boolean) {
+  const [unread, setUnread] = useState(() => demoMode ? notifications.filter((notification) => !notification.read).length : 0);
+
+  useEffect(() => {
+    let active = true;
+    const refresh = async () => {
+      if (demoMode) {
+        setUnread(notifications.filter((notification) => !notification.read).length);
+        return;
+      }
+      try {
+        const response = await fetch("/api/v1/notifications?unreadOnly=true&limit=1", {
+          credentials: "same-origin",
+          cache: "no-store",
+        });
+        if (!response.ok) throw new Error("Unable to read notification count");
+        const payload: unknown = await response.json();
+        const result = payload as { meta?: { pagination?: { total?: unknown } } };
+        const count = result.meta?.pagination?.total;
+        if (active) setUnread(typeof count === "number" && Number.isInteger(count) && count >= 0 ? count : 0);
+      } catch {
+        if (active) setUnread(0);
+      }
+    };
+    if (!demoMode) void refresh();
+    window.addEventListener(notificationsChangedEvent, refresh);
+    return () => {
+      active = false;
+      window.removeEventListener(notificationsChangedEvent, refresh);
+    };
+  }, [demoMode, pathname]);
+
+  return unread;
 }
 
 function SignOutDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -154,7 +186,7 @@ function Banners() {
 }
 
 export function AppLayout() {
-  const { user } = useDemo();
+  const { user, demoMode } = useDemo();
   const loc = useLocation();
   const { pathname } = loc;
   const navigate = useNavigate();
@@ -165,7 +197,7 @@ export function AppLayout() {
   const [signOut, setSignOut] = useState(false);
   const header = useRef<HTMLElement>(null);
   const hidden = useAutoHide(header);
-  const unread = useUnread();
+  const unread = useUnread(pathname, demoMode);
   const activeTab = tabFor(pathname);
   const isRoot = tabs.some((t) => t.to === pathname) || pathname === "/app/";
   useDocumentTitle(title);
