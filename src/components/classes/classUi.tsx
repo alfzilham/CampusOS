@@ -11,6 +11,7 @@ import { events, terms, type Course, type PresenceState } from "../../lib/fixtur
 import { DEMO_NOW, relative, shortDate, time } from "../../lib/format";
 import { useDemo } from "../../lib/demo";
 import { useTasks } from "../tasks/taskStore";
+import type { ApiClassRecord } from "../../lib/classes-data";
 
 export const termLabel = (id: string) => terms.find((t) => t.id === id)?.label ?? id;
 
@@ -71,6 +72,33 @@ export function CourseCard({ course }: { course: Course }) {
         </p>
       )}
       {course.archived && <div className="px-4 pb-4"><Badge>Diarsipkan</Badge></div>}
+    </article>
+  );
+}
+
+/** Owner-scoped API card. It deliberately renders only fields supplied by the class API. */
+export function ApiCourseCard({ course }: { course: ApiClassRecord }) {
+  const event = course.events[0];
+  return (
+    <article className="relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface transition-colors duration-[120ms] hover:border-control">
+      <span aria-hidden className="h-1.5 bg-primary" />
+      <div className="flex items-start gap-2 p-4 pb-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-caption font-semibold text-muted [overflow-wrap:anywhere]">
+            {course.code} · Kelas {course.section} · {course.sks} SKS
+          </p>
+          <h3 className="mt-0.5 text-h3 font-bold [overflow-wrap:anywhere]">
+            <Link to={`/app/kelas/${course.id}`} className="hover:underline">{course.title}</Link>
+          </h3>
+          <p className="text-caption text-muted">{course.termLabel}</p>
+        </div>
+        {course.archived && <Badge>Diarsipkan</Badge>}
+      </div>
+      <dl className="flex flex-col gap-1.5 px-4 pb-4 text-label">
+        {event
+          ? <Meta icon={CalendarClock} label="Jadwal tercatat">{shortDate(new Date(event.startsAt))}, {time(new Date(event.startsAt))} WIB{event.room ? ` · ${event.room}` : ""}</Meta>
+          : <Meta icon={CalendarClock} label="Jadwal">Belum tersedia</Meta>}
+      </dl>
     </article>
   );
 }
