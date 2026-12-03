@@ -11,6 +11,7 @@ import "../../features/chat/presentation/chat_thread_screen.dart";
 import "../../features/contracts/presentation/contracts_screen.dart";
 import "../../features/explore/presentation/explore_screen.dart";
 import "../../features/news/presentation/news_screen.dart";
+import "../../features/media/presentation/media_screen.dart";
 import "../../features/notifications/presentation/notifications_screen.dart";
 import "../../features/schedule/presentation/calendar_screen.dart";
 import "../../features/profile/presentation/profile_screen.dart";
@@ -61,6 +62,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          GoRoute(path: "/app/media", builder: (context, state) => const MediaScreen()),
           GoRoute(path: "/app/absensi", builder: (context, state) => const AttendanceScreen()),
           GoRoute(
             path: "/app/berita",
@@ -351,6 +353,16 @@ class MoreScreen extends ConsumerWidget {
               subtitle: const Text("Contoh pesan dengan teman sekelas"),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push("/app/obrolan"),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.folder_open_outlined),
+              title: const Text("Media"),
+              subtitle: const Text("Berkas yang pernah Anda unggah"),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push("/app/media"),
             ),
           ),
           const SizedBox(height: 20),
