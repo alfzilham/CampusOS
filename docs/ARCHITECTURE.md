@@ -70,6 +70,7 @@ Dependencies are deliberately limited:
 | `mocktail` (dev) | Isolated repository/widget tests. |
 | `yaml` (dev) | Contract tests read OpenAPI component schemas from this repository. |
 | `integration_test` (Flutter SDK, dev) | Runs end-to-end navigation checks on an Android emulator. |
+| `shared_preferences` | Stores non-sensitive local UI preferences such as the selected appearance mode. |
 | `flutter_launcher_icons`, `flutter_native_splash` (dev) | Generate Android adaptive launcher assets and native splash from `assets/branding/logo-mark.png`. |
 
 DTOs use small handwritten `fromJson` parsers to avoid code generation and keep fields visible beside the OpenAPI contract. Build-time configuration uses `API_BASE_URL`, `CAMPUSOS_OAUTH_CLIENT_ID`, and `CAMPUSOS_DEMO_MODE` dart-defines. The emulator development URL is `http://10.0.2.2:3000`; cleartext is allowed only for that host in the Android debug network security config. Release builds must use HTTPS. The public application ID is `com.campusos.app` because no product domain was present in the repository; confirm before first store publication. Configure release signing locally in `android/key.properties` and an untracked keystore; neither is committed.

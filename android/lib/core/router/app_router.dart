@@ -5,8 +5,9 @@ import "package:go_router/go_router.dart";
 import "../../features/auth/presentation/auth_controller.dart";
 import "../../features/auth/presentation/login_screen.dart";
 import "../../features/home/presentation/home_screen.dart";
+import "../../features/profile/presentation/profile_screen.dart";
+import "../../features/settings/presentation/settings_screen.dart";
 import "../../features/tasks/presentation/tasks_screen.dart";
-import "../providers.dart";
 import "../theme/campus_theme.dart";
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -59,11 +60,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: "/app/profil", builder: (context, state) => const ProfileScreen()),
           GoRoute(
             path: "/app/pengaturan",
-            builder: (context, state) => const ModuleScreen(
-              title: "Pengaturan",
-              body: "Preferensi akun akan tersedia pada tahap berikutnya.",
-              icon: Icons.settings_outlined,
-            ),
+            builder: (context, state) => const SettingsScreen(),
           ),
           GoRoute(
             path: "/app/notifikasi",
@@ -153,11 +150,16 @@ class AppShell extends ConsumerWidget {
                 color: const Color(0xFFFFF3CE),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(Icons.visibility_outlined, size: 18, color: Color(0xFF694700)),
                   SizedBox(width: 8),
-                  Expanded(child: Text("Mode demo · seluruh data bersifat fiktif")),
+                  Expanded(
+                    child: Text(
+                      "Mode demo · seluruh data bersifat fiktif",
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSecondary),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -224,7 +226,7 @@ class MoreScreen extends ConsumerWidget {
               title: Text(auth.isDemo ? "Mahasiswa Demo" : "Akun CampusOS"),
               subtitle: Text(auth.isDemo ? "Mode demo fiktif" : "Profil akademik"),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.go("/app/profil"),
+              onTap: () => context.push("/app/profil"),
             ),
           ),
           const SizedBox(height: 20),
@@ -244,7 +246,7 @@ class MoreScreen extends ConsumerWidget {
                   leading: const Icon(Icons.settings_outlined),
                   title: const Text("Pengaturan"),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.go("/app/pengaturan"),
+                  onTap: () => context.push("/app/pengaturan"),
                 ),
               ],
             ),
@@ -256,56 +258,6 @@ class MoreScreen extends ConsumerWidget {
             label: const Text("Keluar"),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class ProfileScreen extends ConsumerWidget {
-  const ProfileScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(homeDataProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text("Profil")),
-      body: profile.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text(error.toString())),
-        data: (data) => ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            CircleAvatar(
-              radius: 36,
-              backgroundColor: const Color(0xFFE3F1E6),
-              foregroundColor: CampusTheme.primary,
-              child: Text(
-                data.profile.name.characters.first.toUpperCase(),
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Center(child: Text(data.profile.name, style: Theme.of(context).textTheme.titleLarge)),
-            const SizedBox(height: 24),
-            Card(
-              child: Column(
-                children: [
-                  ListTile(title: const Text("Email"), subtitle: Text(data.profile.email)),
-                  const Divider(height: 1),
-                  ListTile(
-                    title: const Text("Username / NIM"),
-                    subtitle: Text(data.profile.username ?? "Belum tersedia"),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    title: const Text("Peran"),
-                    subtitle: Text(data.profile.role == "assistant" ? "Asisten lab" : "Mahasiswa"),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

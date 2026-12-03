@@ -5,6 +5,7 @@ All notable changes to CampusOS are documented here. This project follows [Keep 
 ## [Unreleased]
 
 ### Added
+- Android profile details and persisted system/light/dark appearance settings.
 - Android task list and read-only detail screens with API pagination and status filters.
 - Repository contribution, security, support, licensing, and environment documentation.
 - CampusOS brand assets and PWA icon variants.
