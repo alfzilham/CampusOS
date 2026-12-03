@@ -33,7 +33,7 @@ Tabel ini adalah batas target; guard UI saat ini bukan otorisasi.
 
 ## API contract summary
 
-REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile memakai OAuth authorization code + PKCE dan Bearer JWT dengan scope `profile:read`, `tasks:read`, atau `schedule:read` sesuai endpoint. Envelope REST, error, pagination, status code, dan endpoint terperinci ada di [openapi.yaml](openapi.yaml). OAuth protocol routes mempertahankan format protokol Better Auth. Di server mode, Android memakai endpoint baca untuk beranda, tugas, profil, jadwal, dan kalender mingguan; kalender web membaca acara jadwal dan tenggat tugas untuk pekan terpilih. Belum ada database yang dimigrasikan di lingkungan ini. Belum ada database yang dimigrasikan di lingkungan ini.
+REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile memakai OAuth authorization code + PKCE dan Bearer JWT dengan scope `profile:read`, `tasks:read`, atau `schedule:read` sesuai endpoint. Envelope REST, error, pagination, status code, dan endpoint terperinci ada di [openapi.yaml](openapi.yaml). OAuth protocol routes mempertahankan format protokol Better Auth. Di server mode, Android memakai endpoint baca untuk beranda, tugas, profil, jadwal, dan kalender mingguan; kalender web membaca acara jadwal dan tenggat tugas untuk pekan terpilih. Belum ada database yang dimigrasikan di lingkungan ini.
 
 ## Status migrasi
 
