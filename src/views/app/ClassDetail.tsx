@@ -9,7 +9,9 @@ import { AttendanceSummary, CourseNotFound, PresenceBadge, termLabel, useResetVi
 import { TaskRow } from "../../components/tasks/taskUi";
 import { useTasks, type StoredTask } from "../../components/tasks/taskStore";
 import { courseById, participants, sessionsFor, type Course } from "../../lib/fixtures";
-import { addDays, plainDate } from "../../lib/format";
+import { useOwnedClass } from "../../components/classes/useOwnedClass";
+import type { ApiClassRecord, ApiClassTask } from "../../lib/classes-data";
+import { addDays, plainDate, time } from "../../lib/format";
 import { useDemo, useMockAction, useViewState } from "../../lib/demo";
 
 type Tab = "sesi" | "asesmen" | "peserta" | "kelompok" | "info";
@@ -19,55 +21,66 @@ const chatFor: Record<string, string> = { p2: "ch1", p4: "ch2" };
 
 export default function ClassDetail() {
   const { id } = useParams();
-  const course = courseById(id ?? "");
+  const { online, toast, markSynced, demoMode } = useDemo();
+  const demoCourse = demoMode ? courseById(id ?? "") : undefined;
+  const owned = useOwnedClass(id ?? "", true);
+  const course = demoMode ? demoCourse : owned.course;
   const view = useViewState();
   const resetView = useResetView();
   const [params, setParams] = useSearchParams();
-  const tasks = useTasks().filter((t) => t.courseId === id);
-  const { online, toast, markSynced } = useDemo();
+  const demoTasks = useTasks().filter((t) => t.courseId === id);
+  const tasks = demoMode ? demoTasks : owned.tasks;
   const mock = useMockAction();
   const [refreshing, setRefreshing] = useState(false);
 
-  if (!course) return <><PageHeader title="Kelas tidak ditemukan" /><CourseNotFound /></>;
+  if (demoMode && !demoCourse) return <><PageHeader title="Kelas tidak ditemukan" /><CourseNotFound /></>;
+  if (!demoMode && owned.status === "loading") return <><PageHeader title="Memuat kelas" /><SkeletonList rows={4} label="Memuat kelas" /></>;
+  if (!demoMode && owned.status === "error") return <><PageHeader title="Detail kelas belum dapat dimuat" /><ErrorState title="Detail kelas belum dapat dimuat" onRetry={owned.refresh} /></>;
+  if (!demoMode && owned.status === "missing") return <><PageHeader title="Kelas tidak ditemukan" /><EmptyState icon={<UserRound />} title="Kelas tidak ditemukan" action={<ButtonLink to="/app/kelas" variant="secondary">Kembali ke daftar kelas</ButtonLink>}>Kelas ini tidak tersedia untuk akun Anda.</EmptyState></>;
+  if (!course) return null;
 
+  const courseTermLabel = demoMode ? termLabel(course.termId) : (course as ApiClassRecord).termLabel;
+  const instructor = "instructor" in course ? course.instructor : undefined;
+  const method = "method" in course ? course.method : undefined;
   const header = (
     <PageHeader
       eyebrow={`${course.code} · Kelas ${course.section}`}
       title={course.title}
-      description={[termLabel(course.termId), course.instructor, course.method].filter(Boolean).join(" · ")}
+      description={[courseTermLabel, instructor, method].filter(Boolean).join(" · ")}
       actions={<Badge tone="neutral">{course.source}</Badge>}
     />
   );
-  if (view === "loading") return <>{header}<SkeletonList rows={4} label="Memuat kelas" /></>;
-  if (view === "error") return <>{header}<ErrorState title="Detail kelas belum dapat dimuat" onRetry={resetView} /></>;
+  if (demoMode && view === "loading") return <>{header}<SkeletonList rows={4} label="Memuat kelas" /></>;
+  if (demoMode && view === "error") return <>{header}<ErrorState title="Detail kelas belum dapat dimuat" onRetry={resetView} /></>;
 
   const q = params.get("tab") as Tab | null;
   const tab: Tab = q && TABS.includes(q) ? q : "sesi";
   const setTab = (t: Tab) => { params.set("tab", t); setParams(params, { replace: true }); };
 
   const refresh = async () => {
+    if (!demoMode) { owned.refresh(); return; }
     setRefreshing(true);
     try { await mock(null); markSynced(); resetView(); toast("Kehadiran diperbarui (demo)", "success"); }
     catch { toast("Kehadiran belum dapat diperbarui. Coba lagi.", "error"); }
     finally { setRefreshing(false); }
   };
 
-  const empty = view === "empty";
+  const empty = demoMode && view === "empty";
   return (
     <>
       {header}
       {course.archived && (
         <div className="mb-5">
           <Alert tone="info" title="Diarsipkan">
-            Kelas ini dari periode {termLabel(course.termId)} dan hanya dapat dilihat. Ringkasan kehadiran tidak tersedia dari sumber untuk kelas arsip.
+            Kelas ini dari periode {courseTermLabel} dan hanya dapat dilihat. Ringkasan kehadiran tidak tersedia dari sumber untuk kelas arsip.
           </Alert>
         </div>
       )}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8">
         <div className="min-w-0">
-          {course.attendance && (
+          {demoCourse?.attendance && (
             <div className="mb-6">
-              <AttendanceSummary course={course} actions={<>
+              <AttendanceSummary course={demoCourse} actions={<>
                 <Button variant="on-forest-outline" size="sm" loading={refreshing} disabled={!online} icon={<RefreshCw aria-hidden className="size-4" />} onClick={refresh}>
                   {online ? "Perbarui" : "Perbarui (offline)"}
                 </Button>
@@ -79,27 +92,34 @@ export default function ClassDetail() {
           <Tabs label="Bagian kelas" value={tab} onChange={setTab} tabs={[
             { value: "sesi", label: "Sesi" },
             { value: "asesmen", label: "Asesmen", count: empty ? 0 : tasks.length },
-            { value: "peserta", label: "Peserta", count: empty ? 0 : participants.length },
+            { value: "peserta", label: "Peserta", ...(demoMode ? { count: empty ? 0 : participants.length } : {}) },
             { value: "kelompok", label: "Kelompok" },
             { value: "info", label: "Info" },
           ]}>
-            {tab === "sesi" && <Sessions course={course} tasks={tasks} empty={empty} />}
-            {tab === "asesmen" && <Assessments tasks={empty ? [] : tasks} />}
-            {tab === "peserta" && <Participants empty={empty} />}
+            {tab === "sesi" && (demoMode
+              ? <Sessions course={demoCourse!} tasks={demoTasks} empty={empty} />
+              : <ApiSessions course={owned.course!} />)}
+            {tab === "asesmen" && (demoMode
+              ? <Assessments tasks={empty ? [] : demoTasks} />
+              : <ApiAssessments tasks={owned.tasks} />)}
+            {tab === "peserta" && <Participants demoMode={demoMode} empty={empty} />}
             {tab === "kelompok" && <Placeholder />}
-            {tab === "info" && <div className="flex flex-col gap-4"><Placeholder /><div className="lg:hidden"><Metadata course={course} /></div></div>}
+            {tab === "info" && <div className="flex flex-col gap-4"><Placeholder /><div className="lg:hidden"><Metadata course={course} termLabel={courseTermLabel} /></div></div>}
           </Tabs>
         </div>
-        <aside className="hidden lg:block" aria-label="Informasi kelas"><div className="sticky top-24"><Metadata course={course} /></div></aside>
+        <aside className="hidden lg:block" aria-label="Informasi kelas"><div className="sticky top-24"><Metadata course={course} termLabel={courseTermLabel} /></div></aside>
       </div>
     </>
   );
 }
 
-function Metadata({ course }: { course: Course }) {
+function Metadata({ course, termLabel: currentTermLabel }: { course: Course | ApiClassRecord; termLabel: string }) {
+  const instructor = "instructor" in course ? course.instructor : undefined;
+  const method = "method" in course ? course.method : undefined;
+  const room = "room" in course ? course.room : undefined;
   const rows: [string, string | undefined][] = [
-    ["Kode", course.code], ["Kelas", course.section], ["Periode", termLabel(course.termId)], ["SKS", String(course.sks)],
-    ["Dosen", course.instructor], ["Metode", course.method], ["Ruang", course.room], ["Sumber", course.source],
+    ["Kode", course.code], ["Kelas", course.section], ["Periode", currentTermLabel], ["SKS", String(course.sks)],
+    ["Dosen", instructor], ["Metode", method], ["Ruang", room], ["Sumber", course.source],
   ];
   return (
     <Card className="p-4">
@@ -159,6 +179,20 @@ function Sessions({ course, tasks, empty }: { course: Course; tasks: StoredTask[
   );
 }
 
+function ApiSessions({ course }: { course: ApiClassRecord }) {
+  if (!course.events.length) return <EmptyState icon={<ListChecks />} title="Jadwal kelas belum tersedia">Jadwal akan muncul setelah tersedia dari sumber akun Anda.</EmptyState>;
+  return (
+    <ol className="flex flex-col gap-2">
+      {course.events.map((event, index) => (
+        <li key={`${event.startsAt}-${index}`} className="rounded-lg border border-line bg-surface p-3">
+          <p className="text-label font-semibold">{event.kind === "praktikum" ? "Praktikum" : "Kuliah"}</p>
+          <p className="text-caption text-muted tabular">{plainDate(new Date(event.startsAt))} · {time(new Date(event.startsAt))} WIB{event.endsAt ? `–${time(new Date(event.endsAt))}` : ""}{event.room ? ` · ${event.room}` : ""}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function Assessments({ tasks }: { tasks: StoredTask[] }) {
   if (!tasks.length) return <EmptyState icon={<ClipboardList />} title="Belum ada tugas untuk kelas ini">Tugas dan kuis dari dosen akan muncul di sini. Prototipe tidak menampilkan nilai.</EmptyState>;
   return (
@@ -169,10 +203,31 @@ function Assessments({ tasks }: { tasks: StoredTask[] }) {
   );
 }
 
-function Participants({ empty }: { empty: boolean }) {
+function ApiAssessments({ tasks }: { tasks: ApiClassTask[] }) {
+  if (!tasks.length) return <EmptyState icon={<ClipboardList />} title="Belum ada tugas untuk kelas ini">Tugas yang dimiliki akun Anda akan muncul di sini jika tersedia.</EmptyState>;
+  const labels = { assigned: "Ditugaskan", "not-submitted": "Belum diserahkan", done: "Selesai" };
+  return (
+    <>
+      <p className="mb-3 text-caption text-muted">Tugas baca saja dari akun Anda. Nilai dan lampiran belum tersedia dari API.</p>
+      <ul className="flex flex-col gap-2">
+        {tasks.map((task) => (
+          <li key={task.id}>
+            <article className="flex min-h-[72px] items-center gap-3 rounded-lg border border-line bg-surface p-3">
+              <span className="min-w-0 flex-1"><span className="block text-label font-semibold">{task.title}</span><span className="block text-caption text-muted">{task.dueAt ? `${plainDate(new Date(task.dueAt))} · ${time(new Date(task.dueAt))} WIB` : "Tanpa tenggat"}</span></span>
+              <Badge tone={task.status === "done" ? "success" : task.status === "not-submitted" ? "danger" : "neutral"}>{labels[task.status]}</Badge>
+            </article>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function Participants({ empty, demoMode }: { empty: boolean; demoMode: boolean }) {
   const [q, setQ] = useState("");
   const [explain, setExplain] = useState<string>();
   const navigate = useNavigate();
+  if (!demoMode) return <EmptyState icon={<UserRound />} title="Daftar peserta belum tersedia">API kelas belum memiliki data roster. Data contoh tidak ditampilkan pada akun server.</EmptyState>;
   const all = empty ? [] : participants;
   const needle = q.trim().toLowerCase();
   const rows = all.filter((p) => p.name.toLowerCase().includes(needle) || p.idLabel.includes(needle));

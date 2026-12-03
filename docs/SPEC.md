@@ -60,7 +60,7 @@ Perbarui tabel ini dan OpenAPI pada PR yang memigrasikan modul terkait.
 | Schedule screens | Complete (#26, PR #32 merged) | Android day and semester views use merged owner-scoped schedule APIs. |
 | Calendar | Complete (#37, PR #38 merged) | Uses the existing owner-scoped schedule events API; weekly date selection, agenda list, 48dp day controls, and full date semantics (#39, PR #40 merged). |
 | Task list and detail | Complete (#27, PR #31 merged) | Paginated read API; no write, comment, attachment, or submission API exists. |
-| Classes | Owner-scoped class list/detail API is available; web/mobile screens and participant roster remain to be migrated. | `GET /api/v1/classes` and `/api/v1/classes/{classId}` (`schedule:read`) | API read foundation in #28; roster model remains unavailable. |
+| Classes | Web list, detail, and archive views use owner-scoped reads; participant roster remains unavailable. | `GET /api/v1/classes`, `/api/v1/classes/{classId}`, and `GET /api/v1/tasks` (`schedule:read`, `tasks:read`) | Web migration in #12; class read foundation in #28; mobile views tracked separately. |
 | Attendance/presensi | Blocked on owner policy and data model (#28) | No attendance history or action endpoint; official attendance actions remain out of scope. |
 | Notifications and news | Blocked on API (#29) | No notification or news endpoints are in the current OpenAPI contract. |
 | Profile/settings | Complete (#33, PR #34 merged) | Profile uses merged `GET /api/v1/me`; appearance preference is local to the Android app. |
