@@ -16,6 +16,8 @@ const descriptions: Record<string, string> = {
   profile: "Melihat nama profil Anda.",
   offline_access: "Memperbarui sesi aplikasi dengan token refresh.",
   "tasks:read": "Membaca tugas milik akun Anda.",
+  "notifications:read": "Membaca notifikasi milik akun Anda.",
+  "notifications:write": "Mengubah status baca notifikasi milik akun Anda.",
 };
 
 export default function OAuthConsent() {

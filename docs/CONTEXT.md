@@ -4,7 +4,7 @@ Orientasi ringkas untuk kontributor dan agen. Arsitektur aktual ada di [ARCHITEC
 
 ## Produk dan status
 
-CampusOS adalah workspace akademik web berbahasa Indonesia untuk mahasiswa dan asisten lab. UI tetap mendukung prototipe fixture dalam mode demo eksplisit. Fondasi server menyediakan login web, OAuth mobile, profil, serta API baca tugas dan jadwal di `/api/v1`. Jadwal harian dan semester memakai API dalam server mode; kalender dan layar tugas masih menggunakan fixture. API memerlukan PostgreSQL yang sudah dimigrasikan dan akun yang diprovisikan. Tidak ada integrasi resmi ke SIM Kuliah, EdLink, Google Classroom, atau layanan AI.
+CampusOS adalah workspace akademik web berbahasa Indonesia untuk mahasiswa dan asisten lab. UI tetap mendukung prototipe fixture dalam mode demo eksplisit. Fondasi server menyediakan login web, OAuth mobile, profil, serta API baca tugas, jadwal, kelas, dan notifikasi di `/api/v1`. Jadwal harian/semester, kalender, dan layar kelas web memakai API dalam server mode. Layar tugas web dan notifikasi masih berbasis fixture; endpoint notifikasi belum memiliki produsen data, dan sumber/editor berita belum ditetapkan. API memerlukan PostgreSQL yang sudah dimigrasikan dan akun yang diprovisikan. Tidak ada integrasi resmi ke SIM Kuliah, EdLink, Google Classroom, atau layanan AI.
 
 Stack: Next.js App Router, React, TypeScript, Tailwind CSS v4, PostgreSQL/Neon, Prisma 7, Zod, Better Auth, npm. Gunakan Node.js 20.19 atau lebih baru.
 

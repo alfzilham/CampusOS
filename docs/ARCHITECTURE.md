@@ -2,7 +2,7 @@
 
 ## System overview
 
-CampusOS is a Next.js web app and a versioned REST API intended for the web client and a separate Flutter client. Demo UI remains fixture based. The server foundation provides shared web/mobile identity, profile reads, and owner-scoped read-only task and schedule endpoints. In server mode, the web calendar reads schedule events and due tasks from the API; Android daily, semester, and weekly calendar views use owner-scoped APIs. Owner-scoped class list and detail reads are also available. Web task screens and remaining modules still use demo fixtures; participant rosters and attendance history await an approved data model and policy.
+CampusOS is a Next.js web app and a versioned REST API intended for the web client and a separate Flutter client. Demo UI remains fixture based. The server foundation provides shared web/mobile identity, profile reads, and owner-scoped task, schedule, class, and notification resources. In server mode, the web calendar reads schedule events and due tasks from the API; Android daily, semester, and weekly calendar views use owner-scoped APIs. Web class list, detail, and archive views use the class API. Notification inbox endpoints support owner-scoped reads and read state but have no configured producer; web task and notification screens and news remain demo fixtures. Participant rosters and attendance history await an approved data model and policy; the news source/editor policy is TBD.
 
 ```mermaid
 flowchart LR
@@ -33,9 +33,9 @@ Server modules that touch secrets, auth or Prisma import `server-only`. Prisma i
 
 Better Auth 1.7.29 is the shared identity/session layer. Public registration is disabled. Email or username (the existing login form labels this as email/NIM) can identify a provisioned account. Password hashing uses Better Auth's built-in scrypt implementation; login attempts are rate-limited in the database. Role is reloaded from the database for each protected resource request; only `student` and `assistant` are accepted.
 
-Web uses an HttpOnly, SameSite=Lax session cookie, Secure in production. Better Auth validates trusted origins for its mutation endpoints. Any future cookie-authenticated resource mutation must enforce an Origin/CSRF policy before changing state. Current profile and task resource routes are GET-only.
+Web uses an HttpOnly, SameSite=Lax session cookie, Secure in production. Better Auth validates trusted origins for its mutation endpoints. Cookie-authenticated notification mutations also require an `Origin` matching the configured application origin; no other resource write endpoints are implemented.
 
-Mobile uses OAuth authorization code with PKCE for a public native client, then Bearer access tokens and rotating refresh tokens. Access tokens last 10 minutes; refresh tokens last 30 days. `GET /api/v1/me` requires `profile:read`; task endpoints require `tasks:read`; schedule endpoints require `schedule:read`. The resource server verifies issuer, audience, JWT type, authorized party, and required scope, then reloads the user and role from PostgreSQL. JWT verification is local, so a revoked mobile access token can remain accepted until its remaining lifetime expires (up to 10 minutes). Refresh-token revocation does not immediately invalidate an already issued access JWT.
+Mobile uses OAuth authorization code with PKCE for a public native client, then Bearer access tokens and rotating refresh tokens. Access tokens last 10 minutes; refresh tokens last 30 days. `GET /api/v1/me` requires `profile:read`; task endpoints require `tasks:read`; schedule and class endpoints require `schedule:read`; notification reads and updates require `notifications:read` and `notifications:write`. The resource server verifies issuer, audience, JWT type, authorized party, and required scope, then reloads the user and role from PostgreSQL. JWT verification is local, so a revoked mobile access token can remain accepted until its remaining lifetime expires (up to 10 minutes). Refresh-token revocation does not immediately invalidate an already issued access JWT.
 
 Consent shows the registered client name, redirect URI, and scopes; the callback/identity policy and account provisioning are not defined yet. The native OAuth client must be explicitly provisioned with `npm run auth:provision-mobile` after setting `CAMPUSOS_MOBILE_REDIRECT_URI`. The script accepts HTTPS or a reverse-domain native URI and requires a prepared non-demo database.
 
@@ -43,7 +43,7 @@ Consent shows the registered client name, redirect URI, and scopes; the callback
 
 API resources live under `/api/v1`; OAuth protocol endpoints use Better Auth's protocol response shapes. CampusOS REST endpoints use `{ data, meta: { requestId, pagination? } }` and `{ error: { code, message }, meta: { requestId } }`, with `Cache-Control: no-store`. List endpoints use page/limit pagination. Task reads always include the authenticated owner's ID in their SQL query; a task owned by another account is indistinguishable from a missing task (404). Schedule term, course, and event reads pass the authenticated owner's ID into the query; composite foreign keys also keep courses and events attached to terms and courses owned by the same user.
 
-The current API supports `GET /api/v1/me`, `GET /api/v1/tasks`, `GET /api/v1/tasks/{taskId}`, and `GET /api/v1/schedule/{terms,courses,events}`, plus Better Auth web/OAuth endpoints and OAuth discovery metadata. Task list reads accept optional inclusive `dueFrom` and exclusive `dueTo` filters; event reads require an inclusive `from` and exclusive `to`. The stable contract is [openapi.yaml](openapi.yaml). Task status DTOs are `assigned`, `not-submitted`, and `done`. No task write, attachment, comment, or submission endpoint exists.
+The current API supports `GET /api/v1/me`, `GET /api/v1/tasks`, `GET /api/v1/tasks/{taskId}`, `GET /api/v1/schedule/{terms,courses,events}`, owner-scoped class list/detail reads, and owner-scoped notification list/read-state updates, plus Better Auth web/OAuth endpoints and OAuth discovery metadata. Notification links are returned only as same-origin application paths under `/app`; no notification producer is configured yet. News list/detail APIs remain blocked on an approved source/editor policy. Task list reads accept optional inclusive `dueFrom` and exclusive `dueTo` filters; event reads require an inclusive `from` and exclusive `to`. The stable contract is [openapi.yaml](openapi.yaml). Task status DTOs are `assigned`, `not-submitted`, and `done`. No task write, attachment, comment, or submission endpoint exists.
 
 ## Configuration, database and demo
 
@@ -79,10 +79,10 @@ DTOs use small handwritten `fromJson` parsers to avoid code generation and keep 
 |---|---|
 | Web/API framework | Existing Next.js App Router; REST API prefix `/api/v1`. |
 | Database | PostgreSQL, intended Neon host; Prisma 7.10 with `@prisma/adapter-pg`. Prisma 7 is used because the selected Better Auth Prisma adapter does not support Prisma 8 yet. |
-| Validation | Zod schemas for environment, task, and schedule query input. |
+| Validation | Zod schemas for environment, notification, task, and schedule query input. |
 | Authentication | Better Auth 1.7.29 with username and OAuth provider plugins; same user/session store for web and mobile. |
 | Password / rate limit | Built-in scrypt; database-backed limits, 5/minute for each email and username sign-in endpoint. |
-| Mobile OAuth | Public native client, authorization code + PKCE, `profile:read`, `tasks:read`, and `schedule:read`, 10-minute JWT access and 30-day rotating refresh. |
+| Mobile OAuth | Public native client, authorization code + PKCE, `profile:read`, `tasks:read`, `schedule:read`, `notifications:read`, and `notifications:write`, 10-minute JWT access and 30-day rotating refresh. |
 | Demo | Explicit, matching server/public flags; fixture mode does not connect to PostgreSQL. |
 | Account creation and NIM identity proofing | TBD (owner input needed); public sign-up stays disabled. |
 | Official campus providers and data permissions | TBD (owner input needed); no external campus integration is implemented. |
