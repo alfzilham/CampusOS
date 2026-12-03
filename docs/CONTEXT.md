@@ -4,7 +4,7 @@ Orientasi ringkas untuk kontributor dan agen. Arsitektur aktual ada di [ARCHITEC
 
 ## Produk dan status
 
-CampusOS adalah workspace akademik web berbahasa Indonesia untuk mahasiswa dan asisten lab. UI tetap mendukung prototipe fixture dalam mode demo eksplisit. Fondasi server menyediakan login web, OAuth mobile, profil, dan REST tugas di `/api/v1`; route layar tugas masih menggunakan fixture sehingga belum seluruh modul dimigrasikan. API memerlukan PostgreSQL yang sudah dimigrasikan dan akun yang diprovisikan. Tidak ada integrasi resmi ke SIM Kuliah, EdLink, Google Classroom, atau layanan AI.
+CampusOS adalah workspace akademik web berbahasa Indonesia untuk mahasiswa dan asisten lab. UI tetap mendukung prototipe fixture dalam mode demo eksplisit. Fondasi server menyediakan login web, OAuth mobile, profil, serta API baca tugas dan jadwal di `/api/v1`. Jadwal harian dan semester memakai API dalam server mode; kalender dan layar tugas masih menggunakan fixture. API memerlukan PostgreSQL yang sudah dimigrasikan dan akun yang diprovisikan. Tidak ada integrasi resmi ke SIM Kuliah, EdLink, Google Classroom, atau layanan AI.
 
 Stack: Next.js App Router, React, TypeScript, Tailwind CSS v4, PostgreSQL/Neon, Prisma 7, Zod, Better Auth, npm. Gunakan Node.js 20.19 atau lebih baru.
 
@@ -29,9 +29,9 @@ Stack: Next.js App Router, React, TypeScript, Tailwind CSS v4, PostgreSQL/Neon, 
 - `src/app.css`: token Tailwind v4, reset global, motion, fokus, dan komponen prose.
 - `public/`: manifest, service worker, dan aset web/PWA. `assets/branding/`: sumber logo yang dipakai web dan disiapkan untuk klien lain.
 - `docs/`: audit referensi, spesifikasi, rancangan, alur, dan panduan kontribusi.
-- `prisma/`: schema, migrasi awal, dan seed tugas fiktif.
+- `prisma/`: schema, migrasi, dan seed term, kuliah, event jadwal, serta tugas fiktif.
 - `src/server/`: konfigurasi tervalidasi, auth, akses Prisma, model, service, controller, serta envelope HTTP. Modul ini server-only.
-- `src/app/api/v1/`: route handlers tipis untuk auth, profil, dan tugas.
+- `src/app/api/v1/`: route handlers tipis untuk auth, profil, tugas, dan jadwal.
 
 ## Route utama
 

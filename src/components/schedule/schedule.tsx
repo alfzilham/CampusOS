@@ -22,11 +22,11 @@ export function SourceChip({ source }: { source: string }) {
 
 export type EventStatus = "now" | "next" | "done" | "later";
 /** The single next upcoming session (any day) is "Berikutnya"; others in the future are "Terjadwal". */
-export function eventStatus(e: ScheduleEvent, now = DEMO_NOW): EventStatus {
+export function eventStatus(e: ScheduleEvent, now = DEMO_NOW, scheduleEvents: readonly ScheduleEvent[] = events): EventStatus {
   const end = e.endsAt ?? e.startsAt;
   if (end <= now) return "done";
   if (e.startsAt <= now) return "now";
-  const next = events.filter((x) => x.kind !== "tugas" && x.startsAt > now).sort((a, b) => +a.startsAt - +b.startsAt)[0];
+  const next = scheduleEvents.filter((x) => x.kind !== "tugas" && x.startsAt > now).sort((a, b) => +a.startsAt - +b.startsAt)[0];
   return next?.id === e.id ? "next" : "later";
 }
 

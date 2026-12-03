@@ -79,7 +79,7 @@ export interface ScheduleEvent {
   startsAt: Date;
   endsAt?: Date;
   room?: string;
-  source: Course["source"];
+  source: string;
   lastUpdatedAt: Date;
   taskId?: string;
 }

@@ -2,7 +2,7 @@
 
 ## System overview
 
-CampusOS is a Next.js web app and a versioned REST API intended for the web client and a separate Flutter client. Demo UI remains fixture based. The first server foundation adds shared web/mobile identity, a profile endpoint, and read-only owned-task endpoints. The task screens have not yet been migrated to those endpoints.
+CampusOS is a Next.js web app and a versioned REST API intended for the web client and a separate Flutter client. Demo UI remains fixture based. The server foundation provides shared web/mobile identity, profile reads, and owner-scoped read-only task and schedule endpoints. The task screens and calendar have not yet been migrated; the daily and semester schedule screens use the API in server mode.
 
 ```mermaid
 flowchart LR
@@ -35,21 +35,21 @@ Better Auth 1.7.29 is the shared identity/session layer. Public registration is 
 
 Web uses an HttpOnly, SameSite=Lax session cookie, Secure in production. Better Auth validates trusted origins for its mutation endpoints. Any future cookie-authenticated resource mutation must enforce an Origin/CSRF policy before changing state. Current profile and task resource routes are GET-only.
 
-Mobile uses OAuth authorization code with PKCE for a public native client, then Bearer access tokens and rotating refresh tokens. Access tokens last 10 minutes; refresh tokens last 30 days. `GET /api/v1/me` requires `profile:read`; task endpoints require `tasks:read`. The resource server verifies issuer, audience, JWT type, authorized party, and required scope, then reloads the user and role from PostgreSQL. JWT verification is local, so a revoked mobile access token can remain accepted until its remaining lifetime expires (up to 10 minutes). Refresh-token revocation does not immediately invalidate an already issued access JWT.
+Mobile uses OAuth authorization code with PKCE for a public native client, then Bearer access tokens and rotating refresh tokens. Access tokens last 10 minutes; refresh tokens last 30 days. `GET /api/v1/me` requires `profile:read`; task endpoints require `tasks:read`; schedule endpoints require `schedule:read`. The resource server verifies issuer, audience, JWT type, authorized party, and required scope, then reloads the user and role from PostgreSQL. JWT verification is local, so a revoked mobile access token can remain accepted until its remaining lifetime expires (up to 10 minutes). Refresh-token revocation does not immediately invalidate an already issued access JWT.
 
 Consent shows the registered client name, redirect URI, and scopes; the callback/identity policy and account provisioning are not defined yet. The native OAuth client must be explicitly provisioned with `npm run auth:provision-mobile` after setting `CAMPUSOS_MOBILE_REDIRECT_URI`. The script accepts HTTPS or a reverse-domain native URI and requires a prepared non-demo database.
 
 ## Data and API
 
-API resources live under `/api/v1`; OAuth protocol endpoints use Better Auth's protocol response shapes. CampusOS REST endpoints use `{ data, meta: { requestId, pagination? } }` and `{ error: { code, message }, meta: { requestId } }`, with `Cache-Control: no-store`. List endpoints use page/limit pagination. Task reads always include the authenticated owner's ID in their SQL query; a task owned by another account is indistinguishable from a missing task (404).
+API resources live under `/api/v1`; OAuth protocol endpoints use Better Auth's protocol response shapes. CampusOS REST endpoints use `{ data, meta: { requestId, pagination? } }` and `{ error: { code, message }, meta: { requestId } }`, with `Cache-Control: no-store`. List endpoints use page/limit pagination. Task reads always include the authenticated owner's ID in their SQL query; a task owned by another account is indistinguishable from a missing task (404). Schedule term, course, and event reads pass the authenticated owner's ID into the query; composite foreign keys also keep courses and events attached to terms and courses owned by the same user.
 
-The current API supports `GET /api/v1/me`, `GET /api/v1/tasks`, and `GET /api/v1/tasks/{taskId}` plus Better Auth web/OAuth endpoints and OAuth discovery metadata. The stable contract is [openapi.yaml](openapi.yaml). Task status DTOs are `assigned`, `not-submitted`, and `done`. No task write, attachment, comment, or submission endpoint exists.
+The current API supports `GET /api/v1/me`, `GET /api/v1/tasks`, `GET /api/v1/tasks/{taskId}`, and `GET /api/v1/schedule/{terms,courses,events}`, plus Better Auth web/OAuth endpoints and OAuth discovery metadata. Task list reads accept optional inclusive `dueFrom` and exclusive `dueTo` filters; event reads require an inclusive `from` and exclusive `to`. The stable contract is [openapi.yaml](openapi.yaml). Task status DTOs are `assigned`, `not-submitted`, and `done`. No task write, attachment, comment, or submission endpoint exists.
 
 ## Configuration, database and demo
 
 Copy `.env.example` to `.env.local` for local development. Both `CAMPUSOS_DEMO_MODE` and `NEXT_PUBLIC_CAMPUSOS_DEMO_MODE` must match. Set both to `true` for the fixture prototype; production may use the demo only when that mode is explicitly selected. Disable demo mode only after configuring a PostgreSQL pooled `DATABASE_URL`, direct `DIRECT_URL`, and a 32-character-or-longer `BETTER_AUTH_SECRET`. Production server mode also requires an HTTPS `BETTER_AUTH_URL`.
 
-The initial PostgreSQL migration is generated and committed, but has not been applied to a database in this environment because no Neon credentials were provided. `npm run db:migrate` deploys checked-in migrations. `npm run db:seed` adds fictional tasks to an already provisioned student account identified by `CAMPUSOS_SEED_USER_ID`; it does not create users or credentials. Local production deployment target, domain, backups, monitoring and data-retention policy remain TBD (owner input needed).
+The PostgreSQL migrations are committed, but have not been applied to a database in this environment because no Neon credentials were provided. `npm run db:migrate` deploys checked-in migrations. `npm run db:seed` adds fictional terms, courses, class events, and tasks to an already provisioned student account identified by `CAMPUSOS_SEED_USER_ID`; it does not create users or credentials. Local production deployment target, domain, backups, monitoring and data-retention policy remain TBD (owner input needed).
 
 ## Decision log
 
@@ -57,10 +57,10 @@ The initial PostgreSQL migration is generated and committed, but has not been ap
 |---|---|
 | Web/API framework | Existing Next.js App Router; REST API prefix `/api/v1`. |
 | Database | PostgreSQL, intended Neon host; Prisma 7.10 with `@prisma/adapter-pg`. Prisma 7 is used because the selected Better Auth Prisma adapter does not support Prisma 8 yet. |
-| Validation | Zod schemas for environment and task query/path input. |
+| Validation | Zod schemas for environment, task, and schedule query input. |
 | Authentication | Better Auth 1.7.29 with username and OAuth provider plugins; same user/session store for web and mobile. |
 | Password / rate limit | Built-in scrypt; database-backed limits, 5/minute for each email and username sign-in endpoint. |
-| Mobile OAuth | Public native client, authorization code + PKCE, `profile:read` and `tasks:read`, 10-minute JWT access and 30-day rotating refresh. |
+| Mobile OAuth | Public native client, authorization code + PKCE, `profile:read`, `tasks:read`, and `schedule:read`, 10-minute JWT access and 30-day rotating refresh. |
 | Demo | Explicit, matching server/public flags; fixture mode does not connect to PostgreSQL. |
 | Account creation and NIM identity proofing | TBD (owner input needed); public sign-up stays disabled. |
 | Official campus providers and data permissions | TBD (owner input needed); no external campus integration is implemented. |

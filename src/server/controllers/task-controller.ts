@@ -30,6 +30,8 @@ export function createTaskControllers(dependencies: TaskControllerDependencies) 
           page: url.searchParams.get("page") ?? undefined,
           limit: url.searchParams.get("limit") ?? undefined,
           status: url.searchParams.get("status") ?? undefined,
+          dueFrom: url.searchParams.get("dueFrom") ?? undefined,
+          dueTo: url.searchParams.get("dueTo") ?? undefined,
         });
         if (!parsed.success) return jsonError(new AppError("INVALID_REQUEST", 400, "Task query parameters are invalid."));
 

@@ -1,7 +1,7 @@
 import { loadEnvConfig } from "@next/env";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { tasks } from "../src/lib/fixtures";
+import { courses, events, tasks, terms } from "../src/lib/fixtures";
 import { serverEnvSchema } from "../src/server/env-schema";
 
 loadEnvConfig(process.cwd());
@@ -21,6 +21,70 @@ async function main() {
   const owner = await prisma.user.findUnique({ where: { id: env.CAMPUSOS_SEED_USER_ID }, select: { id: true, role: true } });
   if (!owner || owner.role !== "student") {
     throw new Error("CAMPUSOS_SEED_USER_ID must identify an existing student account.");
+  }
+
+  const termIds = new Map<string, string>();
+  for (const term of terms) {
+    const row = await prisma.academicTerm.upsert({
+      where: { ownerId_externalId: { ownerId: owner.id, externalId: term.id } },
+      update: { label: term.label, active: term.active },
+      create: { ownerId: owner.id, externalId: term.id, label: term.label, active: term.active },
+      select: { id: true },
+    });
+    termIds.set(term.id, row.id);
+  }
+
+  const courseIds = new Map<string, string>();
+  for (const course of courses) {
+    const termId = termIds.get(course.termId);
+    if (!termId) throw new Error(`No configured academic term for course ${course.id}.`);
+    const row = await prisma.course.upsert({
+      where: { ownerId_termId_externalId: { ownerId: owner.id, termId, externalId: course.id } },
+      update: { code: course.code, title: course.title, section: course.section, sks: course.sks, archived: course.archived, source: course.source },
+      create: {
+        ownerId: owner.id,
+        termId,
+        externalId: course.id,
+        code: course.code,
+        title: course.title,
+        section: course.section,
+        sks: course.sks,
+        archived: course.archived,
+        source: course.source,
+      },
+      select: { id: true },
+    });
+    courseIds.set(course.id, row.id);
+  }
+
+  let scheduleCount = 0;
+  for (const event of events.filter((item) => item.kind !== "tugas")) {
+    const courseId = courseIds.get(event.courseId);
+    if (!courseId) throw new Error(`No configured course for schedule event ${event.id}.`);
+    await prisma.scheduleEvent.upsert({
+      where: { courseId_externalId: { courseId, externalId: event.id } },
+      update: {
+        ownerId: owner.id,
+        title: event.title,
+        kind: event.kind === "praktikum" ? "PRAKTIKUM" : "KULIAH",
+        startsAt: event.startsAt,
+        endsAt: event.endsAt ?? null,
+        room: event.room ?? null,
+        source: event.source,
+      },
+      create: {
+        ownerId: owner.id,
+        courseId,
+        externalId: event.id,
+        title: event.title,
+        kind: event.kind === "praktikum" ? "PRAKTIKUM" : "KULIAH",
+        startsAt: event.startsAt,
+        endsAt: event.endsAt ?? null,
+        room: event.room ?? null,
+        source: event.source,
+      },
+    });
+    scheduleCount += 1;
   }
 
   for (const task of tasks) {
@@ -44,7 +108,7 @@ async function main() {
     });
   }
 
-  console.info(`Seeded ${tasks.length} fictional tasks for the configured student account.`);
+  console.info(`Seeded ${terms.length} fictional terms, ${courses.length} courses, ${scheduleCount} schedule events, and ${tasks.length} tasks for the configured student account.`);
 }
 
 main()

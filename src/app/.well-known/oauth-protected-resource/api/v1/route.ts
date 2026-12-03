@@ -9,7 +9,7 @@ export function GET() {
   return Response.json({
     resource: getApiResource(env.BETTER_AUTH_URL),
     authorization_servers: [authServer],
-    scopes_supported: ["profile:read", "tasks:read"],
+    scopes_supported: ["profile:read", "tasks:read", "schedule:read"],
     bearer_methods_supported: ["header"],
   }, { headers: { "Cache-Control": "public, max-age=300" } });
 }

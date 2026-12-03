@@ -26,6 +26,8 @@ model User {
   oauthaccesstokens  OauthAccessToken[]
   oauthconsents      OauthConsent[]
   tasks              Task[]
+  academicTerms      AcademicTerm[]
+  courses            Course[]
 
   @@unique([email])
   @@unique([username])
@@ -301,4 +303,67 @@ model Task {
 
   @@index([ownerId, status, dueAt])
   @@index([ownerId, dueAt])
+}
+
+model AcademicTerm {
+  id         String   @id @default(cuid())
+  externalId String
+  ownerId    String
+  owner      User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  label      String
+  active     Boolean  @default(false)
+  courses    Course[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([ownerId, externalId])
+  @@unique([id, ownerId])
+  @@index([ownerId, active])
+}
+
+model Course {
+  id         String             @id @default(cuid())
+  externalId String
+  ownerId    String
+  owner      User               @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  termId     String
+  term       AcademicTerm       @relation(fields: [termId, ownerId], references: [id, ownerId], onDelete: Cascade)
+  code       String
+  title      String
+  section    String
+  sks        Int
+  archived   Boolean            @default(false)
+  source     String
+  events     ScheduleEvent[]
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+
+  @@unique([ownerId, termId, externalId])
+  @@unique([id, ownerId])
+  @@index([ownerId, termId, archived])
+}
+
+enum ScheduleKind {
+  KULIAH
+  PRAKTIKUM
+}
+
+model ScheduleEvent {
+  id         String       @id @default(cuid())
+  externalId String
+  courseId   String
+  ownerId    String
+  course     Course       @relation(fields: [courseId, ownerId], references: [id, ownerId], onDelete: Cascade)
+  title      String
+  kind       ScheduleKind
+  startsAt   DateTime
+  endsAt     DateTime?
+  room       String?
+  source     String
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@unique([courseId, externalId])
+  @@index([ownerId, startsAt])
+  @@index([courseId, startsAt])
 }

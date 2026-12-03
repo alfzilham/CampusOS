@@ -11,7 +11,7 @@ Peran yang ditampilkan:
 - **Mahasiswa**: melihat jadwal, kelas, tugas, absensi, materi, dan preferensi miliknya.
 - **Asisten lab**: seluruh kebutuhan mahasiswa yang relevan ditambah jadwal dan absensi tugas asisten lab.
 
-Mode demo tetap menyediakan kedua peran dengan fixture. Fondasi server kini mendukung akun terprovisi, role dari database, sesi web, OAuth native, profil, serta API baca tugas yang membatasi kepemilikan. Sebagian besar layar dan modul masih memakai fixture; tidak ada integrasi kampus atau tindakan akademik resmi.
+Mode demo tetap menyediakan kedua peran dengan fixture. Fondasi server kini mendukung akun terprovisi, role dari database, sesi web, OAuth native, profil, API baca tugas, serta API term/kuliah/event jadwal dengan batas kepemilikan. Sebagian besar layar dan modul masih memakai fixture; tidak ada integrasi kampus atau tindakan akademik resmi.
 
 ## Tujuan
 
