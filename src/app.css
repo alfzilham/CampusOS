@@ -10,20 +10,20 @@
   --color-muted: #526259;
   --color-line: #DFE6DD;
   --color-control: #7A8B7D;
-  --color-primary: #1B5E43;
-  --color-primary-hover: #164B36;
+  --color-primary: #13794C;
+  --color-primary-hover: #0F603D;
   --color-forest: #103C2D;
   --color-on-primary: #FFFFFF;
   --color-green-soft: #E3F1E6;
-  --color-yellow: #F5C84C;
+  --color-yellow: #F9B411;
   --color-yellow-soft: #FFF3CE;
   --color-yellow-ink: #694700;
-  --color-success: #1B5E43;
+  --color-success: #13794C;
   --color-danger: #A62B32;
   --color-danger-soft: #FCEBEC;
   --color-info: #255A75;
   --color-info-soft: #E8F2F6;
-  --color-focus: #236B4A;
+  --color-focus: #13794C;
   /* Muted text on the forest panel (#C9DDD2 on #103C2D ≈ 9.6:1). */
   --color-on-forest-muted: #C9DDD2;
 

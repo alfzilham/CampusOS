@@ -22,18 +22,18 @@ function StudyIllustration() {
   return (
     <svg viewBox="0 0 360 260" aria-hidden className="w-full max-w-[420px]">
       <rect x="24" y="18" width="250" height="220" rx="16" fill="#F7F8F4" />
-      <rect x="24" y="18" width="250" height="44" rx="16" fill="#F5C84C" />
-      <rect x="24" y="46" width="250" height="16" fill="#F5C84C" />
+      <rect x="24" y="18" width="250" height="44" rx="16" fill="#F9B411" />
+      <rect x="24" y="46" width="250" height="16" fill="#F9B411" />
       {[0, 1, 2, 3, 4].map((i) => <circle key={i} cx={58 + i * 46} cy="18" r="6" fill="#103C2D" stroke="#F7F8F4" strokeWidth="3" />)}
       {days.map((d, i) => <text key={i} x={58 + i * 46} y="48" textAnchor="middle" fontSize="13" fontWeight="700" fill="#103C2D">{d}</text>)}
       {[0, 1, 2, 3].map((r) => <line key={r} x1="40" x2="258" y1={92 + r * 36} y2={92 + r * 36} stroke="#DFE6DD" strokeWidth="2" />)}
-      <rect x="38" y="74" width="40" height="30" rx="6" fill="#1B5E43" />
-      <rect x="130" y="110" width="40" height="30" rx="6" fill="#E3F1E6" stroke="#1B5E43" strokeWidth="2" />
+      <rect x="38" y="74" width="40" height="30" rx="6" fill="#13794C" />
+      <rect x="130" y="110" width="40" height="30" rx="6" fill="#E3F1E6" stroke="#13794C" strokeWidth="2" />
       <rect x="176" y="146" width="40" height="30" rx="6" fill="#FFF3CE" stroke="#694700" strokeWidth="2" />
-      <rect x="84" y="182" width="40" height="30" rx="6" fill="#1B5E43" />
+      <rect x="84" y="182" width="40" height="30" rx="6" fill="#13794C" />
       <path d="M50 89l6 6 12-12" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       <g transform="translate(240 120) rotate(18)">
-        <rect width="18" height="120" rx="4" fill="#F5C84C" />
+        <rect width="18" height="120" rx="4" fill="#F9B411" />
         <path d="M0 120l9 18 9-18z" fill="#F7F8F4" />
         <rect width="18" height="16" rx="4" fill="#C9DDD2" />
       </g>

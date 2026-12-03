@@ -1,4 +1,10 @@
+<p align="center">
+  <img src="assets/branding/logo-lockup.webp" alt="CampusOS" width="560">
+</p>
+
 # CampusOS frontend (Next.js)
+
+CampusOS is a student academic workspace for schedules, classes, assignments, and attendance.
 
 This is the CampusOS design prototype as a Next.js frontend. It covers all 44 screens from the design canvas, with the same look and behaviour.
 

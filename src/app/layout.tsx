@@ -6,16 +6,19 @@ import { Providers } from "./providers";
 
 // No `title` here: each screen sets document.title itself (useDocumentTitle), and a metadata title would overwrite it.
 export const metadata: Metadata = {
-  description: "Prototipe CampusOS: jadwal, tugas dan absensi kuliah untuk mahasiswa Universitas Syiah Kuala. Data contoh.",
+  description: "CampusOS membantu mahasiswa mengatur jadwal, kelas, tugas, dan absensi.",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/icon.svg", apple: "/icon-192.png" },
+  icons: {
+    icon: [{ url: "/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/icon-192.png", sizes: "192x192", type: "image/png" }],
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#103C2D",
+  themeColor: "#13794C",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
