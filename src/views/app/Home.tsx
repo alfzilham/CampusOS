@@ -34,7 +34,7 @@ function TodayHero({ empty }: { empty: boolean }) {
       {/* Notebook margin line + ruled lines: quiet academic motif, decorative only. */}
       <svg aria-hidden className="pointer-events-none absolute inset-y-0 right-0 h-full w-40 opacity-[.12]" viewBox="0 0 160 200" preserveAspectRatio="none">
         {Array.from({ length: 9 }, (_, i) => <line key={i} x1="0" x2="160" y1={20 + i * 22} y2={20 + i * 22} stroke="#fff" strokeWidth="1" />)}
-        <line x1="36" x2="36" y1="0" y2="200" stroke="#F5C84C" strokeWidth="2" />
+        <line x1="36" x2="36" y1="0" y2="200" stroke="#F9B411" strokeWidth="2" />
       </svg>
       <div className="relative">
         <p className="flex items-center gap-2 text-label font-semibold text-on-forest-muted">

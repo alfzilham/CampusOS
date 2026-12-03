@@ -1,6 +1,12 @@
 # DESIGN — CampusOS
 
-Status: design system usulan yang ditetapkan untuk prototipe. Palet wajib mengikuti putih, hijau, kuning; nilai hex, font, ukuran, navigasi dan motion di bawah adalah keputusan desain usulan (bukan hasil ekstraksi warna resmi). Ubah hanya jika ada alasan accessibility/teknis, dokumentasikan perubahannya. Light theme adalah baseline; dark mode tidak diminta.
+Status: design system yang ditetapkan untuk CampusOS. Font, ukuran, navigasi dan motion adalah keputusan desain; warna hijau dan kuning brand diambil dari logo. Ubah hanya jika ada alasan accessibility/teknis, dokumentasikan perubahannya. Light theme adalah baseline; dark mode tidak diminta.
+
+## Brand
+
+CampusOS menggunakan mark dan lockup di `assets/branding/`. Gunakan `logo-lockup.webp` untuk ruang luas seperti header README; gunakan `logo-mark.webp` untuk UI ringkas dan PNG 192/512 untuk ikon browser dan PWA. Berkas ICO tetap tersedia sebagai sumber, tetapi tidak dipakai di halaman agar favicon tetap ringan. Pertahankan proporsi asli dan beri ruang kosong di sekeliling logo sekurangnya selebar rumbai topi wisuda. Jangan mengubah warna, memotong, meregangkan, atau meletakkannya di atas latar yang ramai. Lockup yang tersedia ditujukan untuk permukaan terang; arsip tidak berisi lockup khusus tema gelap.
+
+Warna yang disampling dari logo adalah hijau `#13794C` dan kuning `#F9B411`, dengan putih `#FFFFFF`. Hijau menjadi warna primer UI. Kuning menjadi aksen dan harus memakai teks gelap pada permukaan terang. Nilai ini menggantikan warna primer, sukses, fokus, dan kuning dari palet prototipe sebelumnya.
 
 ## 1. Sintesis referensi visual
 
@@ -24,20 +30,20 @@ Visual thesis: **ruang belajar terorganisasi**. Seperti notebook putih yang dibe
 | `--text-muted` | `#526259` | Teks sekunder |
 | `--border` | `#DFE6DD` | Separator dekoratif |
 | `--control-border` | `#7A8B7D` | Batas control yang perlu kontras |
-| `--primary` | `#1B5E43` | Button, active nav, link |
-| `--primary-hover` | `#164B36` | Hover / pressed |
+| `--primary` | `#13794C` | Button, active nav, link |
+| `--primary-hover` | `#0F603D` | Hover / pressed |
 | `--forest` | `#103C2D` | Panel fokus/brand |
 | `--on-primary` | `#FFFFFF` | Teks pada primary/forest |
 | `--green-soft` | `#E3F1E6` | Selected, success bg |
-| `--yellow` | `#F5C84C` | Highlight kuning, aksen |
+| `--yellow` | `#F9B411` | Highlight kuning, aksen |
 | `--yellow-soft` | `#FFF3CE` | Warning/due-soon surface |
 | `--yellow-ink` | `#694700` | Teks warning |
-| `--success` | `#1B5E43` | Selesai/hadir |
+| `--success` | `#13794C` | Selesai/hadir |
 | `--danger` | `#A62B32` | Gagal/terlambat, teks + ikon |
 | `--danger-soft` | `#FCEBEC` | Error surface |
 | `--info` | `#255A75` | Informasi non-brand jika perlu |
 | `--info-soft` | `#E8F2F6` | Info surface |
-| `--focus` | `#236B4A` | Focus ring 2–3 px dengan offset |
+| `--focus` | `#13794C` | Focus ring 2–3 px dengan offset |
 
 Warna status merah/biru terbatas pada fungsi semantik, bukan palet brand. Kuning terang selalu memakai teks gelap; jangan putih di atas kuning. Di panel hijau gelap gunakan teks putih; fokus menggunakan ring putih + outline gelap bila diperlukan. Border dekoratif bukan satu-satunya tanda input. Uji tiap pasangan pada rendering aktual, termasuk placeholder, disabled state dan overlay. Target 70% neutral, 25% green (termasuk tint), 5% yellow secara kualitatif; jangan menghitung proporsi secara kaku.
 

@@ -1,8 +1,8 @@
 // CampusOS prototype service worker (RESPONSIVE §4): versioned app-shell cache only.
 // Navigations: network first, cached shell as offline fallback. No user data, tokens or API responses are cached.
-const CACHE = "cos-shell-v1";
+const CACHE = "cos-shell-v2";
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png"])));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/manifest.webmanifest", "/logo-mark.webp", "/icon-192.png", "/icon-512.png"])));
   // No skipWaiting here: the page shows "Versi baru tersedia" and the user decides when to reload.
 });
 self.addEventListener("activate", (e) => {

@@ -69,7 +69,7 @@ Desktop timeline atau list dengan metadata kiri, konten kanan; mobile satu kolom
 
 ### A01 — Login
 
-Mobile satu card tanpa device frame: logo nama kerja, heading “Masuk ke CampusOS”, helper demo, label email/NIM contoh, password visibility, button “Masuk demo”, error inline dan link bantuan. Desktop split: panel visual akademik hijau di satu sisi, form di sisi lain; layar kecil hanya form. Screenshot REF01 memakai akun SIMPEG/KRS dan captcha; pertahankan konteks autentikasi sebagai catatan, jangan meminta kredensial nyata atau meniru captcha vendor. Jika nanti provider resmi tersedia, buat route handoff terpisah dengan persetujuan pemilik.
+Mobile satu card tanpa device frame: logo CampusOS, heading “Masuk ke CampusOS”, helper demo, label email/NIM contoh, password visibility, button “Masuk demo”, error inline dan link bantuan. Desktop split: panel visual akademik hijau di satu sisi, form di sisi lain; layar kecil hanya form. Screenshot REF01 memakai akun SIMPEG/KRS dan captcha; pertahankan konteks autentikasi sebagai catatan, jangan meminta kredensial nyata atau meniru captcha vendor. Jika nanti provider resmi tersedia, buat route handoff terpisah dengan persetujuan pemilik.
 
 ## 3. Main app
 
