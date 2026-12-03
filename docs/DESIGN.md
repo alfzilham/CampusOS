@@ -1,12 +1,14 @@
 # DESIGN — CampusOS
 
-Status: design system yang ditetapkan untuk CampusOS. Font, ukuran, navigasi dan motion adalah keputusan desain; warna hijau dan kuning brand diambil dari logo. Ubah hanya jika ada alasan accessibility/teknis, dokumentasikan perubahannya. Light theme adalah baseline; dark mode tidak diminta.
+Status: design system yang ditetapkan untuk CampusOS. Font, ukuran, navigasi dan motion adalah keputusan desain; warna hijau dan kuning brand diambil dari logo. Ubah hanya jika ada alasan accessibility/teknis, dokumentasikan perubahannya. Light theme adalah baseline web; Android juga mendukung dark theme.
 
 ## Brand
 
 CampusOS menggunakan mark dan lockup di `assets/branding/`. Gunakan `logo-lockup.webp` untuk ruang luas seperti header README; gunakan `logo-mark.webp` untuk UI ringkas dan PNG 192/512 untuk ikon browser dan PWA. Berkas ICO tetap tersedia sebagai sumber, tetapi tidak dipakai di halaman agar favicon tetap ringan. Pertahankan proporsi asli dan beri ruang kosong di sekeliling logo sekurangnya selebar rumbai topi wisuda. Jangan mengubah warna, memotong, meregangkan, atau meletakkannya di atas latar yang ramai. Lockup yang tersedia ditujukan untuk permukaan terang; arsip tidak berisi lockup khusus tema gelap.
 
 Warna yang disampling dari logo adalah hijau `#13794C` dan kuning `#F9B411`, dengan putih `#FFFFFF`. Hijau menjadi warna primer UI. Kuning menjadi aksen dan harus memakai teks gelap pada permukaan terang. Nilai ini menggantikan warna primer, sukses, fokus, dan kuning dari palet prototipe sebelumnya.
+
+Pada Android dark theme, hijau brand memakai tint lebih terang untuk teks, indikator aktif, dan fokus; tombol berisi memakai pasangan foreground gelap. Label status memakai pasangan foreground/background per tema. Perubahan ini menjaga nuansa brand sambil memenuhi kontras teks WCAG AA.
 
 ## 1. Sintesis referensi visual
 

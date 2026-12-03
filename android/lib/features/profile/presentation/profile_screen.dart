@@ -2,7 +2,6 @@ import "package:material_ui/material_ui.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../core/providers.dart";
-import "../../../core/theme/campus_theme.dart";
 import "../../../core/widgets/async_panel.dart";
 
 class ProfileScreen extends ConsumerWidget {
@@ -27,7 +26,7 @@ class ProfileScreen extends ConsumerWidget {
             CircleAvatar(
               radius: 36,
               backgroundColor: const Color(0xFFE3F1E6),
-              foregroundColor: CampusTheme.primary,
+              foregroundColor: Theme.of(context).colorScheme.primary,
               child: Text(
                 data.profile.name.characters.first.toUpperCase(),
                 style: Theme.of(context).textTheme.headlineMedium,

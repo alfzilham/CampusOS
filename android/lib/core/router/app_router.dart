@@ -10,7 +10,6 @@ import "../../features/profile/presentation/profile_screen.dart";
 import "../../features/settings/presentation/settings_screen.dart";
 import "../../features/schedule/presentation/schedule_screen.dart";
 import "../../features/tasks/presentation/tasks_screen.dart";
-import "../theme/campus_theme.dart";
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _AuthRefresh();
@@ -191,7 +190,7 @@ class ModuleScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: CampusTheme.primary),
+            Icon(icon, size: 48, color: Theme.of(context).colorScheme.primary),
             const SizedBox(height: 16),
             Text(title, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 8),
@@ -199,7 +198,9 @@ class ModuleScreen extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               "Fitur belum tersedia",
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(color: CampusTheme.primary),
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
           ],
         ),

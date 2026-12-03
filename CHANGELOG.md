@@ -5,6 +5,7 @@ All notable changes to CampusOS are documented here. This project follows [Keep 
 ## [Unreleased]
 
 ### Added
+- Android light/dark semantic colors with WCAG AA text contrast coverage.
 - Android calendar day controls meet the 48dp touch target and expose full date labels to assistive technology.
 - Android weekly calendar with date selection and schedule event markers.
 - Android profile details and persisted system/light/dark appearance settings.

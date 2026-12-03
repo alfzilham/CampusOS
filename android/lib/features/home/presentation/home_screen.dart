@@ -216,7 +216,7 @@ class _EventCard extends StatelessWidget {
               width: 4,
               height: 48,
               decoration: BoxDecoration(
-                color: CampusTheme.primary,
+                color: Theme.of(context).colorScheme.primary,
                 borderRadius: BorderRadius.circular(4),
               ),
             ),

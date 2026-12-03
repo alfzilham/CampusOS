@@ -228,9 +228,7 @@ class _WeekStrip extends StatelessWidget {
                           ? Container(
                               width: 4,
                               decoration: BoxDecoration(
-                                color: selected
-                                    ? Theme.of(context).colorScheme.primary
-                                    : CampusTheme.primary,
+                                color: Theme.of(context).colorScheme.primary,
                                 shape: BoxShape.circle,
                               ),
                             )

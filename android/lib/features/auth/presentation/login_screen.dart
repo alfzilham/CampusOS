@@ -64,7 +64,7 @@ class LoginScreen extends ConsumerWidget {
                               liveRegion: true,
                               child: Text(
                                 auth.error!,
-                                style: const TextStyle(color: CampusTheme.danger),
+                                style: TextStyle(color: Theme.of(context).colorScheme.error),
                               ),
                             ),
                           ],
@@ -108,7 +108,7 @@ class LoginScreen extends ConsumerWidget {
                     "CampusOS · ruang belajar terorganisasi",
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.labelMedium
-                        ?.copyWith(color: CampusTheme.primary),
+                        ?.copyWith(color: Theme.of(context).colorScheme.primary),
                   ),
                 ],
               ),

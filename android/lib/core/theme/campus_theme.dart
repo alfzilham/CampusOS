@@ -37,16 +37,21 @@ class CampusTheme {
     required Color line,
     required Color subtle,
   }) {
+    final isDark = brightness == Brightness.dark;
+    final themePrimary = isDark ? const Color(0xFF4EBD85) : primary;
+    final onThemePrimary = isDark ? const Color(0xFF063B25) : Colors.white;
+    final themeError = isDark ? const Color(0xFFFF9B9E) : danger;
+    final onThemeError = isDark ? const Color(0xFF410006) : Colors.white;
     final scheme = ColorScheme.fromSeed(
       seedColor: primary,
       brightness: brightness,
       surface: surface,
-      primary: primary,
-      onPrimary: Colors.white,
+      primary: themePrimary,
+      onPrimary: onThemePrimary,
       secondary: yellow,
       onSecondary: const Color(0xFF3A2A00),
-      error: danger,
-      onError: Colors.white,
+      error: themeError,
+      onError: onThemeError,
     );
     return ThemeData(
       useMaterial3: true,
@@ -67,10 +72,10 @@ class CampusTheme {
       dividerTheme: DividerThemeData(color: line, thickness: 1, space: 1),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: surface,
-        indicatorColor: const Color(0xFFE3F1E6),
+        indicatorColor: isDark ? const Color(0xFF203329) : const Color(0xFFE3F1E6),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
-            color: states.contains(WidgetState.selected) ? primary : muted,
+            color: states.contains(WidgetState.selected) ? themePrimary : muted,
             fontSize: 11,
             fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
           ),
@@ -90,7 +95,7 @@ class CampusTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: primary, width: 2),
+          borderSide: BorderSide(color: themePrimary, width: 2),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -100,7 +105,20 @@ class CampusTheme {
         ),
       ),
       textTheme: Typography.material2021().black.apply(bodyColor: ink, displayColor: ink),
-      extensions: [CampusColors(muted: muted, line: line, subtle: subtle, forest: forest)],
+      extensions: [
+        CampusColors(
+          muted: muted,
+          line: line,
+          subtle: subtle,
+          forest: forest,
+          statusDone: isDark ? const Color(0xFF79D5A5) : const Color(0xFF105E3A),
+          statusDoneFill: isDark ? const Color(0xFF1D372B) : const Color(0xFFE4F1E8),
+          statusAssigned: isDark ? const Color(0xFFFFD56A) : const Color(0xFF705000),
+          statusAssignedFill: isDark ? const Color(0xFF3A321D) : const Color(0xFFFFF1C9),
+          statusMissing: isDark ? const Color(0xFFFF969A) : const Color(0xFF8B2028),
+          statusMissingFill: isDark ? const Color(0xFF3A2427) : const Color(0xFFF8E5E6),
+        ),
+      ],
     );
   }
 }
@@ -112,19 +130,48 @@ class CampusColors extends ThemeExtension<CampusColors> {
     required this.line,
     required this.subtle,
     required this.forest,
+    required this.statusDone,
+    required this.statusDoneFill,
+    required this.statusAssigned,
+    required this.statusAssignedFill,
+    required this.statusMissing,
+    required this.statusMissingFill,
   });
 
   final Color muted;
   final Color line;
   final Color subtle;
   final Color forest;
+  final Color statusDone;
+  final Color statusDoneFill;
+  final Color statusAssigned;
+  final Color statusAssignedFill;
+  final Color statusMissing;
+  final Color statusMissingFill;
 
   @override
-  CampusColors copyWith({Color? muted, Color? line, Color? subtle, Color? forest}) => CampusColors(
+  CampusColors copyWith({
+    Color? muted,
+    Color? line,
+    Color? subtle,
+    Color? forest,
+    Color? statusDone,
+    Color? statusDoneFill,
+    Color? statusAssigned,
+    Color? statusAssignedFill,
+    Color? statusMissing,
+    Color? statusMissingFill,
+  }) => CampusColors(
     muted: muted ?? this.muted,
     line: line ?? this.line,
     subtle: subtle ?? this.subtle,
     forest: forest ?? this.forest,
+    statusDone: statusDone ?? this.statusDone,
+    statusDoneFill: statusDoneFill ?? this.statusDoneFill,
+    statusAssigned: statusAssigned ?? this.statusAssigned,
+    statusAssignedFill: statusAssignedFill ?? this.statusAssignedFill,
+    statusMissing: statusMissing ?? this.statusMissing,
+    statusMissingFill: statusMissingFill ?? this.statusMissingFill,
   );
 
   @override
@@ -135,6 +182,12 @@ class CampusColors extends ThemeExtension<CampusColors> {
       line: Color.lerp(line, other.line, t)!,
       subtle: Color.lerp(subtle, other.subtle, t)!,
       forest: Color.lerp(forest, other.forest, t)!,
+      statusDone: Color.lerp(statusDone, other.statusDone, t)!,
+      statusDoneFill: Color.lerp(statusDoneFill, other.statusDoneFill, t)!,
+      statusAssigned: Color.lerp(statusAssigned, other.statusAssigned, t)!,
+      statusAssignedFill: Color.lerp(statusAssignedFill, other.statusAssignedFill, t)!,
+      statusMissing: Color.lerp(statusMissing, other.statusMissing, t)!,
+      statusMissingFill: Color.lerp(statusMissingFill, other.statusMissingFill, t)!,
     );
   }
 }
