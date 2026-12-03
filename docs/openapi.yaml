@@ -101,6 +101,7 @@ paths:
                     properties:
                       data: { type: array, items: { $ref: "#/components/schemas/ScheduleTerm" } }
                       meta: { $ref: "#/components/schemas/PaginatedMeta" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
         "401": { $ref: "#/components/responses/Unauthenticated" }
         "403": { $ref: "#/components/responses/InsufficientScope" }
         "500": { $ref: "#/components/responses/InternalError" }
@@ -145,10 +146,10 @@ paths:
         - OAuthBearer: [schedule:read]
       parameters:
         - { name: from, in: query, required: true, schema: { type: string, format: date-time } }
-        - { name: to, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date-time }, description: Exclusive upper bound; must be later than `from`. }
         - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
-        - { name: courseId, in: query, schema: { type: string, maxLength: 64 } }
+        - { name: courseId, in: query, schema: { type: string, minLength: 1, maxLength: 64 } }
         - { name: kind, in: query, schema: { type: string, enum: [kuliah, praktikum] } }
       responses:
         "200":
