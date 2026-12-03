@@ -181,6 +181,7 @@ export default function Notifications() {
       return;
     }
     setMutating(true);
+    let shouldReload = true;
     try {
       if (!notification.read) {
         const response = await fetch(`/api/v1/notifications/${encodeURIComponent(notification.id)}`, {
@@ -193,13 +194,15 @@ export default function Notifications() {
         if (!response.ok) throw new Error("Status baca notifikasi belum dapat diperbarui.");
         dispatchNotificationsChanged();
       }
-      if (notification.href) nav(notification.href);
-      else reload();
+      if (notification.href) {
+        shouldReload = false;
+        nav(notification.href);
+      }
     } catch (cause) {
       toast(cause instanceof Error ? cause.message : "Status baca notifikasi belum dapat diperbarui.", "error");
     } finally {
       setMutating(false);
-      reload();
+      if (shouldReload) reload();
     }
   };
 
