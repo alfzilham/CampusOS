@@ -96,6 +96,12 @@ class LoginScreen extends ConsumerWidget {
                       label: const Text("Jelajahi demo fiktif"),
                     ),
                     const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: () => controller.enterDemo(assistant: true),
+                      icon: const Icon(Icons.science_outlined),
+                      label: const Text("Jelajahi demo Asisten lab"),
+                    ),
+                    const SizedBox(height: 8),
                     Text(
                       "Mode demo hanya memakai data contoh dan tidak mengirim tindakan akademik.",
                       textAlign: TextAlign.center,
