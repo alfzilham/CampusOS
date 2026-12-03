@@ -50,3 +50,14 @@ REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile m
 | RPS, kontrak, komunikasi, media, modul lainnya | Fixture/demo atau placeholder | Belum | Belum |
 
 Perbarui tabel ini dan OpenAPI pada PR yang memigrasikan modul terkait.
+
+## Status mobile Android
+
+| Slice | Status | Catatan |
+|---|---|---|
+| Foundation, OAuth/PKCE, secure token refresh, profile/task reads, home shell | Complete locally (#24) | PR pending; schedule API is still pending in PR #25. |
+| Schedule screens | Planned (#26) | Depends on the schedule API migration in PR #25. |
+| Task list and detail | Planned (#27) | Read API exists; no write, comment, attachment, or submission API exists. |
+| Classes and attendance/presensi | Blocked on API (#28) | No class or attendance endpoints are in the current OpenAPI contract. |
+| Notifications and news | Blocked on API (#29) | No notification or news endpoints are in the current OpenAPI contract. |
+| Profile/settings and remaining web modules | Planned | Profile read is available; settings and remaining module APIs are TBD. |

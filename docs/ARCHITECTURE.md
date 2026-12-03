@@ -53,6 +53,26 @@ The initial PostgreSQL migration is generated and committed, but has not been ap
 
 ## Decision log
 
+## Mobile (Android)
+
+The Flutter project root is `android/`; it consumes the merged profile and task REST APIs using OAuth authorization code + PKCE and Bearer JWTs. Schedule API support is pending in PR #25, so the foundation home screen keeps server-mode schedule content explicitly unconnected until that API merges. Feature code is organized by feature under `lib/features/`; shared routing, network, secure storage, configuration, theme, and errors live under `lib/core/`. API DTO fields follow `docs/openapi.yaml`; API responses are parsed through the documented `{ data, meta }` envelope. The app has an explicit local demo mode for fictional fixtures when the database is unavailable; it never treats demo actions or records as official.
+
+Dependencies are deliberately limited:
+
+| Package | Purpose |
+|---|---|
+| `flutter_riverpod` | App state and dependency injection. |
+| `go_router` | Deep-linkable feature routes and auth redirects. |
+| `dio` | REST requests, bearer attachment, and one-time refresh/retry on 401. |
+| `flutter_secure_storage` | Encrypted platform storage for access, refresh, expiry, and ID tokens. |
+| `flutter_appauth` | System browser OAuth authorization-code flow with PKCE and token refresh. |
+| `intl` | Indonesian date/number formatting in Asia/Jakarta. |
+| `mocktail` (dev) | Isolated repository/widget tests. |
+| `yaml` (dev) | Contract tests read OpenAPI component schemas from this repository. |
+| `flutter_launcher_icons`, `flutter_native_splash` (dev) | Generate Android adaptive launcher assets and native splash from `assets/branding/logo-mark.png`. |
+
+DTOs use small handwritten `fromJson` parsers to avoid code generation and keep fields visible beside the OpenAPI contract. Build-time configuration uses `API_BASE_URL`, `CAMPUSOS_OAUTH_CLIENT_ID`, and `CAMPUSOS_DEMO_MODE` dart-defines. The emulator development URL is `http://10.0.2.2:3000`; cleartext is allowed only for that host in the Android debug network security config. Release builds must use HTTPS. The public application ID is `com.campusos.app` because no product domain was present in the repository; confirm before first store publication. Configure release signing locally in `android/key.properties` and an untracked keystore; neither is committed.
+
 | Topic | Decision |
 |---|---|
 | Web/API framework | Existing Next.js App Router; REST API prefix `/api/v1`. |
