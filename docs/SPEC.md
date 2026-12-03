@@ -77,9 +77,9 @@ Perbarui tabel ini dan OpenAPI pada PR yang memigrasikan modul terkait.
 | Dokumentasi | Complete (#86, PR #87) | Android includes searchable offline guides that explain feature behavior, access, and current API/prototype boundaries. |
 | Changelog | Complete (#88, PR #89) | Android shows searchable, category-filtered local prototype notes and clearly states that it is not synchronized with GitHub Releases. |
 | Kelola akun | Complete (#90, PR #91) | Android documents unconnected integrations, local appearance preferences, secure session storage, preference reset, and logout. |
-| Bantuan | In progress (#92) | Android offers searchable offline FAQs, a documentation link, and validated local-only sample feedback. |
+| Bantuan | Complete (#92, PR #93) | Android offers searchable offline FAQs, a documentation link, and validated local-only sample feedback. |
 | Notifications | Web inbox reads and updates owner-scoped API data in server mode; explicit demo mode uses fictional fixtures. | `GET /api/v1/notifications`, `PATCH /api/v1/notifications/{notificationId}`, `POST /api/v1/notifications/read-all` (`notifications:read`, `notifications:write`) | API in #29 and web migration in #4; no notification source is configured. |
 | News | Complete demo list/detail (#53, PR #55) | Fictional education examples only; campus news is empty and server mode explains the approved source/API gap tracked by #29. |
 | Profile/settings | Complete (#33, PR #34 merged) | Profile uses merged `GET /api/v1/me`; appearance preference is local to the Android app. |
 | Accessibility and light/dark themes | Complete (#41, PR #42 merged) | Theme semantic colors meet WCAG AA contrast checks; task status badges are covered in both themes. |
-| Remaining web modules | Planned | Their API coverage and role gates remain TBD. |
+| Remaining web navigation modules | Complete (#90, PR #91; #92, PR #93) | Every destination in `src/lib/nav.ts` has an Android route equivalent; API-backed modules keep their prototype and API boundaries documented above. |
