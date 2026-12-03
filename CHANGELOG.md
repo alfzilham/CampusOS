@@ -5,6 +5,7 @@ All notable changes to CampusOS are documented here. This project follows [Keep 
 ## [Unreleased]
 
 ### Added
+- Android help screen provides offline FAQs, documentation links, and a clearly local feedback simulation.
 - Android account management explains disconnected integrations, secure session storage, appearance preference reset, and logout.
 - Android changelog provides searchable, filterable local prototype notes and clearly states that it is not synchronized with GitHub Releases.
 - Android documentation hub provides searchable offline guides for navigation, features, roles, and prototype boundaries.
