@@ -2,7 +2,7 @@
 
 ## System overview
 
-CampusOS is a Next.js web app and a versioned REST API intended for the web client and a separate Flutter client. Demo UI remains fixture based. The server foundation provides shared web/mobile identity, profile reads, and owner-scoped read-only task and schedule endpoints. In server mode, the web calendar reads schedule events and due tasks from the API; Android daily, semester, and weekly calendar views use owner-scoped APIs. Web task screens and remaining modules still use demo fixtures.
+CampusOS is a Next.js web app and a versioned REST API intended for the web client and a separate Flutter client. Demo UI remains fixture based. The server foundation provides shared web/mobile identity, profile reads, and owner-scoped read-only task and schedule endpoints. In server mode, the web calendar reads schedule events and due tasks from the API; Android daily, semester, and weekly calendar views use owner-scoped APIs. Owner-scoped class list and detail reads are also available. Web task screens and remaining modules still use demo fixtures; participant rosters and attendance history await an approved data model and policy.
 
 ```mermaid
 flowchart LR
