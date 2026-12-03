@@ -19,6 +19,7 @@ Use Node.js 20.19 or newer and npm (`package-lock.json`). Copy `.env.example` to
 - `npm run build` generates Prisma Client and builds Next.js; `npm start` serves that build locally.
 - `npm run db:migrate` deploys migrations; `npm run db:seed` adds fixture tasks for an existing student account.
 - `npm run auth:provision-mobile` registers the configured native OAuth client against the ready database.
+- Android Flutter app (from `android/`): `flutter pub get`, `dart format .`, `flutter analyze`, `flutter test`, `flutter build apk --debug`.
 
 ## Conventions
 
@@ -81,6 +82,11 @@ Skills live in `.agents/skills/`. For a task, choose a matching route below, rea
 | Task | Skill path (under `.agents/skills/`) |
 | --- | --- |
 | Next.js App Router structure, routes, or rendering decisions | `nextjs-fullstack-skills/skills/01-frontend-engineering/nextjs-architecture` |
+| Flutter/Dart application development | `dart/dart-run-static-analysis` |
+| Flutter integration testing | `e2e-flutter-testing` |
+| Mobile application design standards | `mobile-app-design` |
+| Mobile app UI screens and flows | `mobile-app-ui-design` |
+| Flutter design tokens and reusable visual system | `design-system` |
 | Authentication, sessions, OAuth, or role authorization | `nextjs-fullstack-skills/skills/02-fullstack-backend/auth-authorization` |
 | React components, hooks, or composition | `react/react-patterns` |
 | React state-management choices or shared state | `react/react-state-management` |
