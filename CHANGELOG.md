@@ -5,6 +5,7 @@ All notable changes to CampusOS are documented here. This project follows [Keep 
 ## [Unreleased]
 
 ### Added
+- Android news list and detail screens show clearly labeled fictional education examples; campus news remains empty pending an approved source.
 - Android class list, detail, and archive screens use the owner-scoped API; attendance history is fictional and read-only in demo mode.
 - Owner-scoped class list and detail read endpoints, including archived filtering and available meeting events.
 - Web class list, archive, and detail views use owner-scoped APIs in server mode; fictional data stays in demo mode and participant rosters remain unavailable.
