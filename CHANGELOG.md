@@ -5,6 +5,7 @@ All notable changes to CampusOS are documented here. This project follows [Keep 
 ## [Unreleased]
 
 ### Added
+- Android Contracts catalogue with semester filtering, search, pagination, and explicit unavailable detail fields in demo mode.
 - Android RPS catalogue with semester filtering, search, pagination, fictional sample data, and an explicit server API gap state.
 - Android notification inbox with all/unread filters, paginated owner-scoped API data, read-state actions, and clearly labeled fictional demo examples.
 - Android news list and detail screens show clearly labeled fictional education examples; campus news remains empty pending an approved source.
