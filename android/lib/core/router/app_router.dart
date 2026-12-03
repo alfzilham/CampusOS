@@ -6,6 +6,8 @@ import "../../features/auth/presentation/auth_controller.dart";
 import "../../features/auth/presentation/login_screen.dart";
 import "../../features/home/presentation/home_screen.dart";
 import "../../features/classes/presentation/classes_screen.dart";
+import "../../features/chat/presentation/chat_screen.dart";
+import "../../features/chat/presentation/chat_thread_screen.dart";
 import "../../features/contracts/presentation/contracts_screen.dart";
 import "../../features/explore/presentation/explore_screen.dart";
 import "../../features/news/presentation/news_screen.dart";
@@ -47,6 +49,18 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const ContractsScreen(),
           ),
           GoRoute(path: "/app/jelajah", builder: (context, state) => const ExploreScreen()),
+          GoRoute(
+            path: "/app/obrolan",
+            builder: (context, state) => const ChatScreen(),
+            routes: [
+              GoRoute(
+                path: ":conversationId",
+                builder: (context, state) => ChatThreadScreen(
+                  conversationId: state.pathParameters["conversationId"]!,
+                ),
+              ),
+            ],
+          ),
           GoRoute(path: "/app/absensi", builder: (context, state) => const AttendanceScreen()),
           GoRoute(
             path: "/app/berita",
@@ -327,6 +341,16 @@ class MoreScreen extends ConsumerWidget {
               subtitle: const Text("Contoh kelas Kelas Merdeka dan SPADA"),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push("/app/jelajah"),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.forum_outlined),
+              title: const Text("Obrolan"),
+              subtitle: const Text("Contoh pesan dengan teman sekelas"),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push("/app/obrolan"),
             ),
           ),
           const SizedBox(height: 20),
