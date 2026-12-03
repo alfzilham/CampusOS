@@ -18,6 +18,7 @@ const descriptions: Record<string, string> = {
   "tasks:read": "Membaca tugas milik akun Anda.",
   "notifications:read": "Membaca notifikasi milik akun Anda.",
   "notifications:write": "Mengubah status baca notifikasi milik akun Anda.",
+  "academic:read": "Membaca metadata modul akademik CampusOS.",
 };
 
 export default function OAuthConsent() {
