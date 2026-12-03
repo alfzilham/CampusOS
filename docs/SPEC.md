@@ -41,7 +41,7 @@ REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile m
 |---|---|---|---|
 | Auth | Demo fixture; server auth tersedia untuk akun yang diprovisikan | Better Auth cookie + OAuth/PKCE | Fondasi tersedia; provisioning akun belum ditetapkan |
 | Tugas | UI masih fixture/demo; seed fiktif tersedia | GET list/detail dengan owner filter dan scope `tasks:read` | API tersedia; UI, write, komentar, lampiran belum |
-| Profil | UI masih fixture/demo | `GET /api/v1/me` | Endpoint tersedia; UI belum dimigrasikan |
+| Profil | Demo tetap memakai fixtures; server mode memakai profil akun terautentikasi | `GET /api/v1/me` mengembalikan nama, email, username/NIM, dan role | Identitas profil tersedia; program studi, foto profil, dan pengeditan belum didukung |
 | Jadwal dan kalender | Fixture/demo | Belum | Belum |
 | Kelas dan arsip | Fixture/demo | Belum | Belum |
 | Absensi mahasiswa dan asisten | Fixture/demo | Belum | Belum |

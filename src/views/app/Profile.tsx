@@ -15,7 +15,7 @@ const tones: { value: Tone; label: string }[] = [
 ];
 
 export default function Profile() {
-  const { user, toast } = useDemo();
+  const { user, toast, demoMode } = useDemo();
   const view = useViewState();
   const retry = useRetry();
   const [tone, setTone] = usePref<Tone>("cos.avatarTone", "green");
@@ -24,11 +24,16 @@ export default function Profile() {
   const [nameInfo, setNameInfo] = useState(false);
   if (!user) return null;
 
-  const header = <PageHeader title="Profil" description="Identitas akun demo Anda di CampusOS." />;
+  const header = <PageHeader title="Profil" description={demoMode ? "Identitas akun demo Anda di CampusOS." : "Identitas akun CampusOS Anda."} />;
   if (view === "loading") return <div className="mx-auto max-w-[760px]">{header}<SkeletonList rows={2} label="Memuat profil" /></div>;
   if (view === "error") return <div className="mx-auto max-w-[760px]">{header}<ErrorState title="Profil belum dapat dimuat" onRetry={retry} /></div>;
 
-  const rows: [string, string][] = [["Nama", user.displayName], ["Nomor induk", user.idLabel], ["Program studi", user.programme], ["Email", user.email]];
+  const rows: [string, string][] = [
+    ["Nama", user.displayName],
+    ...(user.idLabel ? [[demoMode ? "Nomor induk" : "NIM", user.idLabel] as [string, string]] : []),
+    ...(user.programme ? [["Program studi", user.programme] as [string, string]] : []),
+    ["Email", user.email],
+  ];
   return (
     <div className="mx-auto max-w-[760px]">
       {header}
@@ -37,10 +42,10 @@ export default function Profile() {
           <Avatar initials={user.initials} size="xl" tone={tone} />
           <div className="min-w-0 flex-1">
             <p className="text-h2 font-bold [overflow-wrap:anywhere]">{user.displayName}</p>
-            <p className="text-label text-muted">{user.programme}</p>
-            <div className="mt-2"><DemoTag>Akun demo</DemoTag></div>
+            {user.programme && <p className="text-label text-muted">{user.programme}</p>}
+            {demoMode && <div className="mt-2"><DemoTag>Akun demo</DemoTag></div>}
           </div>
-          <Button variant="secondary" icon={<Camera aria-hidden className="size-5" />} onClick={() => { setDraft(tone); setOpen(true); }}>Ubah foto</Button>
+          <Button variant="secondary" icon={<Camera aria-hidden className="size-5" />} onClick={() => { setDraft(tone); setOpen(true); }}>Ubah warna avatar</Button>
         </div>
         <dl className="mt-6 grid grid-cols-1 gap-x-6 gap-y-3 border-t border-line pt-5 sm:grid-cols-[160px_minmax(0,1fr)]">
           {rows.map(([k, v]) => (
@@ -65,11 +70,11 @@ export default function Profile() {
         open={open}
         onClose={() => setOpen(false)}
         size="sm"
-        title="Ubah foto profil"
-        description="Di prototipe, foto diganti dengan warna avatar inisial. Tidak ada gambar yang diunggah ke server."
+        title="Ubah warna avatar"
+        description="Warna avatar adalah preferensi tampilan lokal. Foto tidak diunggah atau disimpan di profil akun."
         footer={<>
           <Button variant="secondary" onClick={() => setOpen(false)}>Batal</Button>
-          <Button onClick={() => { setTone(draft); setOpen(false); toast("Foto profil diperbarui (demo).", "success"); }}>Simpan</Button>
+          <Button onClick={() => { setTone(draft); setOpen(false); toast("Warna avatar diperbarui di perangkat ini.", "success"); }}>Simpan</Button>
         </>}
       >
         <fieldset>

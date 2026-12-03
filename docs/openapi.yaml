@@ -22,7 +22,7 @@ paths:
         - OAuthBearer: [profile:read]
       responses:
         "200":
-          description: Current account, with its role read from the database.
+          description: Current account (name, email, username and role) read from the database. Academic programme data and profile editing are not currently available.
           content:
             application/json:
               schema:
