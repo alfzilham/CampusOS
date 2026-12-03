@@ -44,7 +44,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         data: (events) => RefreshIndicator(
           onRefresh: () async => ref.invalidate(scheduleWeekEventsProvider(_weekStart)),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
             children: [
               _WeekHeader(
                 weekStart: _weekStart,

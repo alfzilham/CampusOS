@@ -5,6 +5,7 @@ All notable changes to CampusOS are documented here. This project follows [Keep 
 ## [Unreleased]
 
 ### Added
+- Android calendar day controls meet the 48dp touch target and expose full date labels to assistive technology.
 - Android weekly calendar with date selection and schedule event markers.
 - Android profile details and persisted system/light/dark appearance settings.
 - Android schedule views for today's classes and semester courses, backed by the schedule read API.

@@ -10,6 +10,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:intl/date_symbol_data_local.dart";
+import "package:intl/intl.dart";
 
 void main() {
   testWidgets("today schedule displays localized event details", (tester) async {
@@ -49,6 +50,10 @@ void main() {
 
   testWidgets("calendar marks class days and shows empty selected dates", (tester) async {
     await initializeDateFormatting("id_ID");
+    tester.view.physicalSize = const Size(720, 1600);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final today = CampusDateTime.now();
     final week = DateTime.utc(today.year, today.month, today.day - today.weekday + 1);
     final emptyDate = List.generate(7, (index) => week.add(Duration(days: index))).firstWhere(
@@ -74,9 +79,26 @@ void main() {
     expect(find.text("Pemrograman Dasar"), findsOneWidget);
     expect(find.byTooltip("Minggu berikutnya"), findsOneWidget);
 
-    await tester.tap(
-      find.byKey(ValueKey("calendar-day-${emptyDate.year}-${emptyDate.month}-${emptyDate.day}")),
+    final emptyDateButton = find.byKey(
+      ValueKey("calendar-day-${emptyDate.year}-${emptyDate.month}-${emptyDate.day}"),
     );
+    expect(tester.getSize(emptyDateButton).width, greaterThanOrEqualTo(48));
+
+    final semantics = tester.ensureSemantics();
+    final todayDate = DateTime.utc(today.year, today.month, today.day);
+    final todayButton = find.byKey(
+      ValueKey("calendar-day-${todayDate.year}-${todayDate.month}-${todayDate.day}"),
+    );
+    try {
+      expect(
+        tester.getSemantics(todayButton).label,
+        contains(DateFormat("EEEE, d MMMM y", "id_ID").format(todayDate)),
+      );
+    } finally {
+      semantics.dispose();
+    }
+
+    await tester.tap(emptyDateButton);
     await tester.pumpAndSettle();
 
     expect(find.text("Tidak ada agenda"), findsOneWidget);
