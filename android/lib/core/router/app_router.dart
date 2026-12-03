@@ -7,6 +7,7 @@ import "../../features/auth/presentation/login_screen.dart";
 import "../../features/home/presentation/home_screen.dart";
 import "../../features/classes/presentation/classes_screen.dart";
 import "../../features/contracts/presentation/contracts_screen.dart";
+import "../../features/explore/presentation/explore_screen.dart";
 import "../../features/news/presentation/news_screen.dart";
 import "../../features/notifications/presentation/notifications_screen.dart";
 import "../../features/schedule/presentation/calendar_screen.dart";
@@ -45,6 +46,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: "/app/kontrak-kuliah",
             builder: (context, state) => const ContractsScreen(),
           ),
+          GoRoute(path: "/app/jelajah", builder: (context, state) => const ExploreScreen()),
           GoRoute(path: "/app/absensi", builder: (context, state) => const AttendanceScreen()),
           GoRoute(
             path: "/app/berita",
@@ -313,6 +315,18 @@ class MoreScreen extends ConsumerWidget {
               subtitle: const Text("Informasi kontrak per mata kuliah"),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push("/app/kontrak-kuliah"),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text("KELAS & KOMUNIKASI", style: Theme.of(context).textTheme.labelMedium),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.explore_outlined),
+              title: const Text("Jelajah"),
+              subtitle: const Text("Contoh kelas Kelas Merdeka dan SPADA"),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push("/app/jelajah"),
             ),
           ),
           const SizedBox(height: 20),
