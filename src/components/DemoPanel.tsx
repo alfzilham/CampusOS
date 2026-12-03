@@ -11,6 +11,7 @@ import { Button } from "./ui/Button";
 export const openDemoPanel = () => dispatchEvent(new Event("cos:demo-panel"));
 
 export function DemoPanelButton({ className = "" }: { className?: string }) {
+  if (process.env.NEXT_PUBLIC_CAMPUSOS_DEMO_MODE !== "true") return null;
   return (
     <button type="button" onClick={openDemoPanel} className={`inline-flex min-h-11 items-center gap-2 rounded-md border border-dashed border-control px-3 text-label font-semibold text-ink hover:bg-subtle ${className}`}>
       <FlaskConical aria-hidden className="size-5 text-primary" />Panel demo prototipe
@@ -26,6 +27,7 @@ export function DemoPanel() {
     addEventListener("cos:demo-panel", on);
     return () => removeEventListener("cos:demo-panel", on);
   }, []);
+  if (!d.demoMode) return null;
   return (
     <>
       <Dialog

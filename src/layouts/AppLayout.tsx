@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from "@/lib/router";
 import { ArrowLeft, Bell, ChevronDown, Download, FlaskConical, LogOut, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen, RefreshCw, Search, Settings, UserRound, WifiOff } from "lucide-react";
 import { useDemo, usePref } from "../lib/demo";
+import { authClient } from "../lib/auth-client";
 import { groups, isActive, tabFor, tabs, type NavGroup } from "../lib/nav";
 import { notifications } from "../lib/fixtures";
 import { useAutoHide, useDocumentTitle, useRouteMeta } from "../lib/hooks";
@@ -15,8 +16,9 @@ import { GlobalSearch } from "../components/GlobalSearch";
 import { DemoPanel, openDemoPanel } from "../components/DemoPanel";
 
 export function RequireAuth() {
-  const { user } = useDemo();
+  const { user, authReady } = useDemo();
   const loc = useLocation();
+  if (!authReady) return <main className="grid min-h-dvh place-items-center" role="status">Memeriksa sesi…</main>;
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />;
   return <AppLayout />;
 }
@@ -26,7 +28,7 @@ function useUnread() {
 }
 
 function SignOutDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { signOut, toast } = useDemo();
+  const { signOut, toast, demoMode } = useDemo();
   const nav = useNavigate();
   return (
     <Dialog
@@ -37,14 +39,20 @@ function SignOutDialog({ open, onClose }: { open: boolean; onClose: () => void }
       description="Sesi demo dan draf yang belum dikirim di perangkat ini akan dihapus."
       footer={<>
         <Button variant="secondary" onClick={onClose}>Batal</Button>
-        <Button variant="destructive" onClick={() => { signOut(); onClose(); nav("/login", { replace: true }); toast("Anda sudah keluar dari sesi demo."); }}>Keluar</Button>
+        <Button variant="destructive" onClick={async () => {
+          if (!demoMode) await authClient.signOut();
+          signOut();
+          onClose();
+          nav("/login", { replace: true });
+          toast(demoMode ? "Anda sudah keluar dari sesi demo." : "Anda sudah keluar dari CampusOS.");
+        }}>Keluar</Button>
       </>}
     />
   );
 }
 
 function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
-  const { user } = useDemo();
+  const { user, demoMode } = useDemo();
   if (!user) return null;
   return (
     <Menu
@@ -58,7 +66,7 @@ function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
       items={[
         { label: "Profil", to: "/app/profil", icon: <UserRound aria-hidden className="size-5" /> },
         { label: "Pengaturan", to: "/app/pengaturan", icon: <Settings aria-hidden className="size-5" /> },
-        { label: "Panel demo prototipe", onSelect: openDemoPanel, icon: <FlaskConical aria-hidden className="size-5" /> },
+        ...(demoMode ? [{ label: "Panel demo prototipe", onSelect: openDemoPanel, icon: <FlaskConical aria-hidden className="size-5" /> }] : []),
         { label: "Keluar", onSelect: onSignOut, tone: "danger", icon: <LogOut aria-hidden className="size-5" /> },
       ]}
     />

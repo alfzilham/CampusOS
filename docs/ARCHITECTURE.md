@@ -1,63 +1,66 @@
 # ARCHITECTURE — CampusOS
 
-## Kondisi dan target
+## System overview
 
-**Kondisi saat ini:** Next.js App Router dan React UI; route pages tipis memanggil screen di `src/views/`; data dan tindakan demo berada di `src/lib/fixtures.ts` serta `src/lib/demo.tsx`. Provider membaca state browser, sehingga ini belum layanan autentikasi atau backend.
-
-**Target yang diminta:** Next.js sebagai web dan REST API, PostgreSQL di Neon melalui Prisma, TypeScript dan Zod; MVC-style controller/service/model; web cookie session dan mobile access/refresh Bearer yang memakai layanan identitas sama. Implementasi dikerjakan di issue #2. Sampai keputusan fondasi tercatat dan API diuji, jangan menganggap target ini sudah tersedia.
-
-## Diagram sistem
+CampusOS is a Next.js web app and a versioned REST API intended for the web client and a separate Flutter client. Demo UI remains fixture based. The first server foundation adds shared web/mobile identity, a profile endpoint, and read-only owned-task endpoints. The task screens have not yet been migrated to those endpoints.
 
 ```mermaid
 flowchart LR
-  Browser[Next.js web UI] -->|HTTPS /api/v1 + cookie| API[Route handlers tipis]
-  Mobile[Flutter Mobile Agent] -->|HTTPS /api/v1 + Bearer| API
-  API --> Controller[src/server/controllers]
-  Controller --> Service[src/server/services]
-  Service --> Model[src/server/models + Zod]
-  Model --> Prisma[Prisma Client]
+  Browser[Next.js web UI] -->|Cookie session| Routes[Next.js route handlers]
+  Mobile[Flutter client] -->|OAuth Bearer + PKCE| Routes
+  Routes --> Controllers[src/server/controllers]
+  Controllers --> Services[src/server/services]
+  Services --> Models[src/server/models]
+  Models --> Prisma[Prisma 7]
   Prisma --> DB[(PostgreSQL / Neon)]
-  Demo[Mode demo eksplisit] --> UI
+  Demo[Explicit demo mode] --> UI[Fixture based screens]
 ```
 
-Diagram menunjukkan arsitektur tujuan; saat ini node API, Prisma, dan database belum terpasang.
+## MVC and structure
 
-## MVC dan struktur target
-
-| Lapisan | Path | Tanggung jawab |
+| Layer | Location | Responsibility |
 |---|---|---|
-| Model | `prisma/schema.prisma`, migrations, seed; `src/server/models/` | Persistensi, akses data, Zod schemas. Query dibatasi user/role di setiap operasi. |
-| Service | `src/server/services/` | Aturan bisnis dan auth tanpa tipe HTTP/Next.js. |
-| Controller | `src/server/controllers/` | Parse input, validasi, panggil service, bentuk respons. |
-| Routes | `src/app/api/v1/**/route.ts` | Adapter HTTP tipis: method, status, header, controller. |
-| View | `src/views/`, `src/components/`, `src/layouts/` | UI React; tidak mengakses Prisma atau rahasia server. |
+| Model | `prisma/schema.prisma`, migrations, seed; `src/server/models/` | Persistence, query scoping, domain schemas and DTO mapping. |
+| Service | `src/server/services/` | Business rules and actor authorization, independent of HTTP. |
+| Controller | `src/server/controllers/` | Validate request input, call services, map errors and envelopes. |
+| Routes | `src/app/api/v1/**/route.ts` | Thin Next.js HTTP adapters. |
+| View | `src/views/`, `src/components/`, `src/layouts/` | UI composition; no database or secret access. |
+| Shared demo/UI | `src/lib/` | Fixtures, browser demo state, docs and navigation. |
 
-Route handlers harus menjadi satu-satunya pintu HTTP. Modul server-only menandai entry point sensitif dengan `server-only`; jangan mengimpor modul server dari client component.
+Server modules that touch secrets, auth or Prisma import `server-only`. Prisma is instantiated lazily with the Prisma 7 PostgreSQL driver adapter. Route handlers run in the Node.js runtime.
 
-## Alur data dan keamanan
+## Authentication and authorization
 
-1. Klien mengirim request ke `/api/v1` dengan sesi cookie web atau Bearer token mobile.
-2. Route meneruskan ke controller; controller memvalidasi path/query/body dan autentikasi.
-3. Service menegakkan aturan bisnis serta role. Model memasukkan `userId`/membership ke query sehingga ownership tidak hanya diperiksa setelah fetch.
-4. Respons memakai envelope dan error versioned yang sama; list memakai pagination eksplisit.
+Better Auth 1.7.29 is the shared identity/session layer. Public registration is disabled. Email or username (the existing login form labels this as email/NIM) can identify a provisioned account. Password hashing uses Better Auth's built-in scrypt implementation; login attempts are rate-limited in the database. Role is reloaded from the database for each protected resource request; only `student` and `assistant` are accepted.
 
-Target auth harus berbagi identitas/credential service untuk web dan mobile; web cookie `httpOnly`, `secure` di production dan `sameSite` sesuai alur; cookie mutations perlu CSRF defense. Mobile memerlukan access token pendek dan refresh token yang dapat dicabut/dirotasi. Hash password harus memakai algoritma password modern. Rate-limit login. Nilai expiry, algoritma/token library, session store, refresh rotation, CSRF mechanism, dan rate-limit store dicatat sebagai keputusan fondasi issue #2 setelah review skill keamanan. UI role guard bukan akses kontrol.
+Web uses an HttpOnly, SameSite=Lax session cookie, Secure in production. Better Auth validates trusted origins for its mutation endpoints. Any future cookie-authenticated resource mutation must enforce an Origin/CSRF policy before changing state. Current profile and task resource routes are GET-only.
 
-## Env, deploy, dan mode demo
+Mobile uses OAuth authorization code with PKCE for a public native client, then Bearer access tokens and rotating refresh tokens. Access tokens last 10 minutes; refresh tokens last 30 days. `GET /api/v1/me` requires `profile:read`; task endpoints require `tasks:read`. The resource server verifies issuer, audience, JWT type, authorized party, and required scope, then reloads the user and role from PostgreSQL. JWT verification is local, so a revoked mobile access token can remain accepted until its remaining lifetime expires (up to 10 minutes). Refresh-token revocation does not immediately invalidate an already issued access JWT.
 
-Environment tervalidasi server saat startup dengan Zod. `.env.example` berisi nama/placeholder yang berasal dari penggunaan aktual; jangan commit secret. `DATABASE_URL` dan secret hanya ditambahkan saat implementasi menggunakannya. Production deploy target, domain, backup/restore, migrasi saat deploy, observability, dan retensi data: TBD (owner input needed).
+Consent shows the registered client name, redirect URI, and scopes; the callback/identity policy and account provisioning are not defined yet. The native OAuth client must be explicitly provisioned with `npm run auth:provision-mobile` after setting `CAMPUSOS_MOBILE_REDIRECT_URI`. The script accepts HTTPS or a reverse-domain native URI and requires a prepared non-demo database.
 
-Mode demo dipertahankan di balik flag eksplisit dan memakai fixtures tanpa koneksi database. Jangan mengubah fixture menjadi fallback diam-diam saat auth atau database gagal.
+## Data and API
 
-## Keputusan yang ada
+API resources live under `/api/v1`; OAuth protocol endpoints use Better Auth's protocol response shapes. CampusOS REST endpoints use `{ data, meta: { requestId, pagination? } }` and `{ error: { code, message }, meta: { requestId } }`, with `Cache-Control: no-store`. List endpoints use page/limit pagination. Task reads always include the authenticated owner's ID in their SQL query; a task owned by another account is indistinguishable from a missing task (404).
 
-| Topik | Keputusan/status |
+The current API supports `GET /api/v1/me`, `GET /api/v1/tasks`, and `GET /api/v1/tasks/{taskId}` plus Better Auth web/OAuth endpoints and OAuth discovery metadata. The stable contract is [openapi.yaml](openapi.yaml). Task status DTOs are `assigned`, `not-submitted`, and `done`. No task write, attachment, comment, or submission endpoint exists.
+
+## Configuration, database and demo
+
+Copy `.env.example` to `.env.local` for local development. Both `CAMPUSOS_DEMO_MODE` and `NEXT_PUBLIC_CAMPUSOS_DEMO_MODE` must match. Set both to `true` for the fixture prototype; production may use the demo only when that mode is explicitly selected. Disable demo mode only after configuring a PostgreSQL pooled `DATABASE_URL`, direct `DIRECT_URL`, and a 32-character-or-longer `BETTER_AUTH_SECRET`. Production server mode also requires an HTTPS `BETTER_AUTH_URL`.
+
+The initial PostgreSQL migration is generated and committed, but has not been applied to a database in this environment because no Neon credentials were provided. `npm run db:migrate` deploys checked-in migrations. `npm run db:seed` adds fictional tasks to an already provisioned student account identified by `CAMPUSOS_SEED_USER_ID`; it does not create users or credentials. Local production deployment target, domain, backups, monitoring and data-retention policy remain TBD (owner input needed).
+
+## Decision log
+
+| Topic | Decision |
 |---|---|
-| Web framework | Next.js App Router (sudah dipakai). |
-| API | REST `/api/v1` (permintaan pemilik; implementasi dan skema direncanakan issue #2). |
-| Persistence | PostgreSQL di Neon dan Prisma (permintaan pemilik; belum diinstal pada kondisi dokumen dibuat). |
-| Input validation | Zod (permintaan pemilik; belum diinstal pada kondisi dokumen dibuat). |
-| Auth library/token/session store | TBD sampai evaluasi Phase 4; wajib memenuhi cookie + mobile Bearer/refresh. |
-| Provider dan integrasi sistem kampus | Belum ada bukti API resmi; TBD (owner input needed). |
-
-Perbarui status dokumen ini dan `docs/openapi.yaml` dalam PR setiap perubahan kontrak.
+| Web/API framework | Existing Next.js App Router; REST API prefix `/api/v1`. |
+| Database | PostgreSQL, intended Neon host; Prisma 7.10 with `@prisma/adapter-pg`. Prisma 7 is used because the selected Better Auth Prisma adapter does not support Prisma 8 yet. |
+| Validation | Zod schemas for environment and task query/path input. |
+| Authentication | Better Auth 1.7.29 with username and OAuth provider plugins; same user/session store for web and mobile. |
+| Password / rate limit | Built-in scrypt; database-backed limits, 5/minute for each email and username sign-in endpoint. |
+| Mobile OAuth | Public native client, authorization code + PKCE, `profile:read` and `tasks:read`, 10-minute JWT access and 30-day rotating refresh. |
+| Demo | Explicit, matching server/public flags; fixture mode does not connect to PostgreSQL. |
+| Account creation and NIM identity proofing | TBD (owner input needed); public sign-up stays disabled. |
+| Official campus providers and data permissions | TBD (owner input needed); no external campus integration is implemented. |

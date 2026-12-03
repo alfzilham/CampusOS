@@ -1,12 +1,12 @@
 # Konteks CampusOS
 
-Ringkasan orientasi untuk kontributor dan agen. Untuk struktur backend yang direncanakan, lihat [ARCHITECTURE.md](ARCHITECTURE.md); status modul ada di [SPEC.md](SPEC.md).
+Orientasi ringkas untuk kontributor dan agen. Arsitektur aktual ada di [ARCHITECTURE.md](ARCHITECTURE.md), kontrak API di [openapi.yaml](openapi.yaml), dan status migrasi di [SPEC.md](SPEC.md).
 
-## Produk
+## Produk dan status
 
-CampusOS saat ini adalah prototipe akademik web berbahasa Indonesia untuk mahasiswa dan asisten lab. Route Next.js merender UI React; data, autentikasi, dan tindakan masih demo berbasis fixture/browser. Tidak ada koneksi resmi ke SIM Kuliah, EdLink, Google Classroom, atau layanan AI. Perlakukan semua identitas dan record sebagai contoh.
+CampusOS adalah workspace akademik web berbahasa Indonesia untuk mahasiswa dan asisten lab. UI tetap mendukung prototipe fixture dalam mode demo eksplisit. Fondasi server menyediakan login web, OAuth mobile, profil, dan REST tugas di `/api/v1`; route layar tugas masih menggunakan fixture sehingga belum seluruh modul dimigrasikan. API memerlukan PostgreSQL yang sudah dimigrasikan dan akun yang diprovisikan. Tidak ada integrasi resmi ke SIM Kuliah, EdLink, Google Classroom, atau layanan AI.
 
-Stack yang ada: Next.js App Router, React, TypeScript, Tailwind CSS v4, npm. Backend PostgreSQL (Neon), Prisma, Zod, dan API `/api/v1` adalah pekerjaan yang direncanakan, belum kontrak yang dapat dipakai klien.
+Stack: Next.js App Router, React, TypeScript, Tailwind CSS v4, PostgreSQL/Neon, Prisma 7, Zod, Better Auth, npm. Gunakan Node.js 20.19 atau lebih baru.
 
 ## Istilah
 
@@ -29,7 +29,9 @@ Stack yang ada: Next.js App Router, React, TypeScript, Tailwind CSS v4, npm. Bac
 - `src/app.css`: token Tailwind v4, reset global, motion, fokus, dan komponen prose.
 - `public/`: manifest, service worker, dan aset web/PWA. `assets/branding/`: sumber logo yang dipakai web dan disiapkan untuk klien lain.
 - `docs/`: audit referensi, spesifikasi, rancangan, alur, dan panduan kontribusi.
-- `prisma/` dan `src/server/`: lokasi target untuk schema/migrasi dan lapisan server MVC ketika issue backend dikerjakan.
+- `prisma/`: schema, migrasi awal, dan seed tugas fiktif.
+- `src/server/`: konfigurasi tervalidasi, auth, akses Prisma, model, service, controller, serta envelope HTTP. Modul ini server-only.
+- `src/app/api/v1/`: route handlers tipis untuk auth, profil, dan tugas.
 
 ## Route utama
 
@@ -56,4 +58,16 @@ npm run test
 npm run build
 ```
 
-Backend/database commands are added with the server foundation; see `package.json` for the executable source of truth.
+Sebelum memakai API non-demo, salin `.env.example` menjadi `.env.local`, isi Neon pooled `DATABASE_URL`, direct `DIRECT_URL`, secret auth, dan `CAMPUSOS_DEMO_MODE=false` pada kedua flag demo. Jalankan `npm run db:migrate`; seed memerlukan `CAMPUSOS_SEED_USER_ID` yang menunjuk akun student yang sudah diprovisikan. Registrasi publik sengaja mati. Provisioning akun dan kebijakan identity/NIM masih memerlukan keputusan pemilik.
+
+```sh
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+npm run db:migrate
+npm run db:seed
+npm run auth:provision-mobile
+```
+
+Perintah mobile juga memerlukan `CAMPUSOS_MOBILE_REDIRECT_URI` dan database siap. Seed berisi tugas sintetis dan tidak membuat akun. Lihat [README.md](../README.md) untuk setup serta [ARCHITECTURE.md](ARCHITECTURE.md) untuk batas auth/API.

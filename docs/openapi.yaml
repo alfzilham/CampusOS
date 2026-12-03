@@ -1,0 +1,436 @@
+openapi: 3.1.0
+info:
+  title: CampusOS API
+  version: 1.0.0
+  description: >-
+    Versioned CampusOS REST resources and Better Auth web/OAuth endpoints. REST resources use
+    the CampusOS envelope. Better Auth and OAuth endpoints retain their protocol response formats.
+servers:
+  - url: http://localhost:3000
+    description: Local development
+tags:
+  - name: Identity
+  - name: Tasks
+  - name: OAuth
+paths:
+  /api/v1/me:
+    get:
+      tags: [Identity]
+      summary: Return the authenticated account profile
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [profile:read]
+      responses:
+        "200":
+          description: Current account, with its role read from the database.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Profile"
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /api/v1/tasks:
+    get:
+      tags: [Tasks]
+      summary: List tasks owned by the authenticated account
+      description: The account ID is applied in the database query. Records owned by another account are never returned.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [tasks:read]
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [assigned, not-submitted, done]
+      responses:
+        "200":
+          description: Tasks and offset pagination metadata.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: "#/components/schemas/Task" }
+                      meta:
+                        $ref: "#/components/schemas/PaginatedMeta"
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /api/v1/tasks/{taskId}:
+    get:
+      tags: [Tasks]
+      summary: Read one task owned by the authenticated account
+      description: An absent task and a task owned by a different account both return 404.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [tasks:read]
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 64 }
+      responses:
+        "200":
+          description: The task record.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/Task" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /api/v1/auth/sign-in/email:
+    post:
+      tags: [Identity]
+      summary: Sign in to the browser session using an email address
+      description: Better Auth endpoint. Returns its session response and sets an HttpOnly, SameSite=Lax cookie.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        "200": { description: Session established; Better Auth response format. }
+        "401": { description: Invalid credentials; response does not identify which field failed. }
+        "429": { description: Login rate limit reached. }
+
+  /api/v1/auth/sign-in/username:
+    post:
+      tags: [Identity]
+      summary: Sign in to the browser session using a username or NIM
+      description: Better Auth username endpoint. Sign-up is disabled; accounts must be provisioned separately.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string, minLength: 3, maxLength: 30, description: CampusOS username or NIM. }
+                password: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        "200": { description: Session established; Better Auth response format. }
+        "401": { description: Invalid credentials; response does not identify which field failed. }
+        "429": { description: Login rate limit reached. }
+
+  /api/v1/auth/sign-out:
+    post:
+      tags: [Identity]
+      summary: End the browser session
+      security:
+        - CampusOSSession: []
+      responses:
+        "200": { description: Session ended; Better Auth response format. }
+        "401": { description: No active session. }
+
+  /api/v1/auth/get-session:
+    get:
+      tags: [Identity]
+      summary: Read the browser session
+      security:
+        - CampusOSSession: []
+      responses:
+        "200": { description: Current session or null; Better Auth response format. }
+
+  /api/v1/auth/oauth2/authorize:
+    get:
+      tags: [OAuth]
+      summary: Start an OAuth 2.1 authorization-code flow
+      description: Requires response_type=code, a registered public client, redirect_uri, state, PKCE S256 parameters, scope, and the CampusOS API resource.
+      parameters:
+        - { name: response_type, in: query, required: true, schema: { const: code } }
+        - { name: client_id, in: query, required: true, schema: { type: string } }
+        - { name: redirect_uri, in: query, required: true, schema: { type: string, format: uri } }
+        - { name: state, in: query, required: true, schema: { type: string } }
+        - { name: code_challenge, in: query, required: true, schema: { type: string } }
+        - { name: code_challenge_method, in: query, required: true, schema: { const: S256 } }
+        - { name: scope, in: query, required: true, schema: { type: string, example: "openid profile offline_access profile:read tasks:read" } }
+        - { name: resource, in: query, required: true, schema: { type: string, format: uri, example: "https://campusos.example.edu/api/v1" } }
+      responses:
+        "302": { description: Redirect to the CampusOS sign-in/consent page or the registered client callback. }
+        "400": { description: Invalid OAuth request, client, redirect URI, scope, or PKCE parameters. }
+
+  /api/v1/auth/oauth2/token:
+    post:
+      tags: [OAuth]
+      summary: Exchange an authorization code or rotate a refresh token
+      description: Public mobile clients use token_endpoint_auth_method=none and PKCE. Refresh tokens rotate; reuse of a rotated token revokes its token family.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [grant_type, client_id]
+              properties:
+                grant_type: { type: string, enum: [authorization_code, refresh_token] }
+                client_id: { type: string }
+                code: { type: string }
+                redirect_uri: { type: string, format: uri }
+                code_verifier: { type: string }
+                refresh_token: { type: string }
+                resource: { type: string, format: uri }
+      responses:
+        "200":
+          description: OAuth token response; bearer access token lasts 600 seconds and refresh token lasts 30 days from rotation.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [access_token, token_type, expires_in]
+                properties:
+                  access_token: { type: string }
+                  token_type: { type: string, const: Bearer }
+                  expires_in: { type: integer, const: 600 }
+                  refresh_token: { type: string }
+                  scope: { type: string }
+                  id_token: { type: string }
+        "400": { description: OAuth error response, such as invalid_grant or invalid_client. }
+
+  /api/v1/auth/oauth2/revoke:
+    post:
+      tags: [OAuth]
+      summary: Revoke an OAuth refresh token or opaque access token
+      description: OAuth 2.0 revocation endpoint. Locally verified JWT access tokens can remain valid until their 10-minute expiry.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [token, client_id]
+              properties:
+                token: { type: string }
+                token_type_hint: { type: string, enum: [access_token, refresh_token] }
+                client_id: { type: string }
+      responses:
+        "200": { description: Token revoked or unknown, per OAuth revocation semantics. }
+
+  /api/v1/auth/oauth2/register:
+    post:
+      tags: [OAuth]
+      summary: Dynamic client registration is disabled
+      description: Mobile OAuth clients are provisioned by an operator; this endpoint returns the OAuth access_denied error.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        "403": { description: OAuth access_denied; operator provisioning is required. }
+
+  /api/v1/auth/consent-info:
+    get:
+      tags: [OAuth]
+      summary: Verify the signed authorization request before showing consent
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: sig, in: query, required: true, schema: { type: string } }
+        - { name: ba_param, in: query, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Verified client name, redirect URI, and requested scopes for the consent screen.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required: [clientName, redirectUri, scopes]
+                        properties:
+                          clientName: { type: string }
+                          redirectUri: { type: string, format: uri }
+                          scopes: { type: array, items: { type: string } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+
+  /.well-known/oauth-protected-resource/api/v1:
+    get:
+      tags: [OAuth]
+      summary: Discover the CampusOS protected API resource
+      responses:
+        "200":
+          description: RFC 9728 protected resource metadata.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [resource, authorization_servers, scopes_supported]
+                properties:
+                  resource: { type: string, format: uri }
+                  authorization_servers: { type: array, items: { type: string, format: uri } }
+                  scopes_supported: { type: array, items: { type: string } }
+                  bearer_methods_supported: { type: array, items: { type: string } }
+
+  /api/v1/auth/.well-known/oauth-authorization-server:
+    get:
+      tags: [OAuth]
+      summary: Discover the CampusOS OAuth authorization server
+      responses:
+        "200":
+          description: OAuth authorization server metadata exposed by the Better Auth OAuth provider.
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+
+  /api/v1/auth/.well-known/openid-configuration:
+    get:
+      tags: [OAuth]
+      summary: Discover the CampusOS OpenID Connect provider
+      responses:
+        "200":
+          description: OpenID Provider metadata exposed by the Better Auth OAuth provider.
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+
+components:
+  securitySchemes:
+    CampusOSSession:
+      type: apiKey
+      in: cookie
+      name: campusos.session_token
+      description: HttpOnly, SameSite=Lax browser session cookie; not readable by client JavaScript.
+    OAuthBearer:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: http://localhost:3000/api/v1/auth/oauth2/authorize
+          tokenUrl: http://localhost:3000/api/v1/auth/oauth2/token
+          refreshUrl: http://localhost:3000/api/v1/auth/oauth2/token
+          scopes:
+            openid: OpenID Connect identity scope
+            profile: Basic CampusOS profile scope
+            offline_access: Request a refresh token
+            profile:read: Read the authenticated CampusOS profile
+            tasks:read: Read tasks owned by the authenticated account
+  schemas:
+    SuccessEnvelope:
+      type: object
+      required: [data, meta]
+      properties:
+        data: {}
+        meta: { $ref: "#/components/schemas/Meta" }
+    Meta:
+      type: object
+      required: [requestId]
+      properties:
+        requestId: { type: string, format: uuid }
+    PaginatedMeta:
+      allOf:
+        - $ref: "#/components/schemas/Meta"
+        - type: object
+          required: [pagination]
+          properties:
+            pagination:
+              type: object
+              required: [page, limit, total, totalPages]
+              properties:
+                page: { type: integer, minimum: 1 }
+                limit: { type: integer, minimum: 1, maximum: 100 }
+                total: { type: integer, minimum: 0 }
+                totalPages: { type: integer, minimum: 0 }
+    ErrorEnvelope:
+      type: object
+      required: [error, meta]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, enum: [UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, INVALID_REQUEST, SERVICE_UNAVAILABLE, INTERNAL_ERROR] }
+            message: { type: string }
+        meta: { $ref: "#/components/schemas/Meta" }
+    Profile:
+      type: object
+      required: [id, name, email, username, role]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: string, format: email }
+        username: { type: [string, "null"], description: CampusOS username, which may be the account's NIM. }
+        role: { type: string, enum: [student, assistant] }
+    Task:
+      type: object
+      required: [id, courseId, title, instructions, category, points, postedAt, dueAt, status, allowLate, source]
+      properties:
+        id: { type: string }
+        courseId: { type: string }
+        title: { type: string }
+        instructions: { type: string }
+        category: { type: string }
+        points: { type: [integer, "null"] }
+        postedAt: { type: string, format: date-time }
+        dueAt: { type: [string, "null"], format: date-time }
+        status: { type: string, enum: [assigned, not-submitted, done] }
+        allowLate: { type: boolean }
+        source: { type: string }
+  responses:
+    InvalidRequest:
+      description: Query or path input failed validation.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    Unauthenticated:
+      description: No valid web session or OAuth access token was supplied.
+      headers:
+        WWW-Authenticate:
+          schema: { type: string }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    InsufficientScope:
+      description: The OAuth access token is valid but lacks the required resource scope.
+      headers:
+        WWW-Authenticate:
+          schema: { type: string, example: 'Bearer error="insufficient_scope", scope="tasks:read"' }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    NotFound:
+      description: The record does not exist or is not owned by the authenticated account.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    InternalError:
+      description: The request could not be completed.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }

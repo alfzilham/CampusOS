@@ -11,7 +11,9 @@ interface Toast { id: number; text: string; tone: "info" | "success" | "error" }
 
 interface Demo {
   user: User | null;
-  signIn: (role: Role) => void;
+  demoMode: boolean;
+  authReady: boolean;
+  signIn: (role: Role, profile?: { id: string; name: string; email: string; username: string | null }) => void;
   signOut: () => void;
   setRole: (role: Role) => void;
   online: boolean;
@@ -31,6 +33,7 @@ interface Demo {
 }
 
 const Ctx = createContext<Demo | null>(null);
+const demoMode = process.env.NEXT_PUBLIC_CAMPUSOS_DEMO_MODE === "true";
 
 const read = <T,>(k: string, fallback: T): T => {
   try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : fallback; } catch { return fallback; }
@@ -46,7 +49,9 @@ function detectInstall(): InstallState {
 }
 
 export function DemoProvider({ children }: { children: ReactNode }) {
-  const [role, setRoleState] = useState<Role | null>(() => read<Role | null>("cos.session", null));
+  const [role, setRoleState] = useState<Role | null>(() => demoMode ? read<Role | null>("cos.session", null) : null);
+  const [profileUser, setProfileUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(demoMode);
   const [online, setOnlineState] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [install, setInstall] = useState<InstallState>(detectInstall);
@@ -63,6 +68,32 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     return () => { removeEventListener("online", on); removeEventListener("offline", off); removeEventListener("beforeinstallprompt", bip); };
   }, []);
 
+  useEffect(() => {
+    if (demoMode) return;
+    let active = true;
+    fetch("/api/v1/me", { credentials: "same-origin", cache: "no-store" })
+      .then(async (response) => response.ok ? response.json() : null)
+      .then((result) => {
+        const profile = result?.data;
+        if (!active || !profile || (profile.role !== "student" && profile.role !== "assistant")) return;
+        const mappedRole: Role = profile.role === "assistant" ? "student-assistant" : "student";
+        const initials = String(profile.name ?? "").trim().split(/\s+/).slice(0, 2).map((part: string) => part[0] ?? "").join("").toUpperCase();
+        setRoleState(mappedRole);
+        setProfileUser({
+          id: profile.id,
+          displayName: profile.name,
+          initials: initials || "CO",
+          idLabel: profile.username ? `NIM ${profile.username}` : "",
+          programme: "",
+          email: profile.email,
+          role: mappedRole,
+        });
+      })
+      .catch(() => { /* an unauthenticated UI remains on the public routes */ })
+      .finally(() => { if (active) setAuthReady(true); });
+    return () => { active = false; };
+  }, []);
+
   const toast = useCallback((text: string, tone: Toast["tone"] = "info") => {
     const id = ++seq.current;
     setToasts((t) => [...t.slice(-1), { id, text, tone }]); // max 2 visible (DESIGN §4)
@@ -70,10 +101,28 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<Demo>(() => ({
-    user: role ? users[role] : null,
-    signIn: (r) => { setRoleState(r); write("cos.session", r); },
-    signOut: () => { setRoleState(null); try { localStorage.removeItem("cos.session"); sessionStorage.clear(); } catch { /* ignore */ } },
-    setRole: (r) => { setRoleState(r); write("cos.session", r); },
+    user: profileUser ?? (role ? users[role] : null),
+    demoMode,
+    authReady,
+    signIn: (r, profile) => {
+      setRoleState(r);
+      setProfileUser(profile ? {
+        id: profile.id,
+        displayName: profile.name,
+        initials: profile.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] ?? "").join("").toUpperCase() || "CO",
+        idLabel: profile.username ? `NIM ${profile.username}` : "",
+        programme: "",
+        email: profile.email,
+        role: r,
+      } : null);
+      if (demoMode) write("cos.session", r);
+    },
+    signOut: () => {
+      setRoleState(null);
+      setProfileUser(null);
+      try { if (demoMode) localStorage.removeItem("cos.session"); sessionStorage.clear(); } catch { /* ignore */ }
+    },
+    setRole: (r) => { if (demoMode) { setRoleState(r); setProfileUser(null); write("cos.session", r); } },
     online,
     setOnline: (v) => { setOnlineState(v); if (v) setLastSync(new Date("2026-11-30T09:20:00+07:00")); },
     updateAvailable, setUpdateAvailable,
@@ -81,7 +130,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     viewState, setViewState,
     toasts, toast, dismissToast: (id) => setToasts((t) => t.filter((x) => x.id !== id)),
     lastSync, markSynced: () => setLastSync(new Date("2026-11-30T09:20:00+07:00")),
-  }), [role, online, updateAvailable, install, viewState, toasts, toast, lastSync]);
+  }), [role, profileUser, authReady, online, updateAvailable, install, viewState, toasts, toast, lastSync]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

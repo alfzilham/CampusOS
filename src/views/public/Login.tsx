@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from "@/lib/router";
 import { ArrowLeft, BookOpen, FlaskConical, GraduationCap } from "lucide-react";
 import { users, type Role } from "../../lib/fixtures";
 import { useDemo, useMockAction } from "../../lib/demo";
+import { authClient } from "../../lib/auth-client";
 import { useDocumentTitle } from "../../lib/hooks";
 import { Brand } from "../../components/Brand";
 import { Alert, Toasts } from "../../components/ui/display";
@@ -45,15 +46,16 @@ export default function Login() {
   useDocumentTitle("Masuk");
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const { signIn, online } = useDemo();
+  const { signIn, online, demoMode } = useDemo();
   const mock = useMockAction();
   const [role, setRole] = useState<Role>("student");
-  const [email, setEmail] = useState(users.student.email);
+  const [email, setEmail] = useState(demoMode ? users.student.email : "");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(false);
   const expired = params.get("expired") === "1";
+  const oauthContinuation = params.has("sig") || params.has("ba_param");
   const next = params.get("next");
 
   const pick = (r: Role) => { setRole(r); setEmail(users[r].email); setErrors((e) => ({ ...e, email: undefined })); };
@@ -62,8 +64,8 @@ export default function Login() {
     e.preventDefault();
     setFormError("");
     const errs = {
-      email: email.trim() ? undefined : "Isi email atau NIM demo.",
-      password: password ? undefined : "Isi kata sandi. Teks apa saja diterima di mode demo.",
+      email: email.trim() ? undefined : "Isi email atau NIM.",
+      password: password ? undefined : demoMode ? "Isi kata sandi demo." : "Isi kata sandi.",
     };
     setErrors(errs);
     if (errs.email || errs.password) {
@@ -72,11 +74,29 @@ export default function Login() {
     }
     setLoading(true);
     try {
-      await mock(null);
-      signIn(role);
+      if (demoMode) {
+        await mock(null);
+        signIn(role);
+      } else {
+        const identifier = email.trim();
+        const result = identifier.includes("@")
+          ? await authClient.signIn.email({ email: identifier, password })
+          : await authClient.signIn.username({ username: identifier, password });
+        if (result.error) throw new Error("Invalid credentials");
+        if (oauthContinuation) return;
+
+        const response = await fetch("/api/v1/me", { credentials: "same-origin", cache: "no-store" });
+        if (!response.ok) throw new Error("Session could not be loaded");
+        const payload = await response.json();
+        const profile = payload?.data;
+        if (!profile || (profile.role !== "student" && profile.role !== "assistant")) throw new Error("Profile is unavailable");
+        signIn(profile.role === "assistant" ? "student-assistant" : "student", profile);
+      }
       navigate(next && next.startsWith("/app") ? next : "/app", { replace: true });
     } catch {
-      setFormError("Tidak dapat masuk karena perangkat sedang offline. Sambungkan ke internet, lalu coba lagi.");
+      setFormError(demoMode
+        ? "Tidak dapat masuk karena perangkat sedang offline. Sambungkan ke internet, lalu coba lagi."
+        : "Email/NIM atau kata sandi tidak sesuai. Periksa informasi akun dan coba lagi.");
       setLoading(false);
     }
   };
@@ -101,19 +121,19 @@ export default function Login() {
           <div className="mb-6 flex items-center justify-between gap-3 lg:hidden"><Brand /></div>
           <div className="rounded-xl border border-line bg-surface p-5 md:p-7 lg:border-0 lg:bg-transparent lg:p-0">
             <h1 className="text-h1 font-bold">Masuk ke CampusOS</h1>
-            <p className="mt-1 text-body text-muted">Pilih akun demo untuk mencoba aplikasi.</p>
+            <p className="mt-1 text-body text-muted">{demoMode ? "Pilih akun demo untuk mencoba aplikasi." : "Masuk dengan email atau NIM akun CampusOS Anda."}</p>
 
             <div className="mt-5 flex flex-col gap-3">
               {expired && (
                 <Alert tone="warning" title="Sesi Anda telah berakhir">Masuk lagi untuk melanjutkan. Anda akan kembali ke halaman sebelumnya.</Alert>
               )}
-              <Alert tone="info" title="Ini akun demo">
-                Jangan masukkan akun SIM atau SIMPEG Anda yang asli. Kata sandi tidak diperiksa, disimpan atau dikirim.
-              </Alert>
+              {demoMode
+                ? <Alert tone="info" title="Ini akun demo">Jangan masukkan akun SIM atau SIMPEG Anda yang asli. Kata sandi tidak diperiksa, disimpan atau dikirim.</Alert>
+                : <Alert tone="info" title="Akun CampusOS">Gunakan informasi akun yang sudah diaktifkan. Masuk demo tersedia dengan mengaktifkan flag mode demo.</Alert>}
             </div>
 
             <form id="login-form" noValidate onSubmit={submit} className="mt-6 flex flex-col gap-5" aria-busy={loading || undefined}>
-              <fieldset>
+              {demoMode && <fieldset>
                 <legend className="mb-2 text-label font-semibold">Akun demo</legend>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {accounts.map(({ role: r, title, text, Icon }) => (
@@ -128,19 +148,19 @@ export default function Login() {
                     </label>
                   ))}
                 </div>
-              </fieldset>
+              </fieldset>}
 
-              <Field id="login-email" label="Email atau NIM" hint="Terisi otomatis dengan email akun demo." error={errors.email}>
-                {(a) => <TextInput id={a.id} aria-describedby={a.describedBy} invalid={a.invalid} type="text" autoComplete="username" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />}
+              <Field id="login-email" label="Email atau NIM" hint={demoMode ? "Terisi otomatis dengan email akun demo." : "Masukkan email atau NIM akun yang terdaftar."} error={errors.email}>
+                {(a) => <TextInput id={a.id} aria-describedby={a.describedBy} invalid={a.invalid} type="text" autoComplete="username" inputMode={demoMode ? "email" : "text"} value={email} onChange={(e) => setEmail(e.target.value)} />}
               </Field>
-              <Field id="login-password" label="Kata sandi" hint="Isi teks apa saja. Ini hanya demo." error={errors.password}>
-                {(a) => <PasswordInput id={a.id} aria-describedby={a.describedBy} invalid={a.invalid} autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} />}
+              <Field id="login-password" label="Kata sandi" hint={demoMode ? "Isi teks apa saja. Ini hanya demo." : "Masukkan kata sandi akun CampusOS."} error={errors.password}>
+                {(a) => <PasswordInput id={a.id} aria-describedby={a.describedBy} invalid={a.invalid} autoComplete={demoMode ? "off" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} />}
               </Field>
 
               {formError && <Alert tone="error" urgent title="Gagal masuk">{formError}</Alert>}
-              {!online && !formError && <p className="text-caption text-muted">Anda sedang offline (simulasi). Masuk demo memerlukan koneksi.</p>}
+              {demoMode && !online && !formError && <p className="text-caption text-muted">Anda sedang offline (simulasi). Masuk demo memerlukan koneksi.</p>}
 
-              <Button type="submit" size="lg" loading={loading} className="w-full">{loading ? "Memproses…" : "Masuk demo"}</Button>
+              <Button type="submit" size="lg" loading={loading} className="w-full">{loading ? "Memproses…" : demoMode ? "Masuk demo" : "Masuk"}</Button>
             </form>
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-label">
