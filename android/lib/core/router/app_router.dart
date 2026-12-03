@@ -4,6 +4,7 @@ import "package:go_router/go_router.dart";
 
 import "../../features/auth/presentation/auth_controller.dart";
 import "../../features/auth/presentation/login_screen.dart";
+import "../../features/academic/presentation/academic_screen.dart";
 import "../../features/home/presentation/home_screen.dart";
 import "../../features/classes/presentation/classes_screen.dart";
 import "../../features/chat/presentation/chat_screen.dart";
@@ -63,6 +64,18 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           GoRoute(path: "/app/media", builder: (context, state) => const MediaScreen()),
+          GoRoute(
+            path: "/app/akademik",
+            builder: (context, state) => const AcademicScreen(),
+            routes: [
+              GoRoute(
+                path: ":moduleSlug",
+                builder: (context, state) => AcademicModuleScreen(
+                  slug: state.pathParameters["moduleSlug"]!,
+                ),
+              ),
+            ],
+          ),
           GoRoute(path: "/app/absensi", builder: (context, state) => const AttendanceScreen()),
           GoRoute(
             path: "/app/berita",
@@ -331,6 +344,16 @@ class MoreScreen extends ConsumerWidget {
               subtitle: const Text("Informasi kontrak per mata kuliah"),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push("/app/kontrak-kuliah"),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.grid_view_rounded),
+              title: const Text("MyAcademic"),
+              subtitle: const Text("Pintasan modul akademik kampus"),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push("/app/akademik"),
             ),
           ),
           const SizedBox(height: 20),
