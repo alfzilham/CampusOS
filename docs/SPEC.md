@@ -33,7 +33,7 @@ Tabel ini adalah batas target; guard UI saat ini bukan otorisasi.
 
 ## API contract summary
 
-REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile memakai OAuth authorization code + PKCE dan Bearer JWT dengan scope `profile:read`, `tasks:read`, atau `schedule:read` sesuai endpoint. Envelope REST, error, pagination, status code, dan endpoint terperinci ada di [openapi.yaml](openapi.yaml). OAuth protocol routes mempertahankan format protokol Better Auth. Di Android, beranda, daftar/detail tugas, profil/pengaturan, jadwal harian/semester, dan kalender mingguan memakai endpoint baca yang terdokumentasi pada server mode. Belum ada database yang dimigrasikan di lingkungan ini.
+REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile memakai OAuth authorization code + PKCE dan Bearer JWT dengan scope `profile:read`, `tasks:read`, atau `schedule:read` sesuai endpoint. Envelope REST, error, pagination, status code, dan endpoint terperinci ada di [openapi.yaml](openapi.yaml). OAuth protocol routes mempertahankan format protokol Better Auth. Di server mode, Android memakai endpoint baca untuk beranda, tugas, profil, jadwal, dan kalender mingguan; kalender web membaca acara jadwal dan tenggat tugas untuk pekan terpilih. Belum ada database yang dimigrasikan di lingkungan ini. Belum ada database yang dimigrasikan di lingkungan ini.
 
 ## Status migrasi
 
@@ -42,8 +42,8 @@ REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile m
 | Auth | Demo fixture; server auth tersedia untuk akun yang diprovisikan | Better Auth cookie + OAuth/PKCE | Fondasi tersedia; provisioning akun belum ditetapkan |
 | Tugas | Android reads API; web demo tetap fixture | GET list/detail dengan owner filter dan scope `tasks:read` | Android list/detail selesai (#27, PR #31); write, komentar, lampiran belum |
 | Profil | Demo tetap memakai fixtures; server mode memakai profil akun terautentikasi | `GET /api/v1/me` mengembalikan nama, email, username/NIM, dan role | Identitas profil tersedia; program studi, foto profil, dan pengeditan belum didukung |
-| Jadwal harian, semester, dan kalender | Demo memakai fixtures; server mode memakai term, course, dan event API milik akun | `GET /api/v1/schedule/terms`, `/courses`, `/events` (`schedule:read`) | Android day/semester selesai (#26, PR #32); kalender mingguan selesai (#37, PR #38) |
-| Kalender | Fixture/demo | Jadwal event API tersedia; Android memakai API pada server mode | Android mingguan selesai (#37, PR #38); target sentuh dan label tanggal diperbaiki (#39, PR #40) |
+| Jadwal harian dan semester | Demo memakai fixtures; server mode Android memakai term, course, dan event API milik akun | `GET /api/v1/schedule/terms`, `/courses`, `/events` (`schedule:read`) | Android selesai (#26, PR #32); tampilan web masih fixture |
+| Kalender | Demo memakai fixtures; server mode membaca acara jadwal dan tenggat tugas milik akun | `GET /api/v1/schedule/events` dan `GET /api/v1/tasks?dueFrom&dueTo` | Kalender web dimigrasikan (#8); Android mingguan selesai (#37, PR #38), aksesibilitas diperbaiki (#39, PR #40) |
 | Kelas dan arsip | Fixture/demo | Belum | Belum |
 | Absensi mahasiswa dan asisten | Fixture/demo | Belum | Belum |
 | Notifikasi | Fixture/demo | Belum | Belum |
