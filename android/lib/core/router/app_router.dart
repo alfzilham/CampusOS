@@ -394,6 +394,16 @@ class MoreScreen extends ConsumerWidget {
           const SizedBox(height: 8),
           Card(
             child: ListTile(
+              leading: const Icon(Icons.newspaper_outlined),
+              title: const Text("Berita"),
+              subtitle: const Text("Berita kampus dan kabar pendidikan"),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push("/app/berita"),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
               leading: const Icon(Icons.auto_awesome_outlined),
               title: const Text("Alat belajar"),
               subtitle: const Text("Pratinjau statis tanpa AI"),
