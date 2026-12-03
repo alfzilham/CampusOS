@@ -1,6 +1,7 @@
 import "dart:io";
 
 import "package:campusos/features/home/domain/campus_models.dart";
+import "package:campusos/features/tasks/domain/task_page.dart";
 
 import "package:flutter_test/flutter_test.dart";
 import "package:yaml/yaml.dart";
@@ -61,5 +62,40 @@ void main() {
     });
     expect(task.dueAt, isNull);
     expect(task.points, isNull);
+  });
+
+  test("task pagination parser follows the documented envelope metadata", () {
+    final paginatedMeta = schemas["PaginatedMeta"] as YamlMap;
+    final composed = paginatedMeta["allOf"] as YamlList;
+    final metaProperties = (composed[1] as YamlMap)["properties"] as YamlMap;
+    final paginationSchema = metaProperties["pagination"] as YamlMap;
+    final paginationProperties = paginationSchema["properties"] as YamlMap;
+    expect(
+      paginationProperties.keys.cast<String>().toSet(),
+      containsAll({"page", "limit", "total", "totalPages"}),
+    );
+    final page = TaskPage.fromEnvelope({
+      "data": [
+        {
+          "id": "task-1",
+          "courseId": "course-1",
+          "title": "Latihan",
+          "instructions": "Kerjakan soal.",
+          "category": "Tugas",
+          "points": 10,
+          "postedAt": "2026-12-03T08:00:00Z",
+          "dueAt": null,
+          "status": "assigned",
+          "allowLate": false,
+          "source": "seed",
+        },
+      ],
+      "meta": {
+        "pagination": {"page": 2, "limit": 20, "total": 21, "totalPages": 2},
+      },
+    });
+    expect(page.tasks, hasLength(1));
+    expect(page.pagination.page, 2);
+    expect(page.pagination.totalPages, 2);
   });
 }

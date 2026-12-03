@@ -264,7 +264,7 @@ class _TaskCard extends StatelessWidget {
     return Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () => context.go("/app/tugas"),
+        onTap: () => context.push("/app/tugas/${Uri.encodeComponent(task.id)}"),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(

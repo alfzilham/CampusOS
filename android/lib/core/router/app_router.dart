@@ -5,6 +5,7 @@ import "package:go_router/go_router.dart";
 import "../../features/auth/presentation/auth_controller.dart";
 import "../../features/auth/presentation/login_screen.dart";
 import "../../features/home/presentation/home_screen.dart";
+import "../../features/tasks/presentation/tasks_screen.dart";
 import "../providers.dart";
 import "../theme/campus_theme.dart";
 
@@ -45,11 +46,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: "/app/tugas",
-            builder: (context, state) => const ModuleScreen(
-              title: "Tugas",
-              body: "Daftar dan detail tugas akan tersedia berikutnya.",
-              icon: Icons.assignment_outlined,
-            ),
+            builder: (context, state) => const TasksScreen(),
+            routes: [
+              GoRoute(
+                path: ":taskId",
+                builder: (context, state) =>
+                    TaskDetailScreen(taskId: state.pathParameters["taskId"]!),
+              ),
+            ],
           ),
           GoRoute(path: "/app/lainnya", builder: (context, state) => const MoreScreen()),
           GoRoute(path: "/app/profil", builder: (context, state) => const ProfileScreen()),
