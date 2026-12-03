@@ -20,7 +20,7 @@ export default function ChangelogVersion() {
         <Breadcrumb items={[{ label: "Changelog", to: "/changelog" }, { label: "Tidak ditemukan" }]} />
         <h1 className="sr-only">Versi tidak ditemukan</h1>
         <EmptyState icon={<FileQuestion />} title="Versi tidak ditemukan" action={<ButtonLink to="/changelog">Kembali ke changelog</ButtonLink>}>
-          Tidak ada catatan rilis untuk versi "{version}". Periksa nomor versinya atau lihat daftar semua rilis.
+          Tidak ada catatan rilis untuk versi &quot;{version}&quot;. Periksa nomor versinya atau lihat daftar semua rilis.
         </EmptyState>
       </div>
     );

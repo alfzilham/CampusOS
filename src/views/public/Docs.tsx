@@ -50,14 +50,14 @@ export default function Docs() {
         {query ? (
           <section aria-labelledby="hasil" className="mt-6">
             <h2 id="hasil" className="mb-3 text-h3 font-bold">
-              Hasil untuk "{q.trim()}" <span className="text-label font-semibold text-muted tabular">{results.length}</span>
+              Hasil untuk &quot;{q.trim()}&quot; <span className="text-label font-semibold text-muted tabular">{results.length}</span>
             </h2>
             {results.length ? (
               <ul className="flex flex-col gap-2">{results.map((d) => <ArticleLink key={d.slug} slug={d.slug} />)}</ul>
             ) : (
               <EmptyState icon={<SearchX />} title="Panduan tidak ditemukan"
                 action={<Button variant="secondary" onClick={() => setQ("")}>Hapus pencarian</Button>}>
-                Coba kata yang lebih umum, misalnya "jadwal", "tugas" atau "pasang". Atau buka <Link className="font-semibold text-primary underline" to="/docs/masalah-umum">Mengatasi masalah umum</Link>.
+                Coba kata yang lebih umum, misalnya &quot;jadwal&quot;, &quot;tugas&quot; atau &quot;pasang&quot;. Atau buka <Link className="font-semibold text-primary underline" to="/docs/masalah-umum">Mengatasi masalah umum</Link>.
               </EmptyState>
             )}
           </section>

@@ -59,7 +59,7 @@ export default function DocArticle() {
         <Breadcrumb items={[{ label: "Dokumentasi", to: "/docs" }, { label: "Tidak ditemukan" }]} />
         <h1 className="sr-only">Panduan tidak ditemukan</h1>
         <EmptyState icon={<FileQuestion />} title="Panduan tidak ditemukan" action={<ButtonLink to="/docs">Kembali ke dokumentasi</ButtonLink>}>
-          Alamat "{slug}" tidak cocok dengan panduan mana pun. Mungkin panduannya sudah dipindahkan atau alamatnya salah ketik.
+          Alamat &quot;{slug}&quot; tidak cocok dengan panduan mana pun. Mungkin panduannya sudah dipindahkan atau alamatnya salah ketik.
         </EmptyState>
       </div>
     );
