@@ -33,7 +33,7 @@ Tabel ini adalah batas target; guard UI saat ini bukan otorisasi.
 
 ## API contract summary
 
-REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile memakai OAuth authorization code + PKCE dan Bearer JWT dengan scope `profile:read`, `tasks:read`, atau `schedule:read` sesuai endpoint. Envelope REST, error, pagination, status code, dan endpoint terperinci ada di [openapi.yaml](openapi.yaml). OAuth protocol routes mempertahankan format protokol Better Auth. Di server mode, Android memakai endpoint baca untuk beranda, tugas, profil, jadwal, dan kalender mingguan; kalender web membaca acara jadwal dan tenggat tugas untuk pekan terpilih. Belum ada database yang dimigrasikan di lingkungan ini.
+REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile memakai OAuth authorization code + PKCE dan Bearer JWT dengan scope `profile:read`, `tasks:read`, `schedule:read`, atau `academic:read` sesuai endpoint. Envelope REST, error, pagination, status code, dan endpoint terperinci ada di [openapi.yaml](openapi.yaml). OAuth protocol routes mempertahankan format protokol Better Auth. Di server mode, Android memakai endpoint baca untuk beranda, tugas, profil, jadwal, dan kalender mingguan; kalender web membaca acara jadwal dan tenggat tugas untuk pekan terpilih; hub MyAcademic membaca metadata katalog melalui API. Tujuan modul akademik tetap placeholder tanpa integrasi resmi. Belum ada database yang dimigrasikan di lingkungan ini.
 
 ## Status migrasi
 
@@ -48,6 +48,7 @@ REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile m
 | Absensi mahasiswa dan asisten | Fixture/demo | Belum | Belum |
 | Notifikasi | Fixture/demo | Belum | Belum |
 | Berita | Fixture/demo | Belum | Belum |
+| MyAcademic hub | Demo uses fixture metadata; server mode reads the authenticated module catalog API. | `GET /api/v1/academic/modules` and `GET /api/v1/academic/modules/{slug}` (`academic:read`) | Metadata API available; module destinations remain placeholders without official campus integrations. |
 | RPS, kontrak, komunikasi, media, modul lainnya | Fixture/demo atau placeholder | Belum | Belum |
 
 Perbarui tabel ini dan OpenAPI pada PR yang memigrasikan modul terkait.

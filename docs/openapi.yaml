@@ -11,11 +11,72 @@ servers:
 tags:
   - name: Identity
   - name: Classes
+  - name: Academic
   - name: Notifications
   - name: Tasks
   - name: Schedule
   - name: OAuth
 paths:
+  /api/v1/academic/modules:
+    get:
+      tags: [Academic]
+      summary: List CampusOS academic module metadata
+      description: >-
+        Student and assistant accounts can read the shared module catalog. The records describe observed
+        shortcuts only; each destination remains a placeholder until an official campus integration is approved.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        "200":
+          description: Academic module catalog page.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/AcademicModule" } }
+                      meta: { $ref: "#/components/schemas/PaginatedMeta" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /api/v1/academic/modules/{slug}:
+    get:
+      tags: [Academic]
+      summary: Read one academic module metadata record
+      description: Unknown module slugs return 404; module pages remain placeholders without official integrations.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [presensi-qr, kartu-mahasiswa, keuangan, krs, khs, tugas-akhir, konsultasi, kalender-akademik]
+      responses:
+        "200":
+          description: Shared catalog metadata for the requested module.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/AcademicModule" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
   /api/v1/classes:
     get:
       tags: [Classes]
@@ -594,8 +655,16 @@ components:
             schedule:read: Read schedule data owned by the authenticated account
             notifications:read: Read notifications owned by the authenticated account
             notifications:write: Update read state on notifications owned by the authenticated account
+            academic:read: Read shared academic module metadata for the authenticated account
   schemas:
-    SuccessEnvelope:
+    AcademicModule:
+      type: object
+      required: [slug, title, description, icon]
+      properties:
+        slug: { type: string, enum: [presensi-qr, kartu-mahasiswa, keuangan, krs, khs, tugas-akhir, konsultasi, kalender-akademik] }
+        title: { type: string, minLength: 1, maxLength: 100 }
+        description: { type: string, minLength: 1, maxLength: 240 }
+        icon: { type: string, enum: [QrCode, IdCard, Wallet, ClipboardList, FileText, GraduationCap, MessagesSquare, CalendarRange] }    SuccessEnvelope:
       type: object
       required: [data, meta]
       properties:
