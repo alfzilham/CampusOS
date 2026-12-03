@@ -6,8 +6,8 @@ Spesifikasi ini membedakan implementasi prototipe, fondasi backend, dan migrasi 
 
 | Modul | Perilaku yang diminta | Batas atau validasi |
 |---|---|---|
-| Login | Masuk, keluar, sesi kedaluwarsa, return ke route app. | Prototipe menerima email/NIM dan teks kata sandi apa pun; tidak memvalidasi ke server. Backend harus membatasi percobaan dan memberi error generik. |
-| Tugas | Daftar menurut status, detail, tenggat, komentar dan lampiran. | Demo tidak mengunggah berkas. Kepemilikan tugas wajib dibatasi per user; aturan submission TBD. |
+| Login | Masuk, keluar, sesi kedaluwarsa, return ke route app. | Demo menerima identitas fiktif; mode server memakai Better Auth untuk akun terprovisi, email/username (NIM), cookie web, dan OAuth native. Signup publik mati. |
+| Tugas | Daftar menurut status, detail, tenggat, komentar dan lampiran. | GET daftar/detail API tersedia dan dibatasi owner. UI serta komentar/lampiran/submission masih fixture; aturan submission TBD. |
 | Profil/akun | Lihat identitas dan opsi akun. | Field yang dapat diedit serta verifikasi identitas TBD. |
 | Jadwal/kalender | Agenda harian, filter semester, kalender mingguan. | Zona waktu dan sumber jadwal resmi perlu disepakati; demo memakai Asia/Jakarta. |
 | Kelas | Kelas aktif/arsip, detail, peserta dan presensi ringkasan. | Query kelas/peserta harus menghormati keanggotaan dan izin user. |
@@ -33,14 +33,15 @@ Tabel ini adalah batas target; guard UI saat ini bukan otorisasi.
 
 ## API contract summary
 
-Target: JSON REST, prefix `/api/v1`, autentikasi web cookie dan klien mobile Bearer, satu format envelope/error, pagination, validasi Zod, dan pemeriksaan ownership/role pada setiap query. Rincian schema, status code, token expiry/rotation, CSRF, rate limit, serta endpoints akan ditetapkan bersama fondasi Phase 4 di `docs/openapi.yaml`. Sebelum PR fondasi digabung, kontrak ini **belum tersedia untuk klien**.
+REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile memakai OAuth authorization code + PKCE dan Bearer JWT dengan scope `profile:read` atau `tasks:read` sesuai endpoint. Envelope REST, error, pagination, status code, dan endpoint terperinci ada di [openapi.yaml](openapi.yaml). OAuth protocol routes mempertahankan format protokol Better Auth. Fondasi API telah ditulis, tetapi migrasi UI tugas masih berlangsung dan belum ada database yang dimigrasikan di lingkungan ini.
 
 ## Status migrasi
 
 | Modul | Status data | API | Selesai |
 |---|---|---|---|
-| Auth dan tugas | Fixture/demo | Direncanakan di issue #2 | Belum |
-| Profil | Fixture/demo | Belum | Belum |
+| Auth | Demo fixture; server auth tersedia untuk akun yang diprovisikan | Better Auth cookie + OAuth/PKCE | Fondasi tersedia; provisioning akun belum ditetapkan |
+| Tugas | UI masih fixture/demo; seed fiktif tersedia | GET list/detail dengan owner filter dan scope `tasks:read` | API tersedia; UI, write, komentar, lampiran belum |
+| Profil | UI masih fixture/demo | `GET /api/v1/me` | Endpoint tersedia; UI belum dimigrasikan |
 | Jadwal dan kalender | Fixture/demo | Belum | Belum |
 | Kelas dan arsip | Fixture/demo | Belum | Belum |
 | Absensi mahasiswa dan asisten | Fixture/demo | Belum | Belum |

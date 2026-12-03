@@ -1,31 +1,36 @@
-# Repository Guidelines
+# AGENTS.md - CampusOS Repository Guidelines
 
-## Project Structure & Module Organization
+## Project Overview
 
-This repository is a frontend-only CampusOS prototype built with Next.js App Router, React, and TypeScript. Route entry points live in `src/app/`; public pages are grouped under `(public)`, the signed-in demo under `app/`, and sign-in under `login/`. Keep screen implementations in `src/views/`, shared shells in `src/layouts/`, reusable UI in `src/components/`, and routing, fixtures, and demo helpers in `src/lib/`. Global styles and Tailwind v4 theme tokens are in `src/app.css`. Static PWA assets belong in `public/`; design and workflow references are in `docs/`.
+CampusOS is an Indonesian academic workspace prototype. Demo screens use fictional fixtures; the server foundation provides shared web/mobile auth and read-only profile/task APIs. See [docs/CONTEXT.md](docs/CONTEXT.md) for current boundaries and terminology.
 
-## Build, Test, and Development Commands
+## Structure
 
-Use Node.js 20.9 or newer and npm (the lockfile is `package-lock.json`).
+Next.js App Router, React, and TypeScript. Routes: `src/app/`; screens: `src/views/`; shells: `src/layouts/`; reusable UI: `src/components/`; fixtures/demo/navigation: `src/lib/`; server MVC: `src/server/`; schema/migrations/seed: `prisma/`; PWA assets: `public/`; project docs: `docs/`. Flow: route → controller → service → model → Prisma.
+
+## Commands
+
+Use Node.js 20.19 or newer and npm (`package-lock.json`). Copy `.env.example` to `.env.local` for local work.
 
 - `npm install` installs dependencies.
 - `npm run dev` starts the local server at `http://localhost:3000`.
+- `npm run lint` runs ESLint; `npm run test` runs Vitest.
 - `npm run typecheck` runs TypeScript without emitting files.
-- `npm run build` creates a production build; `npm start` serves that build locally.
+- `npm run build` generates Prisma Client and builds Next.js; `npm start` serves that build locally.
+- `npm run db:migrate` deploys migrations; `npm run db:seed` adds fixture tasks for an existing student account.
+- `npm run auth:provision-mobile` registers the configured native OAuth client against the ready database.
 
-There is no dedicated test or lint script configured. Run typecheck and build for a basic code validation after changes.
+## Conventions
 
-## Coding Style & Naming Conventions
-
-Use TypeScript and React function components. Follow the existing 2-space indentation, semicolons, and double-quoted strings. Name components and screen files in PascalCase (for example, `ClassDetail.tsx`); use camelCase for utilities and hooks (`format.ts`, `useRetry.ts`). Keep route folders aligned with their URL segments, including the Indonesian paths already used in `src/app/app/`. Prefer shared components and tokens over duplicating UI styles. The `@/*` alias maps to `src/*`.
+Use TypeScript and React function components, 2-space indentation, semicolons, and double quotes. Name components/screens in PascalCase and utilities/hooks in camelCase. Keep route folders aligned with URL segments. Prefer shared components/tokens. The `@/*` alias maps to `src/*`. Keep App Router wrappers thin. Put Zod schemas and owner-scoped data access in models, business rules in services, HTTP mapping in controllers, and delegate from routes. Never import `src/server/` into client bundles.
 
 ## Testing Guidelines
 
-No test framework or coverage threshold is configured. For a change, run `npm run typecheck` and `npm run build`, then manually inspect affected routes and responsive states where relevant. Keep demo behavior explicit: sample records belong in `src/lib/fixtures.ts`, and the frontend does not provide real authentication, backend persistence, or official academic actions.
+Vitest covers services/controllers; no coverage threshold is configured. For changes run `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run build`. Keep demo behavior explicit; no official campus action or integration is implemented.
 
 ## Commit & Pull Request Guidelines
 
-Git history is unavailable in this checkout, so no established commit format could be confirmed. Use concise imperative subjects, optionally scoped, such as `fix(schedule): handle empty weeks`. Pull requests should explain the user-visible change, summarize implementation choices, link related issues when available, and include screenshots for UI changes. Note any required environment or migration steps and report the checks you ran.
+Use concise imperative subjects, optionally scoped, such as `fix(schedule): handle empty weeks`. Pull requests should explain the user-visible change, summarize implementation choices, link related issues, and include screenshots for UI changes. Note required environment or migration steps and report the checks you ran.
 
 - Work directly in the project root; do not use a separate worktree.
 - Create as many focused issues as are appropriate for the work covered by each pull request, and link them from the PR.
@@ -37,9 +42,27 @@ Git history is unavailable in this checkout, so no established commit format cou
 - Every commit made by Claude Code must end with this trailer:
   Co-authored-by: Claude <noreply@anthropic.com>
 
+## GitHub Authentication
+
+Use this section when a `gh` or `git push` command fails with an auth error ("token is invalid", "authentication failed", "HTTP 401").
+
+1. **Diagnose first.** Run `gh auth status` and `gh api user --jq .login`.
+   - If the error is `error connecting to api.github.com` (or any connection or timeout error), the sandbox has no network. This is NOT an expired token. Do not re-authenticate. Tell me to enable network access for the sandbox (`network_access = true` under `[sandbox_workspace_write]` in `~/.codex/config.toml`, or Full access), then stop.
+   - Re-authenticate only if the output says the token is invalid, expired, or revoked while the network works.
+2. **Re-authenticate with the device flow.** Run `gh auth login -h github.com -p https -w`. If that command blocks on a prompt, run it as a background process and read its output.
+3. **Give me the one-time code.** Copy the one-time code (format `XXXX-XXXX`) and the URL `https://github.com/login/device` from the command output into the chat. Then wait. I will enter the code in my browser and confirm.
+4. **Verify.** After I confirm, run `gh auth status` and `gh api user --jq .login`. Resume the interrupted task only if both succeed.
+5. **If the login command fails before showing a code,** show me the raw error and stop. Do not retry in a loop.
+
+Rules:
+- Keep the same token scopes: `repo`, `workflow`, `read:org`, `gist`.
+- Never print, log, or ask me for the token itself, and never run `gh auth token` in chat output.
+- Never write tokens to files, `.env`, commits, issues, or PRs.
+- Do not change `~/.codex/config.toml` or sandbox settings yourself. Tell me what to change.
+
 ## Security & Configuration
 
-Do not add real credentials, student records, or production integrations to this prototype. Keep examples fictional and secrets out of source control. Treat login, role switching, local storage, and service-worker behavior as demo functionality, as described in `README.md` and `docs/WORKFLOW.md`.
+Do not add real credentials, student records, or production integrations without an approved policy. Keep examples fictional and secrets out of source control. Browser role switching and localStorage state apply only in explicit demo mode; server authentication and API authorization must follow `docs/ARCHITECTURE.md`.
 
 ## Skill Routing
 
@@ -58,6 +81,7 @@ Skills live in `.agents/skills/`. For a task, choose a matching route below, rea
 | Task | Skill path (under `.agents/skills/`) |
 | --- | --- |
 | Next.js App Router structure, routes, or rendering decisions | `nextjs-fullstack-skills/skills/01-frontend-engineering/nextjs-architecture` |
+| Authentication, sessions, OAuth, or role authorization | `nextjs-fullstack-skills/skills/02-fullstack-backend/auth-authorization` |
 | React components, hooks, or composition | `react/react-patterns` |
 | React state-management choices or shared state | `react/react-state-management` |
 | React component or hook tests | `react/react-testing` |
@@ -67,6 +91,8 @@ Skills live in `.agents/skills/`. For a task, choose a matching route below, rea
 | Review UI changes for regressions | `jakubkrehel/interface-review` |
 | Codebase questions when `graphify-out/graph.json` exists | `graphify` |
 | Security review of project code | `security-audit-skill/skills/security-audit` |
+| Prisma schema, client, or migrations | `prisma/prisma-orm-setup` |
+| Neon PostgreSQL setup or operations | `neon/neon-postgres` |
 | GitHub issues, pull requests, or project boards | `github-project-management` |
 
 ### Not Used by Default
@@ -94,3 +120,13 @@ Rules:
 - **graphify** (`.claude/skills/graphify/SKILL.md`) - any input to knowledge graph. Trigger: `/graphify`
   When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
 
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

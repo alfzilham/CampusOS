@@ -7,6 +7,7 @@ All notable changes to CampusOS are documented here. This project follows [Keep 
 ### Added
 - Repository contribution, security, support, licensing, and environment documentation.
 - CampusOS brand assets and PWA icon variants.
+- A PostgreSQL/Prisma foundation with shared web and mobile authentication, profile and owner-scoped task read endpoints, and an OpenAPI contract.
 
 ## [1.0.0] - 2026-12-03
 

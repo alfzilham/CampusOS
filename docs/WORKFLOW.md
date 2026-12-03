@@ -2,7 +2,7 @@
 
 ## 1. Design delivery lifecycle
 
-Alur desain awal: audit → analisis → IA → token → wireframe → high-fidelity → interaksi → QA → handoff. Repo kini juga mencakup implementasi Next.js dan mengikuti issue/PR untuk perubahan kode. Arahan lama tetap mendeskripsikan batas dan bukti prototipe; pekerjaan fullstack yang diminta dicatat sebagai target terpisah di `PRD.md`, `SPEC.md`, dan `ARCHITECTURE.md`. Tidak ada izin deploy produksi atau memakai integrasi pihak ketiga tanpa keputusan dan kredensial resmi. Nama CampusOS dipakai oleh repo; status merek dagang/afiliasi belum ditetapkan.
+Alur desain awal: audit → analisis → IA → token → wireframe → high-fidelity → interaksi → QA → handoff. Repo kini mencakup implementasi Next.js, fondasi auth/API fullstack, dan migrasi modul yang dikelola melalui issue/PR. Arahan berikut tetap mendeskripsikan batas dan bukti prototipe; status implementasi terkini dicatat di `PRD.md`, `SPEC.md`, dan `ARCHITECTURE.md`. Tidak ada izin deploy produksi atau memakai integrasi pihak ketiga tanpa keputusan dan kredensial resmi. Nama CampusOS dipakai oleh repo; status merek dagang/afiliasi belum ditetapkan.
 
 ```mermaid
 flowchart TD

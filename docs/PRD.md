@@ -11,7 +11,7 @@ Peran yang ditampilkan:
 - **Mahasiswa**: melihat jadwal, kelas, tugas, absensi, materi, dan preferensi miliknya.
 - **Asisten lab**: seluruh kebutuhan mahasiswa yang relevan ditambah jadwal dan absensi tugas asisten lab.
 
-Saat ini kedua peran hanya akun demo. Peran, kepemilikan data, dan tindakan resmi perlu ditegakkan server-side sebelum data nyata digunakan.
+Mode demo tetap menyediakan kedua peran dengan fixture. Fondasi server kini mendukung akun terprovisi, role dari database, sesi web, OAuth native, profil, serta API baca tugas yang membatasi kepemilikan. Sebagian besar layar dan modul masih memakai fixture; tidak ada integrasi kampus atau tindakan akademik resmi.
 
 ## Tujuan
 
@@ -31,7 +31,7 @@ Saat ini kedua peran hanya akun demo. Peran, kepemilikan data, dan tindakan resm
 
 | Prioritas | Modul/route | Sasaran produk |
 |---|---|---|
-| MVP 0 | Login dan tugas: `/login`, `/app/tugas`, `/app/tugas/:id` | Vertikal pertama: sesi aman, daftar/detail tugas, validasi, kepemilikan, dan error API konsisten. Login sekarang hanya demo. |
+| MVP 0 | Login dan tugas: `/login`, `/app/tugas`, `/app/tugas/:id` | Fondasi sesi web/OAuth dan API baca detail/daftar dengan validasi serta ownership tersedia. UI tugas, penulisan, komentar, dan lampiran masih demo. |
 | MVP 1 | Profil: `/app/profil`, `/app/akun` | Identitas dan pengaturan akun milik pengguna; kolom resmi TBD. |
 | MVP 2 | Jadwal: `/app/jadwal`, `/app/jadwal/semester`, `/app/kalender` | Jadwal harian/semester dan event kalender milik mahasiswa. |
 | MVP 3 | Kelas: `/app/kelas`, detail, arsip | Kelas aktif, peserta, detail, dan arsip sesuai izin. |

@@ -77,18 +77,19 @@ export default function Docs() {
             <section aria-labelledby="dokumen-teknis" className="mt-8">
               <h2 id="dokumen-teknis" className="mb-3 text-h2 font-bold">Dokumen proyek</h2>
               <Card className="p-4">
-                <p className="mb-3 text-label text-muted">Dokumentasi teknis untuk kontributor dan klien API. Berkas dibuka sebagai Markdown di GitHub.</p>
+                <p className="mb-3 text-label text-muted">Dokumentasi teknis untuk kontributor dan klien API. Berkas dibuka di GitHub.</p>
                 <ul className="grid gap-2 sm:grid-cols-2">
                   {[
-                    ["PRD", "Tujuan produk dan urutan modul"],
-                    ["SPEC", "Perilaku, izin, dan status migrasi"],
-                    ["ARCHITECTURE", "Lapisan aplikasi dan target backend"],
-                    ["CONTEXT", "Orientasi ringkas repo"],
-                  ].map(([slug, description]) => (
+                    { slug: "PRD", extension: "md", description: "Tujuan produk dan urutan modul" },
+                    { slug: "SPEC", extension: "md", description: "Perilaku, izin, dan status migrasi" },
+                    { slug: "ARCHITECTURE", extension: "md", description: "Lapisan aplikasi dan backend saat ini" },
+                    { slug: "CONTEXT", extension: "md", description: "Orientasi ringkas repo" },
+                    { slug: "OpenAPI", extension: "yaml", description: "Kontrak REST `/api/v1`" },
+                  ].map(({ slug, extension, description }) => (
                     <li key={slug}>
-                      <a href={`https://github.com/alfzilham/CampusOS/blob/main/docs/${slug}.md`} target="_blank" rel="noreferrer"
+                      <a href={`https://github.com/alfzilham/CampusOS/blob/main/docs/${slug === "OpenAPI" ? "openapi" : slug}.${extension}`} target="_blank" rel="noreferrer"
                         className="flex min-h-11 items-center justify-between gap-3 rounded-md border border-line bg-surface p-3 text-label hover:border-control">
-                        <span className="flex min-w-0 items-center gap-2"><FileText aria-hidden className="size-4 shrink-0 text-primary" /><span><strong>{slug}.md</strong><span className="block text-caption text-muted">{description}</span></span></span>
+                        <span className="flex min-w-0 items-center gap-2"><FileText aria-hidden className="size-4 shrink-0 text-primary" /><span><strong>{slug === "OpenAPI" ? "openapi.yaml" : `${slug}.md`}</strong><span className="block text-caption text-muted">{description}</span></span></span>
                         <ExternalLink aria-hidden className="size-4 shrink-0 text-muted" />
                       </a>
                     </li>

@@ -18,6 +18,7 @@ export const routeMeta: [pattern: string, handle: RouteHandle][] = [
   ["/changelog", h("Changelog")],
   ["/changelog/:version", h((p) => `Versi ${p.version}`, { label: "Changelog", to: "/changelog" })],
   ["/login", h("Masuk")],
+  ["/consent", h("Izin akses")],
   ["/app", h("Beranda")],
   ["/app/jadwal", h("Jadwal")],
   ["/app/jadwal/semester", h("Jadwal semester", { label: "Jadwal", to: "/app/jadwal" })],
