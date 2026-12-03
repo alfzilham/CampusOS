@@ -24,7 +24,7 @@ const look: Record<Exclude<AttendanceState, "submitting">, { icon: LucideIcon; t
 
 export function AttendancePanel({ context }: { context: "student" | "assistant" }) {
   const view = useViewState();
-  const { online, toast, markSynced } = useDemo();
+  const { online, toast, markSynced, demoMode } = useDemo();
   const mock = useMockAction();
   const [result, setResult] = useState<null | "recorded" | "rejected" | "expired">(null);
   const [recordedAt, setRecordedAt] = useState<Date | null>(null);
@@ -63,6 +63,14 @@ export function AttendancePanel({ context }: { context: "student" | "assistant" 
       .catch((e: Error) => { if (e.message !== "offline") setResult(sim === "expired" ? "expired" : "rejected"); toast("Absensi belum tercatat (demo)", "error"); })
       .finally(() => { setSubmitting(false); setConfirm(false); });
   };
+
+  if (!demoMode) return (
+    <div className="max-w-[760px]">
+      <Alert tone="info" title="API presensi belum tersedia">
+        Status dan aksi absensi di halaman ini hanya simulasi mode demo. Belum ada riwayat atau aksi presensi yang tersedia untuk akun server.
+      </Alert>
+    </div>
+  );
 
   if (view === "loading")
     return (

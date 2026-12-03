@@ -1,7 +1,8 @@
 import { Check, Clock, X, type LucideIcon } from "lucide-react";
-import { DemoTag, PageHeader } from "../../components/ui/display";
+import { Alert, DemoTag, PageHeader } from "../../components/ui/display";
 import { TermList } from "../../components/academic/TermList";
 import { assistantRows, type AssistantPresence, type AssistantRow } from "../../lib/fixtures";
+import { useDemo } from "../../lib/demo";
 
 const presence: Record<AssistantPresence, { label: string; icon: LucideIcon; cls: string }> = {
   "tidak-masuk": { label: "Tidak masuk", icon: X, cls: "bg-danger-soft text-danger" },
@@ -29,6 +30,16 @@ function Legend() {
 }
 
 export default function AssistantSchedule() {
+  const { demoMode } = useDemo();
+  if (!demoMode) return (
+    <>
+      <PageHeader title="Jadwal asisten lab" description="API penugasan asisten belum tersedia." />
+      <Alert tone="info" title="Jadwal pendampingan belum dapat dimuat">
+        Data penugasan dan presensi praktikum hanya tersedia sebagai contoh dalam mode demo.
+      </Alert>
+    </>
+  );
+
   return (
     <>
       <PageHeader title="Jadwal asisten lab" description="Pertemuan praktikum yang Anda dampingi per semester." eyebrow={<DemoTag />} />
