@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { tasks as seed, type Attachment, type Task } from "../../lib/fixtures";
 
 /** A fixture task plus the student's own demo attachments ("Tugas Anda"). */
-export type StoredTask = Task & { work: Attachment[] };
+export type StoredTask = Omit<Task, "source"> & { source: string; work: Attachment[] };
 
 const KEY = "cos.tasks.v1";
 const DATE_KEYS = new Set(["postedAt", "dueAt", "at"]);
