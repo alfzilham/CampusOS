@@ -32,7 +32,10 @@ void main() {
           ],
         },
       ],
-      "meta": {"page": 1, "limit": 100, "total": 1, "totalPages": 1},
+      "meta": {
+        "requestId": "00000000-0000-4000-8000-000000000001",
+        "pagination": {"page": 1, "limit": 100, "total": 1, "totalPages": 1},
+      },
     });
 
     expect(page.totalPages, 1);

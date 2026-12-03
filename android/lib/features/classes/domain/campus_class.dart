@@ -246,7 +246,8 @@ class CampusClassPage {
   factory CampusClassPage.fromEnvelope(Map<String, Object?> json) {
     final data = json["data"];
     final meta = json["meta"];
-    if (data is! List || meta is! Map) {
+    final pagination = meta is Map ? meta["pagination"] : null;
+    if (data is! List || pagination is! Map || pagination["totalPages"] is! num) {
       throw const FormatException("Class page response invalid.");
     }
     return CampusClassPage(
@@ -256,7 +257,7 @@ class CampusClassPage {
             return CampusClass.fromJson(item.map((key, value) => MapEntry(key.toString(), value)));
           })
           .toList(growable: false),
-      totalPages: (meta["totalPages"] as num).toInt(),
+      totalPages: (pagination["totalPages"] as num).toInt(),
     );
   }
 }
