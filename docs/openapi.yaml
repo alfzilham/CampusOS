@@ -664,7 +664,8 @@ components:
         slug: { type: string, enum: [presensi-qr, kartu-mahasiswa, keuangan, krs, khs, tugas-akhir, konsultasi, kalender-akademik] }
         title: { type: string, minLength: 1, maxLength: 100 }
         description: { type: string, minLength: 1, maxLength: 240 }
-        icon: { type: string, enum: [QrCode, IdCard, Wallet, ClipboardList, FileText, GraduationCap, MessagesSquare, CalendarRange] }    SuccessEnvelope:
+        icon: { type: string, enum: [QrCode, IdCard, Wallet, ClipboardList, FileText, GraduationCap, MessagesSquare, CalendarRange] }
+    SuccessEnvelope:
       type: object
       required: [data, meta]
       properties:
