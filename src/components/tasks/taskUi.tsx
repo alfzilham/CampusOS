@@ -8,45 +8,50 @@ import type { StoredTask } from "./taskStore";
 
 const H48 = 48 * 3_600_000;
 
-export const isOverdue = (t: StoredTask) => t.status !== "done" && !!t.dueAt && t.dueAt < DEMO_NOW;
+export const isOverdue = (t: StoredTask, now = DEMO_NOW) => t.status !== "done" && !!t.dueAt && t.dueAt < now;
 /** Deadline passed and the fixture rule blocks late work (server rule BELUM DIPUTUSKAN). */
-export const isBlocked = (t: StoredTask) => !!t.dueAt && t.dueAt < DEMO_NOW && !t.allowLate;
+export const isBlocked = (t: StoredTask, now = DEMO_NOW) => !!t.dueAt && t.dueAt < now && !t.allowLate;
 
 /** Which segment of the Tugas page a task belongs to. Unknown deadlines are never overdue. */
 export type TaskTab = "assigned" | "missing" | "done";
-export const taskTab = (t: StoredTask): TaskTab => (t.status === "done" ? "done" : t.status === "not-submitted" || isOverdue(t) ? "missing" : "assigned");
+export const taskTab = (t: StoredTask, now = DEMO_NOW): TaskTab => (t.status === "done" ? "done" : t.status === "not-submitted" || isOverdue(t, now) ? "missing" : "assigned");
 
-export function taskState(t: StoredTask): { label: string; tone: Tone; Icon: LucideIcon } {
+export function taskState(t: StoredTask, now = DEMO_NOW): { label: string; tone: Tone; Icon: LucideIcon } {
   if (t.status === "done") return { label: "Selesai", tone: "success", Icon: CheckCircle2 };
-  if (isOverdue(t)) return { label: "Terlambat", tone: "danger", Icon: CircleAlert };
+  if (isOverdue(t, now)) return { label: "Terlambat", tone: "danger", Icon: CircleAlert };
   if (t.status === "not-submitted") return { label: "Belum diserahkan", tone: "danger", Icon: CircleAlert };
   if (!t.dueAt) return { label: "Tanpa tenggat", tone: "neutral", Icon: NoDue };
-  if (t.dueAt.getTime() - DEMO_NOW.getTime() < H48) return { label: "Tenggat dekat", tone: "warning", Icon: Clock };
+  if (t.dueAt.getTime() - now.getTime() < H48) return { label: "Tenggat dekat", tone: "warning", Icon: Clock };
   return { label: "Ditugaskan", tone: "neutral", Icon: FileText };
 }
 
-export function TaskStatusBadge({ task }: { task: StoredTask }) {
-  const s = taskState(task);
+export function TaskStatusBadge({ task, now = DEMO_NOW }: { task: StoredTask; now?: Date }) {
+  const s = taskState(task, now);
   return <Badge tone={s.tone} icon={<s.Icon aria-hidden className="size-3.5" />}>{s.label}</Badge>;
 }
 
-export const dueText = (t: StoredTask) => (t.dueAt ? `${shortDate(t.dueAt)}, ${time(t.dueAt)} WIB · ${relative(t.dueAt)}` : "Tanpa tenggat");
+export const dueText = (t: StoredTask, now = DEMO_NOW) => (t.dueAt ? `${shortDate(t.dueAt)}, ${time(t.dueAt)} WIB · ${relative(t.dueAt, now)}` : "Tanpa tenggat");
 
 export type GroupKey = "late" | "none" | "this" | "next" | "later" | "past";
 export const groupLabels: Record<GroupKey, string> = {
   late: "Terlambat", none: "Tanpa batas waktu", this: "Minggu ini", next: "Minggu berikutnya", later: "Nanti", past: "Sebelumnya",
 };
-export function taskGroup(t: StoredTask): GroupKey {
+export function taskGroup(t: StoredTask, now = DEMO_NOW): GroupKey {
   if (!t.dueAt) return "none";
-  if (t.dueAt < DEMO_NOW) return t.status === "done" ? "past" : "late";
-  const w = weekStart(DEMO_NOW);
+  if (t.dueAt < now) return t.status === "done" ? "past" : "late";
+  const w = weekStart(now);
   if (t.dueAt < addDays(w, 7)) return "this";
   if (t.dueAt < addDays(w, 14)) return "next";
   return "later";
 }
 
-export function TaskRow({ task, showCourse = true }: { task: StoredTask; showCourse?: boolean }) {
-  const course = courseById(task.courseId);
+export function TaskRow({ task, showCourse = true, now = DEMO_NOW, courseLabel }: {
+  task: StoredTask;
+  showCourse?: boolean;
+  now?: Date;
+  courseLabel?: { code: string; title: string } | null;
+}) {
+  const course = courseLabel === undefined ? courseById(task.courseId) : courseLabel;
   return (
     <Link
       to={`/app/tugas/${task.id}`}
@@ -56,10 +61,10 @@ export function TaskRow({ task, showCourse = true }: { task: StoredTask; showCou
       <span className="min-w-0 flex-1">
         <span className="block text-label font-semibold text-ink [overflow-wrap:anywhere]">{task.title}</span>
         {showCourse && course && <span className="block text-caption text-muted [overflow-wrap:anywhere]">{course.code} · {course.title}</span>}
-        <span className="block text-caption text-muted tabular">{dueText(task)}</span>
-        <span className="mt-1.5 block md:hidden"><TaskStatusBadge task={task} /></span>
+        <span className="block text-caption text-muted tabular">{dueText(task, now)}</span>
+        <span className="mt-1.5 block md:hidden"><TaskStatusBadge task={task} now={now} /></span>
       </span>
-      <span className="hidden md:block"><TaskStatusBadge task={task} /></span>
+      <span className="hidden md:block"><TaskStatusBadge task={task} now={now} /></span>
       <ChevronRight aria-hidden className="mt-2.5 size-5 shrink-0 text-muted md:mt-0" />
     </Link>
   );

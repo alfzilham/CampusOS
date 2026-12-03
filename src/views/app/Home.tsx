@@ -6,8 +6,8 @@ import {
   GraduationCap, IdCard, LayoutGrid, MapPin, MessagesSquare, Newspaper, QrCode, ScrollText, Wallet, type LucideIcon,
 } from "lucide-react";
 import { useDemo, useViewState } from "../../lib/demo";
-import { academicModules, attendanceWindows, courseById, courses, events, news, terms, type Task } from "../../lib/fixtures";
-import { useTasks } from "../../components/tasks/taskStore";
+import { academicModules, attendanceWindows, courseById, courses, events, news, terms } from "../../lib/fixtures";
+import { useTasks, type StoredTask } from "../../components/tasks/taskStore";
 import { DEMO_NOW, greeting, longDate, relative, sameDay, shortDate, time } from "../../lib/format";
 import { Badge, Card, DemoTag, EmptyState, ErrorState, SectionHeader, Skeleton, SyncNote } from "../../components/ui/display";
 import { ButtonLink } from "../../components/ui/Button";
@@ -76,7 +76,7 @@ function TodayHero({ empty }: { empty: boolean }) {
   );
 }
 
-function TaskRow({ t }: { t: Task }) {
+function TaskRow({ t }: { t: StoredTask }) {
   const c = courseById(t.courseId);
   const soon = t.dueAt && +t.dueAt - +DEMO_NOW < 48 * 3_600_000;
   return (
