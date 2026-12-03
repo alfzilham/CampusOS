@@ -56,10 +56,10 @@ export function createAuthOptions(env: ServerEnv) {
         consentPage: "/consent",
         allowDynamicClientRegistration: false,
         grantTypes: ["authorization_code", "refresh_token"],
-        scopes: ["openid", "profile", "offline_access", "profile:read", "tasks:read", "schedule:read"],
+        scopes: ["openid", "profile", "offline_access", "profile:read", "tasks:read", "schedule:read", "notifications:read", "notifications:write"],
         resources: [{
           identifier: resource,
-          allowedScopes: ["profile:read", "tasks:read", "schedule:read"],
+          allowedScopes: ["profile:read", "tasks:read", "schedule:read", "notifications:read", "notifications:write"],
           accessTokenTtl: 600,
           refreshTokenTtl: 2_592_000,
         }],

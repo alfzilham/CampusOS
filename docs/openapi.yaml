@@ -11,6 +11,7 @@ servers:
 tags:
   - name: Identity
   - name: Classes
+  - name: Notifications
   - name: Tasks
   - name: Schedule
   - name: OAuth
@@ -73,6 +74,98 @@ paths:
                   - type: object
                     properties:
                       data: { $ref: "#/components/schemas/Class" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /api/v1/notifications:
+    get:
+      tags: [Notifications]
+      summary: List notifications owned by the authenticated account
+      description: >-
+        Student and assistant accounts can read only their own inbox. Unsafe or non-application href
+        values are returned as null. No notification producer is configured yet, so this endpoint may
+        return an empty list.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [notifications:read]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: unreadOnly, in: query, schema: { type: boolean, default: false } }
+      responses:
+        "200":
+          description: Owner-scoped notification records with offset pagination metadata.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/Notification" } }
+                      meta: { $ref: "#/components/schemas/PaginatedMeta" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /api/v1/notifications/read-all:
+    post:
+      tags: [Notifications]
+      summary: Mark all owned notifications as read
+      description: Cookie-authenticated requests must have a same-origin Origin header.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [notifications:write]
+      responses:
+        "200":
+          description: Number of unread records changed to read for the authenticated owner.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/NotificationReadAllResult" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /api/v1/notifications/{notificationId}:
+    patch:
+      tags: [Notifications]
+      summary: Update an owned notification's read state
+      description: >-
+        The authenticated owner can mark an item read or unread. Missing and other-owner IDs both return
+        404. Cookie-authenticated requests must have a same-origin Origin header.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [notifications:write]
+      parameters:
+        - name: notificationId
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NotificationReadUpdate" }
+      responses:
+        "200":
+          description: Updated read state for the owner-scoped record.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/NotificationReadState" }
         "400": { $ref: "#/components/responses/InvalidRequest" }
         "401": { $ref: "#/components/responses/Unauthenticated" }
         "403": { $ref: "#/components/responses/InsufficientScope" }
@@ -334,7 +427,7 @@ paths:
         - { name: state, in: query, required: true, schema: { type: string } }
         - { name: code_challenge, in: query, required: true, schema: { type: string } }
         - { name: code_challenge_method, in: query, required: true, schema: { const: S256 } }
-        - { name: scope, in: query, required: true, schema: { type: string, example: "openid profile offline_access profile:read tasks:read schedule:read" } }
+        - { name: scope, in: query, required: true, schema: { type: string, example: "openid profile offline_access profile:read tasks:read schedule:read notifications:read notifications:write" } }
         - { name: resource, in: query, required: true, schema: { type: string, format: uri, example: "https://campusos.example.edu/api/v1" } }
       responses:
         "302": { description: Redirect to the CampusOS sign-in/consent page or the registered client callback. }
@@ -499,6 +592,8 @@ components:
             profile:read: Read the authenticated CampusOS profile
             tasks:read: Read tasks owned by the authenticated account
             schedule:read: Read schedule data owned by the authenticated account
+            notifications:read: Read notifications owned by the authenticated account
+            notifications:write: Update read state on notifications owned by the authenticated account
   schemas:
     SuccessEnvelope:
       type: object
@@ -560,6 +655,36 @@ components:
               endsAt: { type: [string, "null"], format: date-time }
               room: { type: [string, "null"] }
               kind: { type: string, enum: [kuliah, praktikum] }
+    Notification:
+      type: object
+      required: [id, kind, title, body, href, createdAt, read, readAt]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [tugas, kelas, absensi] }
+        title: { type: string }
+        body: { type: string }
+        href: { type: [string, "null"], description: Only a same-origin path under `/app` is returned. }
+        createdAt: { type: string, format: date-time }
+        read: { type: boolean }
+        readAt: { type: [string, "null"], format: date-time }
+    NotificationReadUpdate:
+      type: object
+      required: [read]
+      additionalProperties: false
+      properties:
+        read: { type: boolean }
+    NotificationReadState:
+      type: object
+      required: [id, read, readAt]
+      properties:
+        id: { type: string }
+        read: { type: boolean }
+        readAt: { type: [string, "null"], format: date-time }
+    NotificationReadAllResult:
+      type: object
+      required: [updated]
+      properties:
+        updated: { type: integer, minimum: 0 }
     Profile:
       type: object
       required: [id, name, email, username, role]

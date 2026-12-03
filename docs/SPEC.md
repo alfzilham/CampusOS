@@ -62,7 +62,8 @@ Perbarui tabel ini dan OpenAPI pada PR yang memigrasikan modul terkait.
 | Task list and detail | Complete (#27, PR #31 merged) | Paginated read API; no write, comment, attachment, or submission API exists. |
 | Classes | Web list, detail, and archive views use owner-scoped reads; participant roster remains unavailable. | `GET /api/v1/classes`, `/api/v1/classes/{classId}`, and `GET /api/v1/tasks` (`schedule:read`, `tasks:read`) | Web migration in #12; class read foundation in #28; mobile views tracked separately. |
 | Attendance/presensi | Blocked on owner policy and data model (#28) | No attendance history or action endpoint; official attendance actions remain out of scope. |
-| Notifications and news | Blocked on API (#29) | No notification or news endpoints are in the current OpenAPI contract. |
+| Notifications | Owner-scoped inbox list and read-state APIs are available; no producer or UI migration yet. | `GET /api/v1/notifications`, `PATCH /api/v1/notifications/{notificationId}`, `POST /api/v1/notifications/read-all` (`notifications:read`, `notifications:write`) | API foundation in #29; no notification source is configured. |
+| News | Blocked on approved source/editor policy (#29) | No list/detail endpoints; content source, editor, and publication policy remain TBD. | News screens remain fixture-backed in demo mode. |
 | Profile/settings | Complete (#33, PR #34 merged) | Profile uses merged `GET /api/v1/me`; appearance preference is local to the Android app. |
 | Accessibility and light/dark themes | Complete (#41, PR #42 merged) | Theme semantic colors meet WCAG AA contrast checks; task status badges are covered in both themes. |
 | Remaining web modules | Planned | Their API coverage and role gates remain TBD. |

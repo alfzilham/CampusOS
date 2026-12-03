@@ -22,13 +22,13 @@ if (!validHttps && !validNativeScheme) {
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: env.DATABASE_URL, max: 2 }) });
 const resourceId = getApiResource(env.BETTER_AUTH_URL);
-const scopes = ["openid", "profile", "offline_access", "profile:read", "tasks:read", "schedule:read"];
+const scopes = ["openid", "profile", "offline_access", "profile:read", "tasks:read", "schedule:read", "notifications:read", "notifications:write"];
 
 async function main() {
   await prisma.oauthResource.upsert({
     where: { identifier: resourceId },
-    update: { name: "CampusOS API", allowedScopes: ["profile:read", "tasks:read", "schedule:read"], accessTokenTtl: 600, refreshTokenTtl: 2_592_000 },
-    create: { id: randomUUID(), identifier: resourceId, name: "CampusOS API", allowedScopes: ["profile:read", "tasks:read", "schedule:read"], accessTokenTtl: 600, refreshTokenTtl: 2_592_000 },
+    update: { name: "CampusOS API", allowedScopes: ["profile:read", "tasks:read", "schedule:read", "notifications:read", "notifications:write"], accessTokenTtl: 600, refreshTokenTtl: 2_592_000 },
+    create: { id: randomUUID(), identifier: resourceId, name: "CampusOS API", allowedScopes: ["profile:read", "tasks:read", "schedule:read", "notifications:read", "notifications:write"], accessTokenTtl: 600, refreshTokenTtl: 2_592_000 },
   });
 
   await prisma.oauthClient.upsert({

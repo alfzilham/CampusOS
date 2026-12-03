@@ -26,6 +26,7 @@ model User {
   oauthaccesstokens  OauthAccessToken[]
   oauthconsents      OauthConsent[]
   tasks              Task[]
+  notifications      Notification[]
   academicTerms      AcademicTerm[]
   courses            Course[]
 
@@ -282,6 +283,27 @@ enum TaskStatus {
   ASSIGNED
   NOT_SUBMITTED
   DONE
+}
+
+enum NotificationKind {
+  TASK
+  CLASS
+  ATTENDANCE
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  ownerId   String
+  owner     User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  kind      NotificationKind
+  title     String
+  body      String           @db.Text
+  href      String?
+  createdAt DateTime         @default(now())
+  readAt    DateTime?
+
+  @@index([ownerId, createdAt])
+  @@index([ownerId, readAt, createdAt])
 }
 
 model Task {
