@@ -76,3 +76,9 @@ All nine SKILL.md files were fetched from `main` on 1 December 2026. Their conte
 **Conflicts, resolved in favour of the brief:**
 - Some skills suggest glassmorphism, glow or bounce. The brief forbids these.
 - unslop prefers weights of 400/500 only. DESIGN.md asks for 700 headings, which we kept.
+
+## 4. Pemeriksaan repo (3 Desember 2026)
+
+Route aplikasi saat ini didefinisikan oleh `src/app/` dengan mapping judul/parent di `src/lib/routes.ts`; route details menggunakan ID demo. Login, role mahasiswa/asisten, state koneksi, penyimpanan preferensi, dan aksi data masih dikelola client/demo di `src/lib/demo.tsx`. Tidak ada query database atau endpoint API pada baseline audit ini. Token warna, font, type scale, radius, motion, focus, dan reduced-motion bersumber dari `src/app.css`; prefix responsif yang ditemukan adalah Tailwind `sm`, `md`, `lg`, `xl`, dan `2xl`.
+
+Konfirmasi stack dan target backend kini tercatat di `docs/ARCHITECTURE.md`. Rancangan itu tidak mengubah status fixture yang ada; perubahan implementasi harus mengikuti issue dan memperbarui tabel `docs/SPEC.md` serta kontrak OpenAPI pada PR terkait.

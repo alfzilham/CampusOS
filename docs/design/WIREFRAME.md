@@ -1,6 +1,6 @@
 # WIREFRAME — CampusOS
 
-Wireframe adalah blueprint urutan konten, bukan mockup final. Gunakan route IDs di PROTOTYPE.md. Semua ukuran mengikuti DESIGN.md dan RESPONSIVE.md. Rancang mobile terlebih dahulu; tablet/desktop merekomposisi, bukan meregangkan mobile. Header/sidebars/footer bersifat shared components. Setiap kontrol punya nama dan tujuan; jangan menambahkan dekorasi yang menghalangi task utama.
+Wireframe adalah blueprint urutan konten, bukan mockup final. Gunakan route IDs di PROTOTYPE.md. Ukuran artboard di bawah adalah contoh desain; kelas responsif yang dipakai aplikasi berasal dari Tailwind seperti dicatat di RESPONSIVE.md. Rancang mobile terlebih dahulu; tablet/desktop merekomposisi, bukan meregangkan mobile. Header/sidebars/footer bersifat shared components. Setiap kontrol punya nama dan tujuan; jangan menambahkan dekorasi yang menghalangi task utama. Implementasi navigasi aktual berada di `src/app/` dan metadata judul/breadcrumb di `src/lib/routes.ts`.
 
 ## 1. App shell
 
