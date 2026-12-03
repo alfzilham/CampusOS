@@ -60,6 +60,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text("Katalog RPS belum tersedia"), findsOneWidget);
     expect(find.textContaining("API CampusOS belum menyediakan data RPS"), findsOneWidget);
+    expect(find.text("Coba lagi"), findsNothing);
     expect(find.text("Pemrograman Dasar"), findsNothing);
   });
 

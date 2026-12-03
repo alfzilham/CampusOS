@@ -31,11 +31,10 @@ class _RpsScreenState extends ConsumerState<RpsScreen> {
     if (!ref.watch(authControllerProvider).isDemo) {
       return Scaffold(
         appBar: AppBar(title: const Text("RPS")),
-        body: const AsyncPanel(
+        body: const EmptyPanel(
           title: "Katalog RPS belum tersedia",
           body: "API CampusOS belum menyediakan data RPS. Katalog contoh hanya tersedia dalam mode demo.",
-          offline: true,
-          onRetry: _noRetry,
+          icon: Icons.description_outlined,
         ),
       );
     }
@@ -164,8 +163,6 @@ class _RpsScreenState extends ConsumerState<RpsScreen> {
     );
   }
 }
-
-void _noRetry() {}
 
 class _RpsCard extends StatelessWidget {
   const _RpsCard({required this.document});
