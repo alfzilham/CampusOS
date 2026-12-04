@@ -53,7 +53,7 @@ export default function Settings() {
 
       {user && (
         <RowGroup id="set-profil" title="Profil">
-          <NavRow to="/app/profil" icon={UserRound} label={user.displayName} description="Lihat profil dan ubah foto" meta={<Avatar initials={user.initials} size="sm" />} />
+          <NavRow to="/app/profil" icon={UserRound} label={user.displayName} description="Lihat profil dan preferensi avatar" meta={<Avatar initials={user.initials} size="sm" />} />
         </RowGroup>
       )}
 
