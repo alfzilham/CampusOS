@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from "@/lib/router";
 import { ArrowLeft, Bell, ChevronDown, Download, FlaskConical, LogOut, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen, RefreshCw, Search, Settings, UserRound, WifiOff } from "lucide-react";
 import { useDemo, usePref } from "../lib/demo";
+import { activateWaitingServiceWorker } from "../lib/pwa-update";
 import { authClient } from "../lib/auth-client";
 import { groups, isActive, tabFor, tabs, type NavGroup } from "../lib/nav";
 import { notifications } from "../lib/fixtures";
@@ -171,12 +172,18 @@ function Banners() {
           <span className="flex-1"><b>Anda sedang offline.</b> {demoMode ? "Data contoh terakhir tetap ditampilkan; tindakan yang perlu koneksi dinonaktifkan." : "Fitur yang memerlukan API akun tidak tersedia sampai koneksi kembali."}</span>
         </div>
       )}
-      {demoMode && updateAvailable && (
+      {updateAvailable && (
         <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 bg-yellow-soft px-4 py-2.5 text-label text-yellow-ink md:px-8">
           <Download aria-hidden className="size-4 shrink-0" />
           <span className="flex-1"><b>Versi baru tersedia.</b> Simpan pekerjaan Anda sebelum memuat ulang.</span>
           <button type="button" onClick={() => setUpdateAvailable(false)} className="min-h-9 rounded-md px-2 font-semibold hover:bg-yellow/30">Nanti</button>
-          <button type="button" onClick={() => { setUpdateAvailable(false); toast("Aplikasi sudah diperbarui (simulasi).", "success"); }} className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-forest px-3 font-semibold text-white">
+          <button type="button" onClick={async () => {
+            setUpdateAvailable(false);
+            if (demoMode) { toast("Aplikasi sudah diperbarui (simulasi).", "success"); return; }
+            const registration = await navigator.serviceWorker.getRegistration();
+            const activated = activateWaitingServiceWorker(registration ?? null, navigator.serviceWorker, () => window.location.reload());
+            if (!activated) toast("Pembaruan tidak lagi tersedia. Muat ulang untuk memeriksa lagi.", "info");
+          }} className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-forest px-3 font-semibold text-white">
             <RefreshCw aria-hidden className="size-4" />Muat ulang
           </button>
         </div>

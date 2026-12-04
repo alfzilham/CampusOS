@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "@/lib/router";
 import { users, type Role, type User } from "./fixtures";
+import { PWA_UPDATE_EVENT } from "./pwa-update";
 
 export type ViewState = "normal" | "loading" | "empty" | "error" | "stale";
 export type InstallState = "browser" | "installable" | "ios" | "standalone" | "unsupported";
@@ -66,6 +67,13 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     const bip = (e: Event) => { if (demoMode) e.preventDefault(); setInstall("installable"); };
     addEventListener("beforeinstallprompt", bip);
     return () => { removeEventListener("online", on); removeEventListener("offline", off); removeEventListener("beforeinstallprompt", bip); };
+  }, []);
+
+  useEffect(() => {
+    if (demoMode) return;
+    const onUpdate = () => setUpdateAvailable(true);
+    window.addEventListener(PWA_UPDATE_EVENT, onUpdate);
+    return () => window.removeEventListener(PWA_UPDATE_EVENT, onUpdate);
   }, []);
 
   useEffect(() => {
