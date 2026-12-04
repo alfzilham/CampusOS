@@ -81,6 +81,23 @@ describe("notification controllers", () => {
     expect(repository.updateOwnedNotificationReadState).not.toHaveBeenCalled();
   });
 
+  it("returns 400 for malformed JSON instead of an internal error", async () => {
+    const repository: NotificationRepository = {
+      listOwnedNotifications: vi.fn(),
+      updateOwnedNotificationReadState: vi.fn(),
+      markAllOwnedNotificationsRead: vi.fn(),
+    };
+    const controllers = createNotificationControllers({ getActor: vi.fn().mockResolvedValue(actor), assertMutationOrigin: vi.fn(), repository });
+    const response = await controllers.updateReadState(
+      new Request("http://local/api/v1/notifications/n1", { method: "PATCH", body: "{" }),
+      "n1",
+    );
+
+    expect(response.status).toBe(400);
+    expect((await body(response)).error?.code).toBe("INVALID_REQUEST");
+    expect(repository.updateOwnedNotificationReadState).not.toHaveBeenCalled();
+  });
+
   it("marks all unread records for the authenticated owner", async () => {
     const markAllOwnedNotificationsRead = vi.fn().mockResolvedValue(4);
     const repository: NotificationRepository = {

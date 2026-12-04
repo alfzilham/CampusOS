@@ -9,6 +9,7 @@ import type {
   NotificationPreferenceRepository,
 } from "../services/notification-preference-service";
 import { internalError, jsonError, jsonSuccess } from "../http/api-response";
+import { parseJsonBody } from "../http/parse-json-body";
 
 interface Dependencies {
   getActor(request: Request, requiredScopes: readonly string[]): Promise<NotificationPreferenceActor | null>;
@@ -36,7 +37,7 @@ export function createNotificationPreferenceControllers(dependencies: Dependenci
         dependencies.assertMutationOrigin(request);
         const actor = await dependencies.getActor(request, ["notifications:write"]);
         if (!actor) return jsonError(new AppError("UNAUTHENTICATED", 401, "Authentication is required."));
-        const body = await request.json().catch(() => null);
+        const body = await parseJsonBody(request);
         const parsed = notificationPreferencesPatchSchema.safeParse(body);
         if (!parsed.success) return jsonError(new AppError("INVALID_REQUEST", 400, "Notification preferences are invalid."));
         return jsonSuccess(await updateNotificationPreferencesForActor(actor, parsed.data, dependencies.repository));
