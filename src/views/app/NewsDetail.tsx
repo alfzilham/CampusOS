@@ -6,8 +6,9 @@ import { useDemo, useViewState } from "../../lib/demo";
 import { news } from "../../lib/fixtures";
 import { longDate } from "../../lib/format";
 import { useRetry } from "../../components/more/useRetry";
+import { FeatureGate } from "../../components/FeatureGate";
 
-export default function NewsDetail() {
+function NewsDetailContent() {
   const { id } = useParams();
   const { demoMode } = useDemo();
   const view = useViewState();
@@ -33,4 +34,8 @@ export default function NewsDetail() {
       <ButtonLink to="/app/berita" variant="secondary" className="mt-8" icon={<ArrowLeft aria-hidden className="size-5" />}>Kembali ke berita</ButtonLink>
     </article>
   );
+}
+
+export default function NewsDetail() {
+  return <FeatureGate feature="news"><NewsDetailContent /></FeatureGate>;
 }

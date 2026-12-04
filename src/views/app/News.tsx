@@ -5,10 +5,11 @@ import { useDemo, useViewState } from "../../lib/demo";
 import { news } from "../../lib/fixtures";
 import { plainDate } from "../../lib/format";
 import { useRetry } from "../../components/more/useRetry";
+import { FeatureGate } from "../../components/FeatureGate";
 
 const header = <PageHeader title="Berita" description="Berita kampus dan kabar pendidikan untuk mahasiswa." />;
 
-export default function News() {
+function NewsContent() {
   const view = useViewState();
   const retry = useRetry();
   const { markSynced, demoMode } = useDemo();
@@ -61,4 +62,8 @@ export default function News() {
       </section>
     </div>
   );
+}
+
+export default function News() {
+  return <FeatureGate feature="news"><NewsContent /></FeatureGate>;
 }

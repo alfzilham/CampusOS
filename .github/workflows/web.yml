@@ -47,5 +47,8 @@ jobs:
       - name: Test
         run: npm run test
 
+      - name: Validate environment flags
+        run: npm run env:check
+
       - name: Build
         run: npm run build

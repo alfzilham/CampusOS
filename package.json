@@ -10,7 +10,8 @@
   "scripts": {
     "dev": "next dev",
     "postinstall": "prisma generate",
-    "build": "prisma generate && next build",
+    "build": "tsx scripts/validate-env.ts --production && prisma generate && next build",
+    "env:check": "tsx scripts/validate-env.ts",
     "start": "next start",
     "lint": "eslint .",
     "test": "vitest run",

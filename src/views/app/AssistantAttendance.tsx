@@ -1,8 +1,9 @@
 import { PageHeader } from "../../components/ui/display";
 import { AttendancePanel } from "../../components/academic/AttendancePanel";
 import { useDemo } from "../../lib/demo";
+import { FeatureGate } from "../../components/FeatureGate";
 
-export default function AssistantAttendance() {
+function AssistantAttendanceContent() {
   const { demoMode } = useDemo();
   return (
     <>
@@ -10,4 +11,8 @@ export default function AssistantAttendance() {
       <AttendancePanel context="assistant" />
     </>
   );
+}
+
+export default function AssistantAttendance() {
+  return <FeatureGate feature="assistantAttendance"><AssistantAttendanceContent /></FeatureGate>;
 }
