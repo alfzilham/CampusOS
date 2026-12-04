@@ -7,6 +7,12 @@ import { serverEnvSchema } from "../src/server/env-schema";
 loadEnvConfig(process.cwd());
 
 const env = serverEnvSchema.parse(process.env);
+if (process.env.VERCEL_ENV?.toLowerCase() === "production") {
+  throw new Error("Seeding is disabled in Vercel production.");
+}
+if (process.env.CAMPUSOS_ALLOW_SEED !== "true") {
+  throw new Error("Set CAMPUSOS_ALLOW_SEED=true explicitly before running the seed script.");
+}
 if (env.CAMPUSOS_DEMO_MODE || !env.DATABASE_URL) {
   throw new Error("Set CAMPUSOS_DEMO_MODE=false and DATABASE_URL before seeding task records.");
 }

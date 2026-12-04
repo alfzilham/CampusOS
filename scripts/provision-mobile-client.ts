@@ -8,11 +8,15 @@ import { API_RESOURCE_SCOPES, OAUTH_SUPPORTED_SCOPES } from "../src/server/oauth
 loadEnvConfig(process.cwd());
 
 const env = serverEnvSchema.parse(process.env);
+const checkOnly = process.argv.slice(2).length === 1 && process.argv[2] === "--check";
+if (process.argv.slice(2).length > 0 && !checkOnly) throw new Error("The only supported option is --check.");
 const mobileRedirectUri = env.CAMPUSOS_MOBILE_REDIRECT_URI;
 if (env.CAMPUSOS_DEMO_MODE || !env.DATABASE_URL || !mobileRedirectUri) {
   throw new Error("Set CAMPUSOS_DEMO_MODE=false, DATABASE_URL, and CAMPUSOS_MOBILE_REDIRECT_URI before provisioning the mobile client.");
 }
 const redirectUri: string = mobileRedirectUri;
+const expectedRedirectUri = "com.campusos.app:/oauth2redirect";
+if (redirectUri !== expectedRedirectUri) throw new Error(`CAMPUSOS_MOBILE_REDIRECT_URI must be ${expectedRedirectUri}.`);
 
 const redirect = new URL(redirectUri);
 const validHttps = redirect.protocol === "https:";
@@ -25,7 +29,38 @@ const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: env.
 const resourceId = getApiResource(env.BETTER_AUTH_URL);
 const scopes = OAUTH_SUPPORTED_SCOPES;
 
+async function checkClient() {
+  const client = await prisma.oauthClient.findUnique({
+    where: { clientId: env.CAMPUSOS_MOBILE_CLIENT_ID },
+    select: { clientId: true, scopes: true, redirectUris: true, tokenEndpointAuthMethod: true, applicationType: true, grantTypes: true, responseTypes: true, requirePKCE: true, disabled: true },
+  });
+  const resource = await prisma.oauthResource.findUnique({ where: { identifier: resourceId }, select: { id: true } });
+  const link = resource ? await prisma.oauthClientResource.findUnique({
+    where: { clientId_resourceId: { clientId: env.CAMPUSOS_MOBILE_CLIENT_ID, resourceId: resource.id } },
+    select: { clientId: true },
+  }) : null;
+  const scopesMatch = client && [...client.scopes].sort().join("\n") === [...scopes].sort().join("\n");
+  const valid = client
+    && client.tokenEndpointAuthMethod === "none"
+    && client.applicationType === "native"
+    && client.requirePKCE
+    && !client.disabled
+    && client.redirectUris.includes(expectedRedirectUri)
+    && client.grantTypes.includes("authorization_code")
+    && client.grantTypes.includes("refresh_token")
+    && client.responseTypes.includes("code")
+    && scopesMatch
+    && resource
+    && link;
+  if (!valid) throw new Error("Mobile OAuth client check failed: client configuration, PKCE, redirect URI, scopes, or API resource link is missing or incorrect.");
+  console.info(client.clientId);
+}
+
 async function main() {
+  if (checkOnly) {
+    await checkClient();
+    return;
+  }
   await prisma.oauthResource.upsert({
     where: { identifier: resourceId },
     update: { name: "CampusOS API", allowedScopes: API_RESOURCE_SCOPES, accessTokenTtl: 600, refreshTokenTtl: 2_592_000 },
