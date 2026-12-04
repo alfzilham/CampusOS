@@ -33,7 +33,7 @@ Guard UI bukan otorisasi. Endpoint data yang tersedia memeriksa sesi/scope, role
 
 ## API contract summary
 
-REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile memakai OAuth authorization code + PKCE dan Bearer JWT dengan scope `profile:read`, `tasks:read`, `schedule:read`, `notifications:read`, `notifications:write`, atau `academic:read` sesuai endpoint. Envelope REST, error, pagination, status code, dan endpoint terperinci ada di [openapi.yaml](openapi.yaml). OAuth protocol routes mempertahankan format protokol Better Auth. Di server mode, Android memakai endpoint baca untuk beranda, tugas, profil, jadwal, kalender mingguan, dan notifikasi; web membaca profil, daftar/detail tugas, kalender, kelas, dan notifikasi melalui API. Hub MyAcademic membaca metadata katalog melalui API. Tujuan modul akademik tetap placeholder tanpa integrasi resmi. Belum ada database yang dimigrasikan di lingkungan ini.
+REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile memakai OAuth authorization code + PKCE dan Bearer JWT dengan scope `profile:read`, `tasks:read`, `schedule:read`, `notifications:read`, `notifications:write`, atau `academic:read` sesuai endpoint. Envelope REST, error, pagination, status code, dan endpoint terperinci ada di [openapi.yaml](openapi.yaml). OAuth protocol routes mempertahankan format protokol Better Auth. Di server mode, Android memakai endpoint baca untuk beranda, tugas, profil, jadwal, kalender mingguan, dan notifikasi; web membaca profil, daftar/detail tugas, kalender, kelas, dan notifikasi melalui API. API menyediakan metadata katalog MyAcademic, tetapi Android saat ini belum meminta scope `academic:read` sehingga server-mode mobile belum dapat mengandalkannya. Tujuan modul akademik tetap placeholder tanpa integrasi resmi. Belum ada database yang dimigrasikan di lingkungan ini.
 
 ## Status migrasi
 
@@ -48,7 +48,7 @@ REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile m
 | Absensi mahasiswa dan asisten | Simulasi hanya dalam demo; server mode menjelaskan API belum tersedia | Belum ada | Belum; menunggu kebijakan dan model data (#14, #28) |
 | Notifikasi | Demo memakai fixtures; server mode web dan Android membaca serta mengubah status notifikasi milik akun | `GET /api/v1/notifications`, `PATCH /api/v1/notifications/{notificationId}`, `POST /api/v1/notifications/read-all` (`notifications:read`, `notifications:write`) | Web selesai (#52); Android selesai (#57, PR #59); belum ada producer |
 | Berita | Fixture/demo | Belum | Belum |
-| MyAcademic hub | Demo uses fixture metadata; server mode reads the authenticated module catalog API. | `GET /api/v1/academic/modules` and `GET /api/v1/academic/modules/{slug}` (`academic:read`) | Metadata API available; module destinations remain placeholders without official campus integrations. |
+| MyAcademic hub | Demo uses fixture metadata. The API provides the authenticated module catalog. | `GET /api/v1/academic/modules` and `GET /api/v1/academic/modules/{slug}` (`academic:read`) | Android `AuthService.oauthScopes` currently omits `academic:read`; update the requested/provisioned scope before claiming Android server-mode reads. Module destinations remain placeholders without official campus integrations. |
 | RPS, kontrak, komunikasi, media, modul lainnya | Fixture/demo atau placeholder | Belum | Belum |
 
 Perbarui tabel ini dan OpenAPI pada PR yang memigrasikan modul terkait.
@@ -69,7 +69,7 @@ Perbarui tabel ini dan OpenAPI pada PR yang memigrasikan modul terkait.
 | Jelajah | Complete for demo (#66, PR #68) | Android demo groups fictional Kelas Merdeka/SPADA courses with search and example-only detail. Server mode reports the missing approved source/API; tracked by API issue #67. |
 | Obrolan | Complete for demo (#69, PR #71) | Android inbox, search, fictional contact compose, and session-only threads. Server mode reports unavailable messaging API; tracked by API issue #70. |
 | Media | Complete for demo (#72, PR #74) | Demo-only fictional file list with search, type filter, and non-downloadable preview. Server mode reports missing owner-scoped media API; tracked by API issue #73. |
-| MyAcademic | Complete (#75, PR #76) | Android reads the shared module catalog and detail metadata with `academic:read`; module pages remain explicit placeholders pending official integrations. |
+| MyAcademic | Partial (#75, PR #76) | Catalogue API and demo UI exist, but the Android OAuth scope list omits `academic:read`; fix the client and provisioned scope before server-mode use. Module pages remain explicit placeholders pending official integrations. |
 | Alat belajar | Complete (#77, PR #78) | Android implements static learning previews only; no AI, upload, persistence, or learning-tools API is used. |
 | Sosial | Complete (#79, PR #80) | Android shows an intentional empty state until official CampusOS accounts are verified; no unverified links or API are used. |
 | Install | Complete (#81, PR #82) | Android explains the installed app, Chrome home-screen steps, offline behavior, and update distribution limits without simulating install/update actions. |
@@ -96,7 +96,7 @@ Status **Complete** pada tabel mobile di atas berarti slice UI/API yang disebut 
 | Home, tugas, jadwal, kalender | Baca profil/tugas, terms/courses/events jadwal dan kalender owner-scoped sesuai kontrak OpenAPI | Sumber produksi, jaminan kelengkapan data, refresh/staleness, dan operasi pemilik belum dibuktikan; pengubahan tugas, lampiran, komentar, dan submit belum tersedia. |
 | Kelas | Baca daftar, detail dan arsip yang dibatasi kepemilikan | Roster dan data partisipan menunggu kebijakan/endpoint; presensi resmi tidak tersedia. |
 | Notifikasi | Baca inbox, ubah status baca, tandai semua terbaca | Belum ada producer yang mengisi notifikasi dan belum ada kanal push. |
-| Modul akademik/MyAcademic | Baca katalog metadata dengan `academic:read` | Halaman tujuan masih placeholder tanpa integrasi kampus yang disetujui. |
+| Modul akademik/MyAcademic | API menyediakan katalog dengan `academic:read`; Android belum meminta scope itu. | Halaman tujuan masih placeholder tanpa integrasi kampus yang disetujui; tutup gap OAuth klien sebelum server-mode mobile. |
 | RPS, kontrak, Jelajah | Informasi contoh pada demo | API/sumber resmi belum tersedia (#3, #65, #67). Jangan mengunduh atau membuka file contoh sebagai dokumen resmi. |
 | Obrolan dan media | Contoh lokal untuk demo | API pesan/konversasi dan media owner-scoped belum tersedia (#70, #73); chat tidak terkirim dan media tidak dapat diunduh. |
 | Berita dan sosial | Contoh fiktif; sosial sengaja kosong | Producer/editor berita belum disetujui (#29); akun sosial resmi belum diverifikasi. |
@@ -116,6 +116,8 @@ Status **Complete** pada tabel mobile di atas berarti slice UI/API yang disebut 
 ### API gap yang perlu diselesaikan
 
 Issue terbuka berlabel `api` yang memblokir fitur produksi meliputi #83 (penugasan asisten), #73 (media), #70 (pesan), #67 (sumber Jelajah), #65 (kontrak kuliah), #29 (berita/notifikasi dan producer), #28 (kelas/presensi) dan #3 (dokumen RPS). Endpoint baru atau perubahan kontrak dibuat dalam PR web/API terpisah dan kontrak `openapi.yaml` diperbarui sebelum klien mengandalkannya. Tidak ada gap presensi yang diatasi lewat perubahan sisi Android saja.
+
+Ada gap integrasi klien yang bukan API server: Android `AuthService.oauthScopes` belum meminta `academic:read`, walau scope dan endpoint katalog tertera pada OpenAPI. Catat dan tutup perubahan scope/provisioning dalam pekerjaan mobile tersendiri sebelum menandai MyAcademic server mode selesai.
 
 ### Gerbang penerimaan produksi
 
