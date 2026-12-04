@@ -9,26 +9,27 @@ datasource db {
 }
 
 model User {
-  id                 String              @id
-  name               String
-  email              String
-  emailVerified      Boolean             @default(false)
-  image              String?
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
-  username           String?
-  displayUsername    String?
-  role               String              @default("student")
-  sessions           Session[]
-  accounts           Account[]
-  oauthclients       OauthClient[]
-  oauthrefreshtokens OauthRefreshToken[]
-  oauthaccesstokens  OauthAccessToken[]
-  oauthconsents      OauthConsent[]
-  tasks              Task[]
-  notifications      Notification[]
-  academicTerms      AcademicTerm[]
-  courses            Course[]
+  id                      String              @id
+  name                    String
+  email                   String
+  emailVerified           Boolean             @default(false)
+  image                   String?
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+  username                String?
+  displayUsername         String?
+  role                    String              @default("student")
+  notificationPreferences Json                @default("{}")
+  sessions                Session[]
+  accounts                Account[]
+  oauthclients            OauthClient[]
+  oauthrefreshtokens      OauthRefreshToken[]
+  oauthaccesstokens       OauthAccessToken[]
+  oauthconsents           OauthConsent[]
+  tasks                   Task[]
+  notifications           Notification[]
+  academicTerms           AcademicTerm[]
+  courses                 Course[]
 
   @@unique([email])
   @@unique([username])

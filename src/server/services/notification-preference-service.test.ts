@@ -1,0 +1,49 @@
+import { describe, expect, it, vi } from "vitest";
+import { defaultNotificationPreferences } from "../models/notification-preference-schema";
+import { getNotificationPreferencesForActor, updateNotificationPreferencesForActor } from "./notification-preference-service";
+import type { NotificationPreferenceRepository } from "./notification-preference-service";
+
+const actor = { id: "student-1", role: "student" };
+
+describe("notification preference service", () => {
+  it("reads preferences through the authenticated owner", async () => {
+    const repository: NotificationPreferenceRepository = {
+      getOwnedNotificationPreferences: vi.fn().mockResolvedValue(defaultNotificationPreferences),
+      updateOwnedNotificationPreferences: vi.fn(),
+    };
+
+    await expect(getNotificationPreferencesForActor(actor, repository)).resolves.toEqual(defaultNotificationPreferences);
+    expect(repository.getOwnedNotificationPreferences).toHaveBeenCalledWith(actor.id);
+  });
+
+  it("updates only the authenticated owner's supplied fields", async () => {
+    const repository: NotificationPreferenceRepository = {
+      getOwnedNotificationPreferences: vi.fn(),
+      updateOwnedNotificationPreferences: vi.fn().mockResolvedValue({ ...defaultNotificationPreferences, email: false }),
+    };
+
+    await updateNotificationPreferencesForActor(actor, { email: false }, repository);
+    expect(repository.updateOwnedNotificationPreferences).toHaveBeenCalledWith(actor.id, { email: false });
+  });
+
+  it("rejects roles outside the student and assistant policy", async () => {
+    const repository: NotificationPreferenceRepository = {
+      getOwnedNotificationPreferences: vi.fn(),
+      updateOwnedNotificationPreferences: vi.fn(),
+    };
+
+    await expect(getNotificationPreferencesForActor({ id: "admin-1", role: "admin" }, repository))
+      .rejects.toMatchObject({ code: "FORBIDDEN", status: 403 });
+    expect(repository.getOwnedNotificationPreferences).not.toHaveBeenCalled();
+  });
+
+  it("does not claim an update succeeded for a missing user", async () => {
+    const repository: NotificationPreferenceRepository = {
+      getOwnedNotificationPreferences: vi.fn(),
+      updateOwnedNotificationPreferences: vi.fn().mockResolvedValue(null),
+    };
+
+    await expect(updateNotificationPreferencesForActor(actor, { email: false }, repository))
+      .rejects.toMatchObject({ code: "NOT_FOUND", status: 404 });
+  });
+});

@@ -7,6 +7,7 @@ import { courses } from "../../lib/fixtures";
 import { useRetry } from "../../components/more/useRetry";
 import { NavRow, RowGroup } from "../../components/more/rows";
 import { SavedSwitch, useToggleSave } from "../../components/settings/useToggleSave";
+import { ServerNotificationPreferences } from "../../components/settings/ServerNotificationPreferences";
 
 const active = courses.filter((c) => !c.archived);
 const defaults: Record<string, boolean> = {
@@ -25,7 +26,7 @@ function Group({ id, title, hint, children }: { id: string; title: string; hint?
 }
 
 export default function Settings() {
-  const { user, markSynced } = useDemo();
+  const { user, markSynced, demoMode } = useDemo();
   const view = useViewState();
   const retry = useRetry();
   const [fail, setFail] = useState(false);
@@ -34,7 +35,7 @@ export default function Settings() {
   const [textSize, setTextSize] = usePref<"normal" | "besar">("cos.textSize", "normal");
   const [localMsg, setLocalMsg] = useState("");
 
-  const header = <PageHeader title="Pengaturan" description="Atur notifikasi email dan preferensi tampilan." />;
+  const header = <PageHeader title="Pengaturan" description={demoMode ? "Atur notifikasi email dan preferensi tampilan." : "Atur notifikasi akun dan preferensi tampilan."} />;
   if (view === "loading") return <div className="mx-auto max-w-[800px]">{header}<SkeletonList rows={5} label="Memuat pengaturan" /></div>;
   if (view === "error") return <div className="mx-auto max-w-[800px]">{header}<ErrorState title="Pengaturan belum dapat dimuat" onRetry={retry} /></div>;
 
@@ -56,6 +57,7 @@ export default function Settings() {
         </RowGroup>
       )}
 
+      {demoMode ? <>
       <div className="rounded-lg border border-dashed border-control bg-surface px-4 md:px-5">
         <div className="flex items-center gap-2 pt-3 text-caption font-semibold text-muted"><FlaskConical aria-hidden className="size-4" />Alat uji prototipe</div>
         <Switch checked={fail} onChange={setFail} label="Simulasikan gagal" description="Penyimpanan berikutnya akan gagal sehingga pengaturan dikembalikan ke nilai sebelumnya." />
@@ -97,6 +99,7 @@ export default function Settings() {
           </div>
         )}
       </section>
+      </> : <ServerNotificationPreferences />}
 
       <Group id="set-tampilan" title="Preferensi tampilan" hint="Disimpan di perangkat ini saja.">
         <Switch
