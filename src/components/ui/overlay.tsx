@@ -116,13 +116,13 @@ export function Tooltip({ label, children, side = "top" }: { label: string; chil
   );
 }
 
-function useOutside(open: boolean, close: () => void, refs: React.RefObject<HTMLElement | null>[]) {
+function useOutside(open: boolean, close: () => void, root: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: PointerEvent) => { if (!refs.some((r) => r.current?.contains(e.target as Node))) close(); };
+    const onDown = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) close(); };
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
-  }, [open, close, refs]);
+  }, [open, close, root]);
 }
 
 export type MenuItem =
@@ -132,12 +132,11 @@ export type MenuItem =
 /** Menu button pattern: arrow keys, Home/End, Escape returns focus, Tab and outside click close. */
 export function Menu({ trigger, items, align = "end", label }: { trigger: ReactElement<Record<string, unknown>>; items: MenuItem[]; align?: "start" | "end"; label: string }) {
   const [open, setOpen] = useState(false);
-  const btn = useRef<HTMLElement | null>(null);
+  const root = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const id = useId();
-  const close = useCallback((refocus = false) => { setOpen(false); if (refocus) btn.current?.focus(); }, []);
-  const outsideRefs = useRef([btn, list]).current;
-  useOutside(open, close, outsideRefs);
+  const close = useCallback((refocus = false) => { setOpen(false); if (refocus) root.current?.querySelector<HTMLElement>("[aria-haspopup=menu]")?.focus(); }, []);
+  useOutside(open, close, root);
 
   useLayoutEffect(() => { if (open) list.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus(); }, [open]);
 
@@ -154,10 +153,9 @@ export function Menu({ trigger, items, align = "end", label }: { trigger: ReactE
 
   const t = Children.only(trigger);
   return (
-    <div className="relative">
+    <div ref={root} className="relative">
       {isValidElement(t) &&
         cloneElement(t, {
-          ref: (n: HTMLElement | null) => { btn.current = n; },
           "aria-haspopup": "menu",
           "aria-expanded": open,
           "aria-controls": open ? id : undefined,
@@ -193,23 +191,30 @@ export function Menu({ trigger, items, align = "end", label }: { trigger: ReactE
 
 /** Non-modal popover for small details (event detail on desktop calendar, filters). */
 export function Popover({ trigger, children, label, align = "start", widthClass = "w-72" }: {
-  trigger: (props: { "aria-expanded": boolean; "aria-controls": string; onClick: () => void; ref: (n: HTMLElement | null) => void }) => ReactNode;
+  trigger: (props: { "aria-expanded": boolean; "aria-controls": string; onClick: () => void }) => ReactNode;
   children: (close: () => void) => ReactNode;
   label: string;
   align?: "start" | "end";
   widthClass?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const btn = useRef<HTMLElement | null>(null);
+  const root = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const id = useId();
-  const close = useCallback(() => { setOpen(false); btn.current?.focus(); }, []);
-  const outsideRefs = useRef([btn, panel]).current;
-  useOutside(open, () => setOpen(false), outsideRefs);
+  const close = useCallback(() => setOpen(false), []);
+  useOutside(open, () => setOpen(false), root);
   useLayoutEffect(() => { if (open) panel.current?.focus(); }, [open]);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (open) { wasOpen.current = true; return; }
+    if (wasOpen.current) {
+      wasOpen.current = false;
+      root.current?.querySelector<HTMLElement>("[aria-expanded]")?.focus();
+    }
+  }, [open]);
   return (
-    <div className="relative">
-      {trigger({ "aria-expanded": open, "aria-controls": id, onClick: () => setOpen((o) => !o), ref: (n) => { btn.current = n; } })}
+    <div ref={root} className="relative">
+      {trigger({ "aria-expanded": open, "aria-controls": id, onClick: () => setOpen((o) => !o) })}
       {open && (
         <div
           ref={panel}

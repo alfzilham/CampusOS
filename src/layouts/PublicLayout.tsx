@@ -41,12 +41,12 @@ function useLenis() {
 
 export function PublicLayout() {
   const { user } = useDemo();
-  const [menu, setMenu] = useState(false);
+  const [menuForPath, setMenuForPath] = useState<string | null>(null);
   const header = useRef<HTMLElement>(null);
   const hidden = useAutoHide(header);
   const { pathname } = useLocation();
+  const menu = menuForPath === pathname;
   useLenis();
-  useEffect(() => setMenu(false), [pathname]);
 
   const cta = user ? { to: "/app", label: "Buka aplikasi" } : { to: "/login", label: "Masuk" };
 
@@ -69,19 +69,19 @@ export function PublicLayout() {
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <span className="hidden sm:block"><ButtonLink to={cta.to}>{cta.label}</ButtonLink></span>
-            <IconButton label="Buka menu" className="lg:hidden" aria-expanded={menu} onClick={() => setMenu(true)}><MenuIcon aria-hidden className="size-6" /></IconButton>
+            <IconButton label="Buka menu" className="lg:hidden" aria-expanded={menu} onClick={() => setMenuForPath(pathname)}><MenuIcon aria-hidden className="size-6" /></IconButton>
           </div>
         </div>
       </header>
-      <Dialog open={menu} onClose={() => setMenu(false)} variant="sheet" title="Menu">
+      <Dialog open={menu} onClose={() => setMenuForPath(null)} variant="sheet" title="Menu">
         <nav aria-label="Navigasi situs">
           <ul className="flex flex-col">
             {links.map((l) => (
-              <li key={l.to}><Link to={l.to} onClick={() => setMenu(false)} className="flex min-h-12 items-center rounded-md px-2 text-body font-semibold hover:bg-subtle">{l.label}</Link></li>
+              <li key={l.to}><Link to={l.to} onClick={() => setMenuForPath(null)} className="flex min-h-12 items-center rounded-md px-2 text-body font-semibold hover:bg-subtle">{l.label}</Link></li>
             ))}
           </ul>
         </nav>
-        <ButtonLink to={cta.to} size="lg" className="mt-4 w-full" onClick={() => setMenu(false)}>{cta.label}</ButtonLink>
+        <ButtonLink to={cta.to} size="lg" className="mt-4 w-full" onClick={() => setMenuForPath(null)}>{cta.label}</ButtonLink>
       </Dialog>
 
       <main id="main" tabIndex={-1} className="flex-1 outline-none"><Outlet /></main>

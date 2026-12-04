@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { BookOpen, CheckCircle2, CircleAlert, Image, Layers, ListChecks, NotebookPen, RotateCcw, ShieldAlert, Sparkles, type LucideIcon } from "lucide-react";
+import { BookOpen, CheckCircle2, CircleAlert, Image as ImageIcon, Layers, ListChecks, NotebookPen, RotateCcw, ShieldAlert, Sparkles, type LucideIcon } from "lucide-react";
 import { PageHeader, Alert, DemoTag, SkeletonList, ErrorState, EmptyState, Badge } from "../../components/ui/display";
 import { Button } from "../../components/ui/Button";
 import { Field, TextArea } from "../../components/ui/forms";
@@ -8,7 +8,7 @@ import { useDemo, useMockAction, useViewState } from "../../lib/demo";
 import { studyTools, type StudyTool } from "../../lib/fixtures";
 import { useRetry } from "../../components/more/useRetry";
 
-const icons: Record<string, LucideIcon> = { Sparkles, ListChecks, Layers, BookOpen, Image, NotebookPen };
+const icons: Record<string, LucideIcon> = { Sparkles, ListChecks, Layers, BookOpen, Image: ImageIcon, NotebookPen };
 
 const cards = [
   { front: "Gerbang AND", back: "Keluaran 1 hanya jika semua masukan bernilai 1." },
@@ -99,7 +99,7 @@ function Preview({ tool }: { tool: StudyTool }) {
     default:
       return (
         <div className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-md border border-dashed border-control bg-subtle p-5 text-center">
-          <Image aria-hidden className="size-8 text-muted" />
+          <ImageIcon aria-hidden className="size-8 text-muted" />
           <p className="text-label font-semibold">Contoh permintaan: “Diagram gerbang AND dengan dua masukan”</p>
           <p className="text-caption text-muted">Tidak ada gambar yang dibuat di prototipe.</p>
         </div>

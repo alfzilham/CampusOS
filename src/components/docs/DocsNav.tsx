@@ -1,5 +1,5 @@
 // Docs category sidebar (WIREFRAME P02/P03): sticky column on ≥1024 (≥768 on the article), drawer button below.
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useLocation } from "@/lib/router";
 import { CircleCheck, CircleDashed, FlaskConical, PanelLeft } from "lucide-react";
 import { docCategories, docs, type DocArticle } from "../../lib/docs";
@@ -57,15 +57,15 @@ export function DocsSidebar({ from = "lg" }: { from?: "md" | "lg" }) {
 }
 
 export function DocsNavButton({ from = "lg" }: { from?: "md" | "lg" }) {
-  const [open, setOpen] = useState(false);
+  const [openForPath, setOpenForPath] = useState<string | null>(null);
   const { pathname } = useLocation();
-  useEffect(() => setOpen(false), [pathname]);
+  const open = openForPath === pathname;
   return (
     <div className={from === "md" ? "md:hidden" : "lg:hidden"}>
-      <Button variant="secondary" icon={<PanelLeft aria-hidden className="size-5" />} onClick={() => setOpen(true)} aria-expanded={open}>
+      <Button variant="secondary" icon={<PanelLeft aria-hidden className="size-5" />} onClick={() => setOpenForPath(pathname)} aria-expanded={open}>
         Daftar panduan
       </Button>
-      <Dialog open={open} onClose={() => setOpen(false)} variant="drawer" title="Daftar panduan">
+      <Dialog open={open} onClose={() => setOpenForPath(null)} variant="drawer" title="Daftar panduan">
         <NavList />
       </Dialog>
     </div>
