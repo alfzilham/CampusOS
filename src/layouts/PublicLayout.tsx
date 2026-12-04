@@ -81,7 +81,7 @@ export function PublicLayout() {
             ))}
           </ul>
         </nav>
-        <ButtonLink to={cta.to} size="lg" className="mt-4 w-full" onClick={() => setMenu(false)}>{cta.label}</ButtonLink>
+        <ButtonLink to={cta.to} size="lg" className="mt-4 w-full" onClick={() => setMenuForPath(null)}>{cta.label}</ButtonLink>
       </Dialog>
 
       <main id="main" tabIndex={-1} className="flex-1 outline-none"><Outlet /></main>
