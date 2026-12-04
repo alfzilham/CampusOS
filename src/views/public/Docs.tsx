@@ -63,6 +63,13 @@ export default function Docs() {
           </section>
         ) : (
           <>
+            <section aria-labelledby="informasi-hukum" className="mt-8">
+              <h2 id="informasi-hukum" className="mb-3 text-h2 font-bold">Informasi hukum</h2>
+              <ul className="grid gap-2 sm:grid-cols-2">
+                <li><Link to="/privacy" className="flex min-h-11 items-center rounded-md border border-line bg-surface px-4 text-label font-semibold hover:border-control">Kebijakan privasi</Link></li>
+                <li><Link to="/terms" className="flex min-h-11 items-center rounded-md border border-line bg-surface px-4 text-label font-semibold hover:border-control">Ketentuan layanan</Link></li>
+              </ul>
+            </section>
             <Card className="mt-6 overflow-hidden lg:hidden">
               <QuickStart />
             </Card>
