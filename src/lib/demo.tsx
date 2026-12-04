@@ -63,7 +63,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const on = () => setOnlineState(true), off = () => setOnlineState(false);
     addEventListener("online", on); addEventListener("offline", off);
-    const bip = (e: Event) => { e.preventDefault(); setInstall("installable"); };
+    const bip = (e: Event) => { if (demoMode) e.preventDefault(); setInstall("installable"); };
     addEventListener("beforeinstallprompt", bip);
     return () => { removeEventListener("online", on); removeEventListener("offline", off); removeEventListener("beforeinstallprompt", bip); };
   }, []);

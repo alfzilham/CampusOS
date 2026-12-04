@@ -2,16 +2,18 @@ import { useParams } from "@/lib/router";
 import { ArrowLeft, Newspaper } from "lucide-react";
 import { PageHeader, SkeletonList, ErrorState, EmptyState, DemoTag } from "../../components/ui/display";
 import { ButtonLink } from "../../components/ui/Button";
-import { useViewState } from "../../lib/demo";
+import { useDemo, useViewState } from "../../lib/demo";
 import { news } from "../../lib/fixtures";
 import { longDate } from "../../lib/format";
 import { useRetry } from "../../components/more/useRetry";
 
 export default function NewsDetail() {
   const { id } = useParams();
+  const { demoMode } = useDemo();
   const view = useViewState();
   const retry = useRetry();
   const n = news.find((x) => x.id === id);
+  if (!demoMode) return <EmptyState icon={<Newspaper />} title="Berita belum tersedia">API berita belum tersedia untuk akun server.</EmptyState>;
   if (view === "loading") return <SkeletonList rows={3} label="Memuat berita" />;
   if (view === "error") return <ErrorState title="Berita belum dapat dimuat" onRetry={retry} />;
   if (!n)

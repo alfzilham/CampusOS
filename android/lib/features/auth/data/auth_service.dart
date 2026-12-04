@@ -20,6 +20,7 @@ class AuthService {
     "profile:read",
     "tasks:read",
     "schedule:read",
+    "academic:read",
     "notifications:read",
     "notifications:write",
   ];

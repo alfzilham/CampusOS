@@ -11,7 +11,8 @@ const header = <PageHeader title="Berita" description="Berita kampus dan kabar p
 export default function News() {
   const view = useViewState();
   const retry = useRetry();
-  const { markSynced } = useDemo();
+  const { markSynced, demoMode } = useDemo();
+  if (!demoMode) return <div className="mx-auto max-w-[1100px]">{header}<EmptyState icon={<Newspaper />} title="Berita belum tersedia">Sumber berita kampus dan API berita belum tersedia untuk akun server.</EmptyState></div>;
   if (view === "loading") return <div className="mx-auto max-w-[1100px]">{header}<SkeletonList rows={3} label="Memuat berita" /></div>;
   if (view === "error") return <div className="mx-auto max-w-[1100px]">{header}<ErrorState title="Berita belum dapat dimuat" onRetry={retry} /></div>;
 

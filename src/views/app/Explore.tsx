@@ -12,10 +12,12 @@ const header = <PageHeader title="Jelajah" description="Temukan kelas dari Kelas
 
 export default function Explore() {
   const view = useViewState();
-  const { markSynced } = useDemo();
+  const { markSynced, demoMode } = useDemo();
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<ExploreCourse | null>(null);
   const retry = useRetry();
+
+  if (!demoMode) return <div className="mx-auto max-w-[1280px]"><PageHeader title="Jelajah" description="Katalog eksternal belum tersedia." /><EmptyState icon={<Compass />} title="Katalog belum tersedia">Sumber katalog Kelas Merdeka atau SPADA belum disetujui dan API katalog belum tersedia.</EmptyState></div>;
 
   if (view === "loading") return <div className="mx-auto max-w-[1280px]">{header}<SkeletonList rows={4} label="Memuat katalog contoh" /></div>;
   if (view === "error") return <div className="mx-auto max-w-[1280px]">{header}<ErrorState title="Katalog contoh belum dapat dimuat" onRetry={retry} /></div>;
