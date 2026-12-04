@@ -6,7 +6,7 @@
 
 CampusOS is a student academic workspace for schedules, classes, assignments, and attendance.
 
-CampusOS is an Indonesian academic workspace prototype with a fixture-driven web experience and a PostgreSQL-backed REST API foundation. The current API supports web authentication, native OAuth, profile reads, owner-scoped task reads, and owner-scoped schedule terms, courses, and events. Task screens and the calendar still use fixtures until their migration issues are completed.
+CampusOS is an Indonesian academic workspace prototype. Demo mode uses fictional fixtures; server mode uses PostgreSQL-backed APIs for authenticated profiles, owner-scoped tasks, schedules and classes, the academic module catalogue, notifications, and notification preferences. News, chat, media, attendance, RPS, course contracts, and course discovery remain unavailable in server mode until their data sources and APIs are approved.
 
 The web prototype covers the 44 screens from the design canvas; that describes screen coverage, not backend completeness.
 
@@ -70,7 +70,7 @@ npm start
 
 - **Demo browser state:** the demo session, role and settings live in `localStorage`; demo mode does not call the database. In server mode, the web session is managed by an HttpOnly cookie and the profile API reads the server-side account.
 - **Router adapter:** `src/lib/router.tsx` lets the screens keep a small React Router-style API (`<Link to>`, `useNavigate`, `useSearchParams` setter, `<Outlet>`) on top of Next.js navigation. New code can use `next/link` and `next/navigation` directly.
-- **API migration:** authentication, profile, and read-only task endpoints are implemented. Other modules remain fixture-based. See [CONTEXT](docs/CONTEXT.md), [ARCHITECTURE](docs/ARCHITECTURE.md), and [SPEC](docs/SPEC.md) for current boundaries and migration status.
+- **API migration:** authentication, profile, task, schedule, class, academic catalogue, notification inbox/read-state, and notification-preference endpoints are implemented. Some screens still use demo fixtures; modules without an approved server API show an unavailable state in server mode. See [CONTEXT](docs/CONTEXT.md), [ARCHITECTURE](docs/ARCHITECTURE.md), and [SPEC](docs/SPEC.md) for current boundaries and migration status.
 
 ## Not done
 
