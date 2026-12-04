@@ -1,6 +1,7 @@
 import { getAuth } from "@/server/auth";
 import { getServerEnv } from "@/server/env";
 import { toNextJsHandler } from "better-auth/next-js";
+import { withApiLogging } from "@/server/http/server-logger";
 
 export const runtime = "nodejs";
 
@@ -22,5 +23,5 @@ async function handle(request: Request) {
   }
 }
 
-export const GET = handle;
-export const POST = handle;
+export const GET = withApiLogging("/api/v1/auth/[...all]", "GET", handle);
+export const POST = withApiLogging("/api/v1/auth/[...all]", "POST", handle);
