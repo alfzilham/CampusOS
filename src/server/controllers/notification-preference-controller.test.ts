@@ -65,6 +65,24 @@ describe("notification preference controllers", () => {
     expect(repo.updateOwnedNotificationPreferences).not.toHaveBeenCalled();
   });
 
+  it("rejects oversized and malformed bodies before updating", async () => {
+    const repo = repository();
+    const controllers = createNotificationPreferenceControllers({ getActor: vi.fn().mockResolvedValue(actor), assertMutationOrigin: vi.fn(), repository: repo });
+
+    const oversized = await controllers.patch(new Request("http://local/api/v1/me/notification-preferences", {
+      method: "PATCH",
+      headers: { "content-length": "70000" },
+      body: "{}",
+    }));
+    expect(oversized.status).toBe(413);
+    expect((await readBody(oversized)).error?.code).toBe("PAYLOAD_TOO_LARGE");
+
+    const malformed = await controllers.patch(new Request("http://local/api/v1/me/notification-preferences", { method: "PATCH", body: "{" }));
+    expect(malformed.status).toBe(400);
+    expect((await readBody(malformed)).error?.code).toBe("INVALID_REQUEST");
+    expect(repo.updateOwnedNotificationPreferences).not.toHaveBeenCalled();
+  });
+
   it("rejects unauthenticated requests", async () => {
     const repo = repository();
     const controllers = createNotificationPreferenceControllers({ getActor: vi.fn().mockResolvedValue(null), assertMutationOrigin: vi.fn(), repository: repo });

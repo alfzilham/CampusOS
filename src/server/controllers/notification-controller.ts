@@ -8,6 +8,7 @@ import {
 } from "../services/notification-service";
 import type { NotificationActor, NotificationRepository } from "../services/notification-service";
 import { internalError, jsonError, jsonSuccess } from "../http/api-response";
+import { parseJsonBody } from "../http/parse-json-body";
 
 export interface NotificationControllerDependencies {
   getActor(request: Request, requiredScopes: readonly string[]): Promise<NotificationActor | null>;
@@ -50,7 +51,7 @@ export function createNotificationControllers(dependencies: NotificationControll
         if (!actor) return jsonError(new AppError("UNAUTHENTICATED", 401, "Authentication is required."));
         const id = notificationIdSchema.safeParse(rawId);
         if (!id.success) return jsonError(new AppError("INVALID_REQUEST", 400, "Notification ID is invalid."));
-        const body = await request.json().catch(() => null);
+        const body = await parseJsonBody(request);
         const parsed = notificationReadUpdateSchema.safeParse(body);
         if (!parsed.success) return jsonError(new AppError("INVALID_REQUEST", 400, "Notification read state is invalid."));
         const result: NotificationReadStateDto = await updateNotificationReadStateForActor(actor, id.data, parsed.data.read, dependencies.repository);
