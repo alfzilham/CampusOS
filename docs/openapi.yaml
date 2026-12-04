@@ -9,6 +9,7 @@ servers:
   - url: http://localhost:3000
     description: Local development
 tags:
+  - name: Health
   - name: Identity
   - name: Classes
   - name: Academic
@@ -24,6 +25,37 @@ x-campusos-api-scopes:
   - notifications:write
   - academic:read
 paths:
+  /api/health:
+    get:
+      tags: [Health]
+      summary: Check whether the web process is alive
+      description: Liveness only; this endpoint does not connect to the database.
+      security: []
+      responses:
+        "200":
+          description: The process is alive.
+          content:
+            application/json:
+              schema: { type: object, required: [status], properties: { status: { const: ok } } }
+
+  /api/v1/health:
+    get:
+      tags: [Health]
+      summary: Check whether CampusOS is ready to serve requests
+      description: Performs a lightweight database ping and returns no infrastructure details.
+      security: []
+      responses:
+        "200":
+          description: The application and database are ready.
+          content:
+            application/json:
+              schema: { type: object, required: [status], properties: { status: { const: ok } } }
+        "503":
+          description: The database is unavailable.
+          content:
+            application/json:
+              schema: { type: object, required: [status], properties: { status: { const: unavailable } } }
+
   /api/v1/academic/modules:
     get:
       tags: [Academic]
