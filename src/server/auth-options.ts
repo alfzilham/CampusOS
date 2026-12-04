@@ -1,6 +1,7 @@
 import { oauthProvider } from "@better-auth/oauth-provider";
 import { jwt, username } from "better-auth/plugins";
 import { getApiResource, type ServerEnv } from "./env-schema";
+import { API_RESOURCE_SCOPES, OAUTH_SUPPORTED_SCOPES } from "./oauth-scopes";
 
 export function createAuthOptions(env: ServerEnv) {
   const resource = getApiResource(env.BETTER_AUTH_URL);
@@ -56,10 +57,10 @@ export function createAuthOptions(env: ServerEnv) {
         consentPage: "/consent",
         allowDynamicClientRegistration: false,
         grantTypes: ["authorization_code", "refresh_token"],
-        scopes: ["openid", "profile", "offline_access", "profile:read", "tasks:read", "schedule:read", "notifications:read", "notifications:write", "academic:read"],
+        scopes: OAUTH_SUPPORTED_SCOPES,
         resources: [{
           identifier: resource,
-          allowedScopes: ["profile:read", "tasks:read", "schedule:read", "notifications:read", "notifications:write", "academic:read"],
+          allowedScopes: API_RESOURCE_SCOPES,
           accessTokenTtl: 600,
           refreshTokenTtl: 2_592_000,
         }],
