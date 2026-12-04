@@ -4,7 +4,7 @@ Orientasi ringkas untuk kontributor dan agen. Arsitektur aktual ada di [ARCHITEC
 
 ## Produk dan status
 
-CampusOS adalah workspace akademik web berbahasa Indonesia untuk mahasiswa dan asisten lab. UI tetap mendukung prototipe fixture dalam mode demo eksplisit. Fondasi server menyediakan login web, OAuth mobile, profil, serta API baca tugas, jadwal, kelas, metadata modul akademik, dan notifikasi di `/api/v1`. Jadwal harian/semester, kalender, layar kelas web, inbox notifikasi, dan hub MyAcademic memakai API dalam server mode. Tujuan modul akademik tetap placeholder tanpa integrasi resmi; layar tugas web tetap berbasis fixture, endpoint notifikasi belum memiliki produsen data, dan sumber/editor berita belum ditetapkan. API memerlukan PostgreSQL yang sudah dimigrasikan dan akun yang diprovisikan. Tidak ada integrasi resmi ke SIM Kuliah, EdLink, Google Classroom, atau layanan AI.
+CampusOS adalah workspace akademik web berbahasa Indonesia untuk mahasiswa dan asisten lab. UI tetap mendukung prototipe fixture dalam mode demo eksplisit. Fondasi server menyediakan login web, OAuth mobile, profil, preferensi notifikasi, serta API baca tugas, jadwal, kelas, metadata modul akademik, dan notifikasi di `/api/v1`. Jadwal harian/semester, kalender, layar kelas, inbox dan preferensi notifikasi, serta hub MyAcademic memakai API dalam server mode. Berita, obrolan, media, Jelajah, RPS, kontrak kuliah, dan presensi asisten belum memiliki API/sumber yang disetujui; server mode menampilkan batas atau state kosong, bukan fixture akun. Komentar, lampiran, unggahan, dan pengumpulan tugas juga belum didukung. API memerlukan PostgreSQL yang sudah dimigrasikan dan akun yang diprovisikan. Tidak ada integrasi resmi ke SIM Kuliah, EdLink, Google Classroom, atau layanan AI.
 
 Stack: Next.js App Router, React, TypeScript, Tailwind CSS v4, PostgreSQL/Neon, Prisma 7, Zod, Better Auth, npm. Gunakan Node.js 20.19 atau lebih baru.
 
@@ -13,17 +13,17 @@ Stack: Next.js App Router, React, TypeScript, Tailwind CSS v4, PostgreSQL/Neon, 
 | Istilah | Arti di CampusOS |
 |---|---|
 | Absensi | Catatan kehadiran kelas; saat ini hanya status dan simulasi demo. |
-| Kelas | Mata kuliah atau ruang kelas pada fixture; konteks berbeda dari route kelas umum. |
+| Kelas | Mata kuliah atau ruang kelas milik akun; mode demo memakai fixture. |
 | RPS | Rencana Pembelajaran Semester; halaman hanya menampilkan metadata dan berkas contoh. |
 | Kontrak kuliah | Informasi kontrak mata kuliah; detail resmi belum tersedia. |
-| Asisten lab | Peran demo dengan halaman jadwal dan absensi asisten. Guard web saat ini bukan otorisasi server. |
+| Asisten lab | Peran dengan halaman jadwal dan absensi; konten server belum tersedia. Guard web membatasi UI, bukan otorisasi API. |
 | Semester | Periode akademik contoh untuk filter jadwal, kelas, RPS, dan kontrak. |
 | MyAcademic | Hub pintasan; modul yang belum didukung menampilkan placeholder. |
 | Fixture | Data sintetis statis di repo untuk membuat prototipe bisa dicoba ulang. |
 
 ## Peta repo
 
-- `src/app/`: route entry App Router. Grup `(public)` berisi landing, docs, dan changelog; `app/` adalah UI setelah login demo; `login/` adalah form demo.
+- `src/app/`: route entry App Router. Grup `(public)` berisi landing, docs, dan changelog; `app/` adalah UI aplikasi setelah autentikasi; `login/` mendukung mode demo dan server.
 - `src/views/`: screen React. `src/components/`: UI bersama dan komponen per domain. `src/layouts/`: shell publik dan aplikasi.
 - `src/lib/`: route metadata, fixture, dokumentasi in-app, format tanggal, adapter navigasi, dan runtime demo.
 - `src/app.css`: token Tailwind v4, reset global, motion, fokus, dan komponen prose.
@@ -31,7 +31,7 @@ Stack: Next.js App Router, React, TypeScript, Tailwind CSS v4, PostgreSQL/Neon, 
 - `docs/`: audit referensi, spesifikasi, rancangan, alur, dan panduan kontribusi.
 - `prisma/`: schema, migrasi, dan seed term, kuliah, event jadwal, serta tugas fiktif.
 - `src/server/`: konfigurasi tervalidasi, auth, akses Prisma, model, service, controller, serta envelope HTTP. Modul ini server-only.
-- `src/app/api/v1/`: route handlers tipis untuk auth, profil, tugas, dan jadwal.
+- `src/app/api/v1/`: route handlers tipis untuk auth, profil/preferensi, tugas, jadwal, kelas, katalog akademik, dan notifikasi.
 
 ## Route utama
 
@@ -58,7 +58,7 @@ npm run test
 npm run build
 ```
 
-Sebelum memakai API non-demo, salin `.env.example` menjadi `.env.local`, isi Neon pooled `DATABASE_URL`, direct `DIRECT_URL`, secret auth, dan `CAMPUSOS_DEMO_MODE=false` pada kedua flag demo. Jalankan `npm run db:migrate`; seed memerlukan `CAMPUSOS_SEED_USER_ID` yang menunjuk akun student yang sudah diprovisikan. Registrasi publik sengaja mati. Provisioning akun dan kebijakan identity/NIM masih memerlukan keputusan pemilik.
+Sebelum memakai API non-demo, salin `.env.example` menjadi `.env.local`, isi Neon pooled `DATABASE_URL`, direct `DIRECT_URL`, secret auth, dan `CAMPUSOS_DEMO_MODE=false` pada kedua flag demo. Jalankan `npm run db:migrate`; seed memerlukan `CAMPUSOS_SEED_USER_ID` yang menunjuk akun student yang sudah diprovisikan. Setelah memperbarui OAuth scopes, jalankan kembali `npm run auth:provision-mobile` dan minta akun mobile memberi consent ulang. Registrasi publik sengaja mati. Provisioning akun dan kebijakan identity/NIM masih memerlukan keputusan pemilik.
 
 ```sh
 npm run lint

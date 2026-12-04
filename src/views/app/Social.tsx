@@ -1,16 +1,17 @@
 import { Share2, ShieldCheck } from "lucide-react";
 import { PageHeader, EmptyState, SkeletonList, ErrorState, Badge } from "../../components/ui/display";
-import { useViewState } from "../../lib/demo";
+import { useDemo, useViewState } from "../../lib/demo";
 import { socialLinks } from "../../lib/fixtures";
 import { useRetry } from "../../components/more/useRetry";
 
 export default function Social() {
   const view = useViewState();
+  const { demoMode } = useDemo();
   const retry = useRetry();
   const header = <PageHeader title="Sosial" description="Tautan media sosial resmi CampusOS." />;
   if (view === "loading") return <div className="mx-auto max-w-[760px]">{header}<SkeletonList rows={2} label="Memuat tautan" /></div>;
   if (view === "error") return <div className="mx-auto max-w-[760px]">{header}<ErrorState title="Tautan belum dapat dimuat" onRetry={retry} /></div>;
-  const links = view === "empty" ? [] : socialLinks;
+  const links = !demoMode || view === "empty" ? [] : socialLinks;
 
   return (
     <div className="mx-auto flex max-w-[760px] flex-col gap-8">

@@ -12,7 +12,7 @@ export function RequireAssistant() {
       <>
         <h1 className="sr-only">Akses tidak tersedia</h1>
         <EmptyState icon={<ShieldOff />} title="Akses tidak tersedia" action={<ButtonLink to="/app" variant="secondary">Kembali ke beranda</ButtonLink>}>
-          Halaman ini hanya untuk akun dengan peran asisten lab. Akun demo Anda saat ini berperan sebagai mahasiswa.
+          Peran asisten lab diperlukan untuk membuka halaman ini.
         </EmptyState>
       </>
     );

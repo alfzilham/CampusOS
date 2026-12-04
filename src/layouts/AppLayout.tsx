@@ -68,7 +68,7 @@ function SignOutDialog({ open, onClose }: { open: boolean; onClose: () => void }
       onClose={onClose}
       size="sm"
       title="Keluar dari CampusOS?"
-      description="Sesi demo dan draf yang belum dikirim di perangkat ini akan dihapus."
+      description={demoMode ? "Sesi demo dan draf yang belum dikirim di perangkat ini akan dihapus." : "Sesi akun ini akan diakhiri."}
       footer={<>
         <Button variant="secondary" onClick={onClose}>Batal</Button>
         <Button variant="destructive" onClick={async () => {
@@ -162,16 +162,16 @@ function SideNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
 }
 
 function Banners() {
-  const { online, updateAvailable, setUpdateAvailable, toast } = useDemo();
+  const { online, updateAvailable, setUpdateAvailable, toast, demoMode } = useDemo();
   return (
     <>
       {!online && (
         <div role="status" className="flex items-center gap-3 bg-ink px-4 py-2.5 text-label text-white md:px-8">
           <WifiOff aria-hidden className="size-4 shrink-0" />
-          <span className="flex-1"><b>Anda sedang offline.</b> Data contoh terakhir tetap ditampilkan; tindakan yang perlu koneksi dinonaktifkan.</span>
+          <span className="flex-1"><b>Anda sedang offline.</b> {demoMode ? "Data contoh terakhir tetap ditampilkan; tindakan yang perlu koneksi dinonaktifkan." : "Fitur yang memerlukan API akun tidak tersedia sampai koneksi kembali."}</span>
         </div>
       )}
-      {updateAvailable && (
+      {demoMode && updateAvailable && (
         <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 bg-yellow-soft px-4 py-2.5 text-label text-yellow-ink md:px-8">
           <Download aria-hidden className="size-4 shrink-0" />
           <span className="flex-1"><b>Versi baru tersedia.</b> Simpan pekerjaan Anda sebelum memuat ulang.</span>

@@ -17,12 +17,13 @@ const filters: { value: Filter; label: string }[] = [
 export default function Media() {
   const view = useViewState();
   const retry = useRetry();
-  const { markSynced } = useDemo();
+  const { markSynced, demoMode } = useDemo();
   const [q, setQ] = useState("");
   const [type, setType] = useState<Filter>("semua");
   const [preview, setPreview] = useState<MediaItem | null>(null);
 
   const header = <PageHeader title="Media" description="Berkas yang pernah Anda unggah ke tugas." actions={<DemoTag>Berkas contoh</DemoTag>} />;
+  if (!demoMode) return <div className="mx-auto max-w-[800px]"><PageHeader title="Media" description="Berkas yang Anda unggah ke tugas." /><EmptyState icon={<FolderOpen />} title="API media belum tersedia">Berkas contoh tidak ditampilkan pada akun server.</EmptyState></div>;
   if (view === "loading") return <div className="mx-auto max-w-[800px]">{header}<SkeletonList rows={4} label="Memuat media" /></div>;
   if (view === "error") return <div className="mx-auto max-w-[800px]">{header}<ErrorState title="Media belum dapat dimuat" onRetry={retry} /></div>;
 

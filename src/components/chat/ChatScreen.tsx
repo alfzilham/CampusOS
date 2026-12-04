@@ -18,11 +18,13 @@ export function ChatScreen({ selectedId }: { selectedId?: string }) {
   const desktop = useMedia("(min-width: 1024px)");
   const view = useViewState();
   const retry = useRetry();
-  const { markSynced, user } = useDemo();
+  const { markSynced, user, demoMode } = useDemo();
   const all = useConversations();
   const [q, setQ] = useState("");
   const [compose, setCompose] = useState(false);
   const nav = useNavigate();
+
+  if (!demoMode) return <div className="mx-auto max-w-[1280px]"><PageHeader title="Obrolan" description="API pesan belum tersedia untuk akun server." /><EmptyState icon={<MessagesSquare />} title="Obrolan belum tersedia">Percakapan dan kontak contoh hanya ditampilkan dalam mode demo.</EmptyState></div>;
 
   // Mobile thread route: the thread is the whole page.
   if (selectedId && !desktop) {
