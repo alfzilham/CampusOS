@@ -83,3 +83,44 @@ Perbarui tabel ini dan OpenAPI pada PR yang memigrasikan modul terkait.
 | Profile/settings | Complete (#33, PR #34 merged) | Profile uses merged `GET /api/v1/me`; appearance preference is local to the Android app. |
 | Accessibility and light/dark themes | Complete (#41, PR #42 merged) | Theme semantic colors meet WCAG AA contrast checks; task status badges are covered in both themes. |
 | Remaining web navigation modules | Complete (#90, PR #91; #92, PR #93) | Every destination in `src/lib/nav.ts` has an Android route equivalent; API-backed modules keep their prototype and API boundaries documented above. |
+
+## Spesifikasi kesiapan Android produksi
+
+Status **Complete** pada tabel mobile di atas berarti slice UI/API yang disebut tersedia sesuai batasnya; status tersebut bukan pernyataan siap produksi. Seluruh mode demo memakai data fiktif. Data demo tidak boleh ditampilkan sebagai rekam akademik atau dipakai dalam build produksi.
+
+### Sumber data dan status saat ini
+
+| Area Android | Perilaku server yang tersedia | Batas produksi / pekerjaan tersisa |
+|---|---|---|
+| Auth dan profil | OAuth native authorization code + PKCE, token Bearer, refresh, logout/revoke; `GET /api/v1/me` | Provisioning dan proofing identitas akun, pemulihan akun, dukungan pengguna serta kebijakan sesi belum ditetapkan. |
+| Home, tugas, jadwal, kalender | Baca profil/tugas, terms/courses/events jadwal dan kalender owner-scoped sesuai kontrak OpenAPI | Sumber produksi, jaminan kelengkapan data, refresh/staleness, dan operasi pemilik belum dibuktikan; pengubahan tugas, lampiran, komentar, dan submit belum tersedia. |
+| Kelas | Baca daftar, detail dan arsip yang dibatasi kepemilikan | Roster dan data partisipan menunggu kebijakan/endpoint; presensi resmi tidak tersedia. |
+| Notifikasi | Baca inbox, ubah status baca, tandai semua terbaca | Belum ada producer yang mengisi notifikasi dan belum ada kanal push. |
+| Modul akademik/MyAcademic | Baca katalog metadata dengan `academic:read` | Halaman tujuan masih placeholder tanpa integrasi kampus yang disetujui. |
+| RPS, kontrak, Jelajah | Informasi contoh pada demo | API/sumber resmi belum tersedia (#3, #65, #67). Jangan mengunduh atau membuka file contoh sebagai dokumen resmi. |
+| Obrolan dan media | Contoh lokal untuk demo | API pesan/konversasi dan media owner-scoped belum tersedia (#70, #73); chat tidak terkirim dan media tidak dapat diunduh. |
+| Berita dan sosial | Contoh fiktif; sosial sengaja kosong | Producer/editor berita belum disetujui (#29); akun sosial resmi belum diverifikasi. |
+| Asisten lab | Role-gated UI, fixture jadwal dan absensi hanya dalam demo | Penugasan dan data presensi server belum tersedia (#83, #28); role screen tidak memberikan otorisasi server. |
+| Bantuan, dokumentasi, changelog, install, akun, pengaturan | Konten panduan lokal; pilihan tema lokal; logout memakai auth controller | Feedback bantuan lokal tidak dikirim; changelog tidak sinkron dengan GitHub Releases; distribusi/update aplikasi mengikuti proses rilis manual. |
+
+### Persyaratan lintas fitur
+
+- **Environment:** `API_BASE_URL`, `CAMPUSOS_OAUTH_CLIENT_ID`, dan `CAMPUSOS_DEMO_MODE` berasal dari `--dart-define`. Dev emulator memakai `10.0.2.2:3000`. Release harus memakai HTTPS, client ID publik yang diprovisikan, dan demo `false`; konfigurasi gagal/invalid harus menghentikan startup release dengan pesan yang aman.
+- **Sesi:** simpan token hanya di Android secure storage; jangan mencatat token atau data pribadi pada log. Refresh harus sekali saat 401 yang dapat diperbarui; kegagalan berujung sesi kedaluwarsa yang terarah. Logout menghapus token lokal sekalipun revoke jaringan gagal.
+- **Kepemilikan/role:** API harus menegakkan owner, scope dan role. Klien hanya menyembunyikan/menampilkan affordance dan tidak menjadi boundary keamanan.
+- **Kegagalan jaringan:** setiap fitur data menampilkan loading, empty, error dengan retry, offline, dan bila ada cache menandai data lama beserta waktu terakhir berhasil. Kegagalan tidak boleh diganti fixture secara otomatis.
+- **Cache dan sinkronisasi:** kebijakan cache, retensi offline, invalidasi saat logout, konflik edit dan penghapusan data perlu ditentukan sebelum data akademik disimpan persisten pada perangkat.
+- **Privasi:** minimalkan data lokal, minta izin Android hanya saat diperlukan, sediakan kebijakan privasi/dukungan, dan tetapkan masa retensi/penghapusan akun.
+- **Rilis:** application ID `com.campusos.app` perlu disahkan sebelum rilis; signing key dan kredensial dikelola di luar repo; release pipeline, versioning, backup/recovery, staged rollout dan rollback perlu ditetapkan.
+
+### API gap yang perlu diselesaikan
+
+Issue terbuka berlabel `api` yang memblokir fitur produksi meliputi #83 (penugasan asisten), #73 (media), #70 (pesan), #67 (sumber Jelajah), #65 (kontrak kuliah), #29 (berita/notifikasi dan producer), #28 (kelas/presensi) dan #3 (dokumen RPS). Endpoint baru atau perubahan kontrak dibuat dalam PR web/API terpisah dan kontrak `openapi.yaml` diperbarui sebelum klien mengandalkannya. Tidak ada gap presensi yang diatasi lewat perubahan sisi Android saja.
+
+### Gerbang penerimaan produksi
+
+1. Semua data nyata berasal dari API/sumber yang pemiliknya menyetujui; tidak ada fallback diam-diam ke fixture.
+2. Unit, widget, contoh payload OpenAPI, integration pada emulator, format, analyze, dan debug APK lulus; release build serta konfigurasi production diverifikasi di PR rilis.
+3. Pengujian manual mencakup layar kecil/besar, light/dark, pembaca layar, konektivitas terputus, 401/403/429/5xx, refresh bersamaan, sesi kedaluwarsa, dan pemulihan setelah aplikasi dibuka ulang.
+4. Aksi yang mengubah data memiliki konfirmasi, idempotency bila relevan, hasil server yang tegas, audit trail server, serta desain retry yang tidak menggandakan aksi.
+5. UAT oleh pemilik produk/data dan persetujuan rilis direkam sebelum distribusi publik.

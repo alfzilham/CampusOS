@@ -71,3 +71,17 @@ npm run auth:provision-mobile
 ```
 
 Perintah mobile juga memerlukan `CAMPUSOS_MOBILE_REDIRECT_URI` dan database siap. Seed berisi tugas sintetis dan tidak membuat akun. Lihat [README.md](../README.md) untuk setup serta [ARCHITECTURE.md](ARCHITECTURE.md) untuk batas auth/API.
+
+## Aplikasi Android
+
+`android/` adalah proyek Flutter terpisah untuk Android, bukan wrapper WebView. Aplikasi menggunakan REST `/api/v1` untuk resource yang sudah tersedia dan mempunyai mode demo eksplisit dengan fixture fiktif. Saat ini semua tujuan navigasi utama web memiliki rute Android, tetapi kesetaraan rute tidak berarti semua fitur siap produksi: beberapa halaman masih demo, placeholder, atau menampilkan batas API.
+
+- Flutter root: `android/`; panduan setup dan build: [`android/README.md`](../android/README.md).
+- Fitur mengikuti `lib/features/<feature>/{data,domain,presentation}`; layanan bersama ada di `lib/core/`.
+- Bahasa UI: Bahasa Indonesia. Format lokal: `id_ID`, zona akademik: `Asia/Jakarta`.
+- Autentikasi server memakai OAuth authorization code + PKCE dan token Bearer; token disimpan dengan secure storage Android. Mode demo tidak memakai kredensial akun.
+- API lokal emulator: `http://10.0.2.2:3000`; produksi wajib HTTPS dan `CAMPUSOS_DEMO_MODE=false`.
+- Application ID saat ini `com.campusos.app`; pemilik harus mengonfirmasi sebelum rilis publik pertama.
+- Contoh akun, kelas, jadwal, komunikasi, berita, dan data akademik di mode demo adalah fiktif dan tidak boleh dinyatakan sebagai catatan resmi kampus.
+
+Rencana menuju penggunaan produksi perlu menyelesaikan kebijakan identitas dan provisioning akun, sumber data resmi/izin akses, API untuk fitur yang masih simulasi, privasi/retensi, monitoring, dan rilis/signing. Lihat [PRD](PRD.md), [SPEC](SPEC.md), dan [ARCHITECTURE](ARCHITECTURE.md) untuk status serta urutan kerja; tidak ada asumsi bahwa keputusan tersebut sudah disetujui.

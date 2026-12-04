@@ -104,3 +104,38 @@ Gunakan bahasa Indonesia natural: “Belum masuk waktu absensi”, “Tidak ada 
 ## 8. Komponen yang dipakai sekarang
 
 Nilai token di atas disinkronkan dengan `src/app.css` setelah aset brand dipasang. Komponen dasar yang ada di `src/components/ui/` meliputi tombol, form field/input/password/search/combobox, segmented control, dialog/menu, card, badge, alert, empty/error/skeleton state, breadcrumb, responsive table, attachment row, accordion, avatar, dan toast. Daftar ini menjelaskan komponen yang ditemukan saat dokumentasi diperbarui; spesifikasi komponen yang belum ada tetap arahan desain, bukan klaim implementasi.
+
+## 9. Panduan visual Flutter Android
+
+Bagian ini melengkapi token web di atas untuk implementasi Material 3 pada `android/lib/core/theme/campus_theme.dart`. Token desain berbasis logical pixel (dp pada Android); implementasi Flutter menggunakan ukuran teks Material dan dapat berubah mengikuti skala teks sistem.
+
+### Token dan tema
+
+| Elemen | Light | Dark | Catatan |
+|---|---|---|---|
+| Latar app | `#F7F8F4` | `#101A15` | Hangat/netral, bukan putih atau hitam pekat. |
+| Surface/card | `#FFFFFF` | `#17251E` | Kartu datar, radius 16dp. |
+| Teks utama | `#17251E` | `#F1F5F0` | Prioritaskan keterbacaan dan pembesaran teks. |
+| Teks sekunder | `#526259` | `#C1CEC4` | Informasi sekunder tetap harus terbaca. |
+| Hijau brand / kontrol utama | `#13794C` | `#4EBD85` | Pada dark theme pasangan teks tombol menjadi `#063B25`. |
+| Aksen kuning | `#F9B411` | `#F9B411` | Selalu gunakan foreground gelap; jangan jadikan status satu-satunya tanda. |
+| Error | `#A62B32` | `#FF9B9E` | Gunakan bersama ikon/teks dan alasan yang dapat ditindaklanjuti. |
+| Stroke/divider | `#DFE6DD` | `#35463B` | Jangan mengandalkan garis saja untuk membedakan field. |
+| Surface subtle | `#EEF2E9` | `#203329` | Group dan indikator terpilih. |
+
+Jaga kontras minimal WCAG AA: 4.5:1 teks biasa, 3:1 teks besar dan komponen non-teks terkait. Tema aktual memiliki widget contrast coverage. Setiap warna semantic status harus diuji sebagai pasangan foreground/background dalam kedua tema.
+
+### Layout dan interaksi native
+
+- Gunakan `ThemeData(useMaterial3: true)` serta system bar dan safe-area Android. Hormati edge-to-edge/inset dari OS; konten tidak tertutup status bar, keyboard atau navigation bar.
+- Gutter konten 16dp pada ponsel dan 24dp bila lebar memungkinkan; spacing mengikuti kelipatan 4dp. Hindari lebar/tinggi tetap untuk konten dan dukung layar 320dp serta landscape yang relevan.
+- Target sentuh minimal 48dp termasuk ikon dan aksi baris. Label aksesibilitas menjelaskan tujuan kontrol; state terpilih, unread, error dan status tugas tidak hanya dibedakan melalui warna.
+- Navigasi utama memakai bottom navigation Material dengan lima tujuan inti (Beranda, Jadwal, Kelas, Tugas, Lainnya); deep links mempertahankan konteks route. Tujuan sekunder tersedia dari Lainnya.
+- Pakai widget Material standar untuk field, tombol, dialog, snackbar, tabs, cards dan expandable content agar fokus, Semantics dan navigasi TalkBack mengikuti platform. Gunakan scroll native; animasi singkat dan hormati `MediaQuery.disableAnimations`.
+- Indonesia adalah locale default; tanggal/waktu memakai `id_ID`, Asia/Jakarta, format 24 jam. Format server UTC dikonversi di batas tampilan, bukan disimpan sebagai waktu lokal tanpa offset.
+- Semua data-driven screen merancang loading/skeleton, empty, error/retry, offline, dan stale/cache states. Tampilkan label demo pada data fiktif; jangan menambahkan badge gaya produksi pada mock records.
+- Uji pada layar kecil dan besar, skala font sistem, light/dark theme, TalkBack/semantics dan kontras. Screenshot dokumentasi membantu perbandingan visual tetapi tidak menggantikan widget/aksesibilitas test.
+
+### Aturan untuk distribusi produksi
+
+Mode demo boleh dipakai pada pengembangan dan uji yang ditandai. Jangan mengemas fixture sebagai data akun. Jika modul belum memiliki API atau sumber resmi, tampilkan state belum tersedia dengan alasan dan bantuan terkait, atau sembunyikan aksi sesuai keputusan produk; jangan membuat affordance yang menyiratkan presensi, submit, chat, unduh, atau integrasi sudah berjalan.
