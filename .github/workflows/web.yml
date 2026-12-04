@@ -1,0 +1,51 @@
+name: Web CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CAMPUSOS_DEMO_MODE: "false"
+      NEXT_PUBLIC_CAMPUSOS_DEMO_MODE: "false"
+      DATABASE_URL: postgresql://campusos:campusos@127.0.0.1:5432/campusos?schema=public
+      DIRECT_URL: postgresql://campusos:campusos@127.0.0.1:5432/campusos?schema=public
+      BETTER_AUTH_SECRET: ci-only-placeholder-secret-with-at-least-32-characters
+      BETTER_AUTH_URL: https://campusos.example.invalid
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.19.0
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm run test
+
+      - name: Build
+        run: npm run build
