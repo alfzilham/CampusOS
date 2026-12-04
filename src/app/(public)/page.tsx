@@ -1,6 +1,7 @@
-"use client";
-import Landing from "@/views/public/Landing";
+import type { Metadata } from "next";
+import LandingPageClient from "./landing-page-client";
+import { canonicalMetadata } from "@/lib/seo";
 
-export default function Page() {
-  return <Landing />;
-}
+export const metadata: Metadata = { title: "Beranda", ...canonicalMetadata("/") };
+
+export default function Page() { return <LandingPageClient />; }

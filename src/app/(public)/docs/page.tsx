@@ -1,6 +1,7 @@
-"use client";
-import Docs from "@/views/public/Docs";
+import type { Metadata } from "next";
+import DocsPageClient from "./docs-page-client";
+import { canonicalMetadata } from "@/lib/seo";
 
-export default function Page() {
-  return <Docs />;
-}
+export const metadata: Metadata = { title: "Dokumentasi", ...canonicalMetadata("/docs") };
+
+export default function Page() { return <DocsPageClient />; }

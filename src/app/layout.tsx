@@ -3,10 +3,19 @@ import { Suspense, type ReactNode } from "react";
 import "@fontsource-variable/plus-jakarta-sans";
 import "../app.css";
 import { Providers } from "./providers";
+import { siteMetadataBase } from "@/lib/seo";
 
-// No `title` here: each screen sets document.title itself (useDocumentTitle), and a metadata title would overwrite it.
 export const metadata: Metadata = {
+  metadataBase: siteMetadataBase(),
+  title: { default: "CampusOS", template: "%s | CampusOS" },
   description: "CampusOS membantu mahasiswa mengatur jadwal, kelas, tugas, dan absensi.",
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: "CampusOS",
+    title: "CampusOS",
+    description: "CampusOS membantu mahasiswa mengatur jadwal, kelas, tugas, dan absensi.",
+  },
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [{ url: "/icon-192.png", sizes: "192x192", type: "image/png" }],
