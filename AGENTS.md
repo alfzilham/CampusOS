@@ -18,7 +18,7 @@ Use Node.js 20.19 or newer and npm (`package-lock.json`). Copy `.env.example` to
 - `npm run typecheck` runs TypeScript without emitting files.
 - `npm run build` generates Prisma Client and builds Next.js; `npm start` serves that build locally.
 - `npm run db:migrate` deploys migrations; `npm run db:seed` adds fixture tasks for an existing student account.
-- `npm run auth:provision-mobile` registers the configured native OAuth client against the ready database.
+- `npm run auth:provision-mobile -- --check` checks the mobile OAuth client without changing it; provisioning requires the exact native redirect URI.
 - Android Flutter app (from `android/`): `flutter pub get`, `dart format .`, `flutter analyze`, `flutter test`, `flutter build apk --debug`.
 
 ## Conventions

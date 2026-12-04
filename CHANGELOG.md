@@ -2,6 +2,8 @@
 
 All notable changes to CampusOS are documented here. This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+The repository contains tags `v1.0.0`–`v1.9.0`, while only `v1.0.0` has a published GitHub Release. No detailed changelog entries are available for `v1.1.0`–`v1.9.0`; their contents are intentionally not reconstructed from tags alone.
+
 ## [Unreleased]
 
 ### Added
