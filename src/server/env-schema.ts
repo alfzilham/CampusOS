@@ -18,6 +18,10 @@ export const serverEnvSchema = z.object({
     context.addIssue({ code: "custom", path: ["NEXT_PUBLIC_CAMPUSOS_DEMO_MODE"], message: "The server and browser demo flags must match." });
   }
 
+  if (env.CAMPUSOS_DEMO_MODE && env.NODE_ENV === "production") {
+    context.addIssue({ code: "custom", path: ["CAMPUSOS_DEMO_MODE"], message: "CAMPUSOS_DEMO_MODE must be false in production." });
+  }
+
   if (!env.CAMPUSOS_DEMO_MODE && !env.DATABASE_URL) {
     context.addIssue({ code: "custom", path: ["DATABASE_URL"], message: "DATABASE_URL is required when demo mode is disabled." });
   }

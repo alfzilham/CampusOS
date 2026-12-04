@@ -1,16 +1,20 @@
 import { useState } from "react";
 import { Info } from "lucide-react";
-import { Alert, DemoTag, PageHeader } from "../../components/ui/display";
+import { Alert, DemoTag, EmptyState, PageHeader } from "../../components/ui/display";
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/overlay";
 import { TermList } from "../../components/academic/TermList";
 import { contractRows, type DocRow } from "../../lib/fixtures";
+import { useDemo } from "../../lib/demo";
+import { FeatureGate } from "../../components/FeatureGate";
 
 // Only course metadata was visible in the reference (REF20); contract fields stay as placeholders.
 const fields = ["Dosen pengampu", "Deskripsi mata kuliah", "Capaian pembelajaran", "Komponen penilaian", "Rencana pertemuan"];
 
-export default function Contract() {
+function ContractContent() {
   const [row, setRow] = useState<DocRow | null>(null);
+  const { demoMode } = useDemo();
+  if (!demoMode) return <><PageHeader title="Kontrak kuliah" description="Informasi kontrak belum tersedia untuk akun server." /><EmptyState icon={<Info />} title="API kontrak kuliah belum tersedia">Metadata dan rincian kontrak contoh hanya ditampilkan dalam mode demo.</EmptyState></>;
   return (
     <>
       <PageHeader title="Kontrak kuliah" description="Daftar mata kuliah yang memiliki kontrak kuliah per semester." eyebrow={<DemoTag />} />
@@ -55,4 +59,8 @@ export default function Contract() {
       </Dialog>
     </>
   );
+}
+
+export default function Contract() {
+  return <FeatureGate feature="contract"><ContractContent /></FeatureGate>;
 }

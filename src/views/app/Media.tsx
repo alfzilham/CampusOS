@@ -8,21 +8,23 @@ import { useDemo, useViewState } from "../../lib/demo";
 import { courseById, media, type MediaItem } from "../../lib/fixtures";
 import { plainDate, time } from "../../lib/format";
 import { useRetry } from "../../components/more/useRetry";
+import { FeatureGate } from "../../components/FeatureGate";
 
 type Filter = "semua" | "pdf" | "doc" | "image" | "slide";
 const filters: { value: Filter; label: string }[] = [
   { value: "semua", label: "Semua" }, { value: "pdf", label: "PDF" }, { value: "doc", label: "Dokumen" }, { value: "image", label: "Gambar" }, { value: "slide", label: "Presentasi" },
 ];
 
-export default function Media() {
+function MediaContent() {
   const view = useViewState();
   const retry = useRetry();
-  const { markSynced } = useDemo();
+  const { markSynced, demoMode } = useDemo();
   const [q, setQ] = useState("");
   const [type, setType] = useState<Filter>("semua");
   const [preview, setPreview] = useState<MediaItem | null>(null);
 
   const header = <PageHeader title="Media" description="Berkas yang pernah Anda unggah ke tugas." actions={<DemoTag>Berkas contoh</DemoTag>} />;
+  if (!demoMode) return <div className="mx-auto max-w-[800px]"><PageHeader title="Media" description="Berkas yang Anda unggah ke tugas." /><EmptyState icon={<FolderOpen />} title="API media belum tersedia">Berkas contoh tidak ditampilkan pada akun server.</EmptyState></div>;
   if (view === "loading") return <div className="mx-auto max-w-[800px]">{header}<SkeletonList rows={4} label="Memuat media" /></div>;
   if (view === "error") return <div className="mx-auto max-w-[800px]">{header}<ErrorState title="Media belum dapat dimuat" onRetry={retry} /></div>;
 
@@ -69,4 +71,8 @@ export default function Media() {
       </Dialog>
     </div>
   );
+}
+
+export default function Media() {
+  return <FeatureGate feature="media"><MediaContent /></FeatureGate>;
 }

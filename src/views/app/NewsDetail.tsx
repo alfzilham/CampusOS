@@ -2,16 +2,19 @@ import { useParams } from "@/lib/router";
 import { ArrowLeft, Newspaper } from "lucide-react";
 import { PageHeader, SkeletonList, ErrorState, EmptyState, DemoTag } from "../../components/ui/display";
 import { ButtonLink } from "../../components/ui/Button";
-import { useViewState } from "../../lib/demo";
+import { useDemo, useViewState } from "../../lib/demo";
 import { news } from "../../lib/fixtures";
 import { longDate } from "../../lib/format";
 import { useRetry } from "../../components/more/useRetry";
+import { FeatureGate } from "../../components/FeatureGate";
 
-export default function NewsDetail() {
+function NewsDetailContent() {
   const { id } = useParams();
+  const { demoMode } = useDemo();
   const view = useViewState();
   const retry = useRetry();
   const n = news.find((x) => x.id === id);
+  if (!demoMode) return <EmptyState icon={<Newspaper />} title="Berita belum tersedia">API berita belum tersedia untuk akun server.</EmptyState>;
   if (view === "loading") return <SkeletonList rows={3} label="Memuat berita" />;
   if (view === "error") return <ErrorState title="Berita belum dapat dimuat" onRetry={retry} />;
   if (!n)
@@ -31,4 +34,8 @@ export default function NewsDetail() {
       <ButtonLink to="/app/berita" variant="secondary" className="mt-8" icon={<ArrowLeft aria-hidden className="size-5" />}>Kembali ke berita</ButtonLink>
     </article>
   );
+}
+
+export default function NewsDetail() {
+  return <FeatureGate feature="news"><NewsDetailContent /></FeatureGate>;
 }
