@@ -45,7 +45,8 @@ async function checkClient() {
     && client.applicationType === "native"
     && client.requirePKCE
     && !client.disabled
-    && client.redirectUris.includes(expectedRedirectUri)
+    && client.redirectUris.length === 1
+    && client.redirectUris[0] === expectedRedirectUri
     && client.grantTypes.includes("authorization_code")
     && client.grantTypes.includes("refresh_token")
     && client.responseTypes.includes("code")
@@ -108,5 +109,8 @@ async function main() {
 }
 
 main()
-  .catch((error: unknown) => { console.error(error); process.exitCode = 1; })
+  .catch(() => {
+    console.error(checkOnly ? "Mobile OAuth client check failed." : "Mobile OAuth provisioning failed. Check the environment and database configuration.");
+    process.exitCode = 1;
+  })
   .finally(async () => { await prisma.$disconnect(); });
