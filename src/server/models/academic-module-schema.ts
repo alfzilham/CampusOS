@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { paginationShape, validatePaginationBounds } from "./pagination-schema";
 
 export const academicModuleSlugSchema = z.enum([
   "presensi-qr",
@@ -29,10 +30,7 @@ export const academicModuleSchema = z.object({
   icon: academicModuleIconSchema,
 });
 
-export const academicModuleListQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
-});
+export const academicModuleListQuerySchema = z.object(paginationShape).superRefine(validatePaginationBounds);
 
 export type AcademicModuleDto = z.infer<typeof academicModuleSchema>;
 export type AcademicModuleListQuery = z.infer<typeof academicModuleListQuerySchema>;

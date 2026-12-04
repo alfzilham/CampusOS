@@ -1,14 +1,8 @@
-import { z } from "zod";
-import { scheduleCourseQuerySchema, scheduleEventQuerySchema } from "../models/schedule-schema";
+import { scheduleCourseQuerySchema, scheduleEventQuerySchema, scheduleTermQuerySchema } from "../models/schedule-schema";
 import { AppError } from "../services/app-error";
 import { getScheduleCourses, getScheduleEvents, getScheduleTerms } from "../services/schedule-service";
 import type { ScheduleRepository, ScheduleActor } from "../services/schedule-service";
 import { internalError, jsonError, jsonSuccess } from "../http/api-response";
-
-const termQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(100),
-});
 
 export interface ScheduleControllerDependencies {
   getActor(request: Request): Promise<ScheduleActor | null>;
@@ -35,7 +29,7 @@ export function createScheduleControllers(dependencies: ScheduleControllerDepend
     async terms(request: Request) {
       try {
         const current = await actor(request);
-        const parsed = termQuerySchema.safeParse(queryParams(request));
+        const parsed = scheduleTermQuerySchema.safeParse(queryParams(request));
         if (!parsed.success) return jsonError(new AppError("INVALID_REQUEST", 400, "Schedule term query parameters are invalid."));
         const page = await getScheduleTerms(current, parsed.data.page, parsed.data.limit, dependencies.repository);
         return jsonSuccess(page.items, { page: parsed.data.page, limit: parsed.data.limit, total: page.total, totalPages: Math.ceil(page.total / parsed.data.limit) });
