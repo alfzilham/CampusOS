@@ -18,6 +18,10 @@ export function createAuthOptions(env: ServerEnv) {
       minPasswordLength: 12,
       maxPasswordLength: 128,
     },
+    session: {
+      expiresIn: 60 * 60 * 24 * 7,
+      updateAge: 60 * 60 * 24,
+    },
     user: {
       additionalFields: {
         role: {
