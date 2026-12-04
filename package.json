@@ -18,7 +18,10 @@
     "typecheck": "tsc --noEmit",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed",
-    "auth:provision-mobile": "tsx scripts/provision-mobile-client.ts"
+    "auth:provision-mobile": "tsx scripts/provision-mobile-client.ts",
+    "user:create": "tsx scripts/user-admin.ts create",
+    "user:set-password": "tsx scripts/user-admin.ts set-password",
+    "user:set-role": "tsx scripts/user-admin.ts set-role"
   },
   "dependencies": {
     "@better-auth/oauth-provider": "^1.7.29",

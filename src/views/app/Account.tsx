@@ -6,6 +6,7 @@ import { Dialog } from "../../components/ui/overlay";
 import { useDemo, useViewState } from "../../lib/demo";
 import { useRetry } from "../../components/more/useRetry";
 import { SignOutButton } from "../../components/more/rows";
+import { authClient } from "../../lib/auth-client";
 
 const sources = [
   { id: "sim", name: "SIM Kuliah", icon: School, use: "jadwal, absensi, RPS dan kontrak kuliah" },
@@ -19,6 +20,12 @@ export default function Account() {
   const { toast, markSynced, demoMode } = useDemo();
   const [learn, setLearn] = useState<(typeof sources)[number] | null>(null);
   const [wipe, setWipe] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordBusy, setPasswordBusy] = useState(false);
+  const [passwordMessage, setPasswordMessage] = useState("");
+  const [passwordError, setPasswordError] = useState("");
 
   const header = <PageHeader title="Kelola akun" description="Koneksi sumber data, privasi dan sesi di perangkat ini." />;
   if (view === "loading") return <div className="mx-auto max-w-[800px]">{header}<SkeletonList rows={3} label="Memuat akun" /></div>;
@@ -68,6 +75,44 @@ export default function Account() {
         </ul>
         {demoMode && <Button variant="secondary" icon={<Trash2 aria-hidden className="size-5" />} onClick={() => setWipe(true)}>Hapus data lokal</Button>}
       </section>
+
+      {!demoMode && <section aria-labelledby="kata-sandi" className="border-t border-line pt-6">
+        <h2 id="kata-sandi" className="mb-2 text-h2 font-bold">Ubah kata sandi</h2>
+        <p className="mb-4 text-label text-muted">Gunakan kata sandi baru minimal 12 karakter. Sesi di perangkat lain akan dikeluarkan.</p>
+        <form className="flex max-w-lg flex-col gap-3" onSubmit={async (event) => {
+          event.preventDefault();
+          setPasswordError("");
+          setPasswordMessage("");
+          if (newPassword.length < 12) { setPasswordError("Kata sandi baru harus minimal 12 karakter."); return; }
+          if (newPassword !== confirmPassword) { setPasswordError("Konfirmasi kata sandi tidak cocok."); return; }
+          setPasswordBusy(true);
+          try {
+            const result = await authClient.changePassword({ currentPassword, newPassword, revokeOtherSessions: true });
+            if (result.error) throw new Error(result.error.message || "Kata sandi tidak dapat diubah.");
+            setCurrentPassword("");
+            setNewPassword("");
+            setConfirmPassword("");
+            setPasswordMessage("Kata sandi berhasil diubah. Sesi di perangkat lain telah dikeluarkan.");
+          } catch (error) {
+            setPasswordError(error instanceof Error ? error.message : "Kata sandi tidak dapat diubah. Periksa kata sandi saat ini.");
+          } finally {
+            setPasswordBusy(false);
+          }
+        }}>
+          <label className="flex flex-col gap-1 text-label font-medium">Kata sandi saat ini
+            <input required autoComplete="current-password" type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} className="rounded-md border border-line bg-surface px-3 py-2 text-body" />
+          </label>
+          <label className="flex flex-col gap-1 text-label font-medium">Kata sandi baru
+            <input required minLength={12} maxLength={128} autoComplete="new-password" type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} className="rounded-md border border-line bg-surface px-3 py-2 text-body" />
+          </label>
+          <label className="flex flex-col gap-1 text-label font-medium">Ulangi kata sandi baru
+            <input required minLength={12} maxLength={128} autoComplete="new-password" type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className="rounded-md border border-line bg-surface px-3 py-2 text-body" />
+          </label>
+          {passwordError && <p role="alert" className="text-label text-danger">{passwordError}</p>}
+          {passwordMessage && <p role="status" className="text-label text-success">{passwordMessage}</p>}
+          <Button type="submit" disabled={passwordBusy}>{passwordBusy ? "Menyimpan…" : "Ubah kata sandi"}</Button>
+        </form>
+      </section>}
 
       <section aria-labelledby="sesi" className="border-t border-line pt-6">
         <h2 id="sesi" className="mb-3 text-h2 font-bold">Sesi</h2>
