@@ -2,14 +2,30 @@ import { describe, expect, it } from "vitest";
 import { serverEnvSchema } from "./env-schema";
 
 describe("serverEnvSchema", () => {
-  it("accepts explicitly matched demo flags without database credentials", () => {
+  it("accepts explicitly matched demo flags without database credentials in development", () => {
+    const result = serverEnvSchema.safeParse({
+      NODE_ENV: "development",
+      CAMPUSOS_DEMO_MODE: "true",
+      NEXT_PUBLIC_CAMPUSOS_DEMO_MODE: "true",
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects demo mode in production", () => {
     const result = serverEnvSchema.safeParse({
       NODE_ENV: "production",
       CAMPUSOS_DEMO_MODE: "true",
       NEXT_PUBLIC_CAMPUSOS_DEMO_MODE: "true",
     });
 
-    expect(result.success).toBe(true);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues).toContainEqual(expect.objectContaining({
+        path: ["CAMPUSOS_DEMO_MODE"],
+        message: "CAMPUSOS_DEMO_MODE must be false in production.",
+      }));
+    }
   });
 
   it("accepts the blank optional seed user placeholder from .env.example", () => {

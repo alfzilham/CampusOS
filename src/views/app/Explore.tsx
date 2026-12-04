@@ -7,10 +7,11 @@ import { Dialog } from "../../components/ui/overlay";
 import { useDemo, useViewState } from "../../lib/demo";
 import { explore, type ExploreCourse } from "../../lib/fixtures";
 import { useRetry } from "../../components/more/useRetry";
+import { FeatureGate } from "../../components/FeatureGate";
 
 const header = <PageHeader title="Jelajah" description="Temukan kelas dari Kelas Merdeka dan SPADA." actions={<DemoTag>Contoh katalog, bukan katalog aktif</DemoTag>} />;
 
-export default function Explore() {
+function ExploreContent() {
   const view = useViewState();
   const { markSynced, demoMode } = useDemo();
   const [q, setQ] = useState("");
@@ -85,4 +86,8 @@ export default function Explore() {
       </Dialog>
     </div>
   );
+}
+
+export default function Explore() {
+  return <FeatureGate feature="explore"><ExploreContent /></FeatureGate>;
 }
