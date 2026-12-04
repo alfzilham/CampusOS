@@ -13,7 +13,8 @@ Public email/password sign-up is disabled. Accounts are created by an administra
 ## Rate limits
 
 Better Auth rate limits use database storage so limits are shared across serverless instances instead of living in one process's memory. The general limit is 100 requests per 60 seconds. Email sign-in and username sign-in each have a tighter limit of 5 attempts per 60 seconds.
-# Account creation and password recovery
+
+## Account creation and password recovery
 
 Public account registration is disabled. An operator with access to the trusted application environment can create accounts or recover access from the repository root:
 
