@@ -27,7 +27,7 @@ Ringkasan ini bukan schema database. Entitas yang tampak di fixture meliputi use
 | Data profil, tugas, notifikasi milik sendiri | Milik sendiri | Milik sendiri |
 | Data kelas yang terdaftar | Sesuai membership server | Sesuai membership server |
 | Layar asisten | `RequireAssistant` guard menolak role selain asisten; data jadwal/presensi hanya tampil dalam demo | Guard berada di UI, bukan otorisasi data server. Endpoint assignment dan presensi asisten belum tersedia; setiap API baru wajib menegakkan role dan owner di server |
-| Aksi administratif atau lintas-user | Tidak diberikan | Tidak diberikan kecuali role terpisah disetujui |
+| Aksi administratif atau lintas-user | Tidak tersedia melalui HTTP API; operator menggunakan CLI lokal tepercaya | Tidak diberikan melalui endpoint kecuali role terpisah disetujui |
 
 Guard UI bukan otorisasi. Endpoint data yang tersedia memeriksa sesi/scope, role, dan owner di server. Halaman bantuan, instalasi, dan publik bersifat statis atau memakai konten dokumentasi; halaman asisten server-mode menjelaskan bahwa API assignment/presensi belum tersedia dan tidak menampilkan fixture.
 
@@ -39,7 +39,7 @@ REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile m
 
 | Modul | Status data | API | Selesai |
 |---|---|---|---|
-| Auth | Demo fixture; server auth tersedia untuk akun yang diprovisikan | Better Auth cookie + OAuth/PKCE | Fondasi tersedia; provisioning akun belum ditetapkan |
+| Auth | Demo fixture; server auth tersedia untuk akun yang diprovisikan melalui CLI | Better Auth cookie + OAuth/PKCE; pendaftaran publik mati | Provisioning lokal tersedia; proofing identitas masih perlu keputusan |
 | Tugas | Demo memakai fixture; web dan Android server mode membaca tugas milik akun | `GET /api/v1/tasks` dan `GET /api/v1/tasks/{taskId}` dengan owner filter dan scope `tasks:read` | Web list/detail (#56) dan Android list/detail (#27, PR #31); komentar, lampiran, unggahan, dan perubahan status belum didukung |
 | Profil | Demo tetap memakai fixtures; server mode memakai profil akun terautentikasi | `GET /api/v1/me` mengembalikan nama, email, username, dan role | Identitas profil tersedia; program studi, foto profil, dan pengeditan belum didukung |
 | Jadwal harian dan semester | Demo memakai fixtures; server mode web dan Android memakai jadwal milik akun | `GET /api/v1/schedule/terms`, `/courses`, `/events` (`schedule:read`) | API web selesai (#25); Android selesai (#26, PR #32) |

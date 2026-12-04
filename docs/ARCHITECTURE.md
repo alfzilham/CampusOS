@@ -37,7 +37,7 @@ Web uses an HttpOnly, SameSite=Lax session cookie, Secure in production. Better 
 
 Mobile uses OAuth authorization code with PKCE for a public native client, then Bearer access tokens and rotating refresh tokens. Access tokens last 10 minutes; refresh tokens last 30 days. `GET /api/v1/me` requires `profile:read`; task endpoints require `tasks:read`; schedule and class endpoints require `schedule:read`; academic module metadata requires `academic:read`; notification reads and updates require `notifications:read` and `notifications:write`. The resource server verifies issuer, audience, JWT type, authorized party, and required scope, then reloads the user and role from PostgreSQL. JWT verification is local, so a revoked mobile access token can remain accepted until its remaining lifetime expires (up to 10 minutes). Refresh-token revocation does not immediately invalidate an already issued access JWT.
 
-Consent shows the registered client name, redirect URI, and scopes; the callback/identity policy and account provisioning are not defined yet. The native OAuth client must be explicitly provisioned with `npm run auth:provision-mobile` after setting `CAMPUSOS_MOBILE_REDIRECT_URI`. The script accepts HTTPS or a reverse-domain native URI and requires a prepared non-demo database.
+Consent shows the registered client name, redirect URI, and scopes. Public sign-up is disabled; trusted operators create accounts, assign roles, and reset passwords through the local CLI documented in `docs/AUTHENTICATION.md`. Identity proofing and account recovery policy still need owner decisions. The Android OAuth client can be provisioned with `npm run auth:provision-mobile`; `--check` verifies client ID, public/native status, PKCE, scopes, grants, resource link, and exact redirect `com.campusos.app:/oauth2redirect` without modifying it.
 
 ## Data and API
 
@@ -49,7 +49,7 @@ The current API supports `GET /api/v1/me`, `GET /api/v1/tasks`, `GET /api/v1/tas
 
 Copy `.env.example` to `.env.local` for local development. Both `CAMPUSOS_DEMO_MODE` and `NEXT_PUBLIC_CAMPUSOS_DEMO_MODE` must match. Set both to `true` for the fixture prototype; production may use the demo only when that mode is explicitly selected. Disable demo mode only after configuring a PostgreSQL pooled `DATABASE_URL`, direct `DIRECT_URL`, and a 32-character-or-longer `BETTER_AUTH_SECRET`. Production server mode also requires an HTTPS `BETTER_AUTH_URL`.
 
-The PostgreSQL migrations are committed, but have not been applied to a database in this environment because no Neon credentials were provided. `npm run db:migrate` deploys checked-in migrations. `npm run db:seed` adds fictional terms, courses, class events, and tasks to an already provisioned student account identified by `CAMPUSOS_SEED_USER_ID`; it does not create users or credentials. Local production deployment target, domain, backups, monitoring and data-retention policy remain TBD (owner input needed).
+The PostgreSQL migrations are committed, but have not been applied to a database in this environment because no Neon credentials were provided. `npm run db:migrate` deploys checked-in migrations. Seeding additionally requires `CAMPUSOS_ALLOW_SEED=true`, an existing synthetic student ID, and refuses Vercel Production. Local production deployment target, domain, backups, monitoring and data-retention policy remain TBD (owner input needed).
 
 ## Decision log
 

@@ -30,7 +30,7 @@ The example file enables demo mode. Keep both demo flags set to `true` for the p
 npm run db:migrate
 ```
 
-Public account creation is disabled. Authentication requires an account provisioned by the project owner; the repository does not define an identity verification or account provisioning policy. To load fictional tasks, set `CAMPUSOS_SEED_USER_ID` to an existing student account and run `npm run db:seed`. To register the public native OAuth client, set `CAMPUSOS_MOBILE_REDIRECT_URI` and run `npm run auth:provision-mobile` after the database is ready. The initial migration is committed but has not been applied to a live database.
+Public account creation is disabled. Trusted local CLI commands create accounts and reset passwords; see [Authentication](docs/AUTHENTICATION.md). Seeding fictional data requires `CAMPUSOS_ALLOW_SEED=true` and an existing synthetic student ID, and refuses Vercel Production. To validate the Android OAuth client without changing it, run `npm run auth:provision-mobile -- --check`. See the [deployment runbook](docs/DEPLOYMENT.md).
 
 Open http://localhost:3000.
 

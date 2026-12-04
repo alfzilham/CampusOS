@@ -25,6 +25,10 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/changelog": ["./CHANGELOG.md"],
+    "/changelog/*": ["./CHANGELOG.md"],
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

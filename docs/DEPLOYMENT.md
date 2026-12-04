@@ -1,0 +1,82 @@
+# Deployment runbook
+
+This runbook prepares CampusOS for a controlled first production launch. It does not deploy or create a release. Keep Preview data synthetic and separate from production.
+
+## 1. Create Neon and Vercel projects
+
+1. Create a Neon project in AWS Singapore (`aws-ap-southeast-1`). Neon fixes the region at project creation; keep the application close to the database ([Neon regions](https://neon.com/docs/introduction/regions)).
+2. Create separate `production` and `preview` database branches. Use the production branch only for real accounts. Preview must contain synthetic data; do not copy real student records into it.
+3. Copy the pooled connection string for `DATABASE_URL` and the direct connection string for `DIRECT_URL`. The pooled hostname contains `-pooler` and is suitable for app requests; use the direct URL for Prisma migrations ([Neon connection pooling](https://neon.com/docs/connect/connection-pooling)). Each environment must use URLs for its own branch.
+4. Import this repository into Vercel with the repository root as the project root and the Next.js preset. Use Node.js 24.x. Keep `npm ci` as install command and `npm run build` as build command. The build validates production env, generates Prisma Client and builds Next.js; it does not run migrations.
+5. Set the Vercel Function region to `sin1` (Singapore, `ap-southeast-1`) to match Neon ([Vercel regions](https://vercel.com/docs/regions), [Function region configuration](https://vercel.com/docs/functions/configuring-functions/region)).
+
+## 2. Configure environment variables
+
+Set values separately under Vercel **Production** and **Preview**. Vercel applies variable changes to new deployments, so redeploy after changing them ([environment variables](https://vercel.com/docs/environment-variables), [deployment environments](https://vercel.com/docs/deployments/environments)).
+
+| Variable | Production | Preview |
+| --- | --- | --- |
+| `CAMPUSOS_DEMO_MODE` | `false` | `false` |
+| `NEXT_PUBLIC_CAMPUSOS_DEMO_MODE` | `false` | `false` |
+| `DATABASE_URL` | Pooled URL for production Neon branch | Pooled URL for preview Neon branch |
+| `DIRECT_URL` | Direct URL for production Neon branch | Direct URL for preview Neon branch |
+| `BETTER_AUTH_SECRET` | Unique random secret, at least 32 characters | Different unique random secret, at least 32 characters |
+| `BETTER_AUTH_URL` | Exact canonical HTTPS origin | Exact stable Preview origin used to sign in |
+| `CAMPUSOS_MOBILE_CLIENT_ID` | `campusos-mobile` (or provisioned client ID) | Preview OAuth client ID if used |
+| `CAMPUSOS_MOBILE_REDIRECT_URI` | `com.campusos.app:/oauth2redirect` | Same exact URI if mobile Preview is used |
+| `CAMPUSOS_SEED_USER_ID` | Leave unset | Leave unset except an explicit synthetic seed operation |
+
+Vercel manages `NODE_ENV` and `VERCEL_ENV`; do not override them. Never set `CAMPUSOS_ALLOW_SEED` in Vercel. The two demo flags must match, and production rejects demo mode. `BETTER_AUTH_URL` must match the origin users visit because trusted origins are exact; avoid wildcard Preview origins. Keep Preview database and auth secrets distinct from Production.
+
+## 3. Deploy schema changes and promote
+
+1. Confirm the production Neon branch and direct migration URL. Before a migration, create a named Neon branch snapshot from production.
+2. Merge the reviewed change and let Vercel create the production deployment. Keep the production domain from serving that deployment until migration and smoke checks pass; use staged/manual promotion where configured.
+3. From the repository root, with the Production `DIRECT_URL` available in the shell, run `npm run db:migrate`. `prisma7.config.ts` selects `DIRECT_URL` first. Do not run migrations as a Vercel build step.
+4. Check `npx prisma migrate status`, then promote/assign the deployment to the production domain and verify the canonical HTTPS origin.
+
+For Preview, migrate its own branch before exercising the deployment. `npm run db:seed` is guarded: seed only a synthetic student in a non-production environment, with `CAMPUSOS_ALLOW_SEED=true` and `CAMPUSOS_SEED_USER_ID` set explicitly.
+
+## 4. Provision accounts and OAuth
+
+Public sign-up is disabled. Use the trusted local CLI against the intended database:
+
+```powershell
+npm run user:create -- --name "Student Name" --email student@example.edu --username student --role student
+npm run user:set-password -- --user-id <id>
+npm run user:set-role -- --user-id <id> --role assistant
+```
+
+The CLI prints a one-time temporary password; deliver it through a secure channel and require the person to change it in **Akun**. Password reset invalidates existing sessions. See [Authentication](AUTHENTICATION.md).
+
+Provision the mobile OAuth client with the exact native redirect URI and verify it without changing the provider:
+
+```powershell
+npm run auth:provision-mobile -- --check
+```
+
+Successful check output includes only the client ID. See [OAuth setup](OAUTH_SETUP.md).
+
+## 5. Smoke checks
+
+After promotion, check:
+
+1. `/api/health` returns `{"status":"ok"}` and `/api/v1/health` returns HTTP 200 with `{"status":"ok"}`.
+2. Landing page, `/privacy`, `/terms`, and `/docs/pasang-aplikasi` load over HTTPS; `/downloads/android.json` reports no APK URL until an actual signed release is published.
+3. The first provisioned user can sign in, change their password at `/app/akun`, sign out, and sign in again.
+4. `/api/v1/me` and a small set of authenticated owner-scoped endpoints return only the signed-in user's data.
+5. `npm run auth:provision-mobile -- --check` succeeds from a trusted local environment.
+
+Do not represent demo fixtures as official campus records. Avoid using real student records in screenshots, Preview, or logs.
+
+## 6. Rollback and credentials
+
+For an application regression, use Vercel Instant Rollback to route traffic to the prior deployment. It does not restore database state or environment variables; after rollback, automatic production-domain assignment is disabled until rollback is undone or a deployment is promoted ([Instant Rollback](https://vercel.com/docs/instant-rollback), [promoting deployments](https://vercel.com/docs/deployments/promoting-a-deployment)).
+
+For a failed schema migration, assess forward repair first. Neon restore replaces the selected branch state and can interrupt connections; retain the pre-migration branch and account for writes made since the snapshot ([Neon branches](https://neon.com/docs/manage/branches), [instant restore](https://neon.com/docs/postgres/backup-restore/branch-restore)). Coordinate application rollback with database compatibility.
+
+To rotate the auth secret, update the matching Vercel environment and redeploy; users may need to sign in again. To rotate database credentials, update both pooled and direct URLs for the same branch, redeploy, verify health, then revoke the old credential. Never place secrets in the repository or logs.
+
+## 7. Custom domain
+
+Add the chosen domain under Vercel project **Settings → Domains**, configure the DNS records Vercel displays, and wait for its TLS certificate. Choose one canonical origin (apex or `www`), update Production `BETTER_AUTH_URL` to that exact HTTPS origin, redeploy, and verify sign-in callbacks and redirects. See [Vercel domain deployment](https://vercel.com/docs/domains/working-with-domains/deploying-and-redirecting-domains).
