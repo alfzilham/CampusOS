@@ -35,7 +35,7 @@ describe("CampusOS branding assets", () => {
     const serviceWorker = read("public/sw.js");
     expect(layout).toContain('url: "/icon-192.png"');
     expect(layout).toContain('themeColor: "#13794C"');
-    expect(serviceWorker).toContain('"cos-shell-v2"');
+    expect(serviceWorker).toContain("cos-shell-${safeBuild}");
     expect(serviceWorker).toContain('"/logo-mark.webp"');
     expect(serviceWorker).not.toContain("/icon.svg");
   });
