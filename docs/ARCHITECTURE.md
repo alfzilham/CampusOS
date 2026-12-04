@@ -55,7 +55,7 @@ The PostgreSQL migrations are committed, but have not been applied to a database
 
 ## Mobile (Android)
 
-The Flutter project root is `android/`; it consumes profile, task, schedule, and academic module metadata REST APIs using OAuth authorization code + PKCE and Bearer JWTs. The mobile schedule client uses the merged owner-scoped schedule endpoints; MyAcademic reads the shared module catalog with `academic:read`, while module destinations remain placeholders until official integrations are approved. Learning tools are local static previews with interactive quiz and flashcards; no AI, content upload, or learning-tools API is used. The Social screen intentionally shows no links until an official CampusOS account is verified. The installation help screen provides Android Chrome home-screen instructions and documents offline and update distribution limits; it has no simulated installer or update check. The documentation hub is bundled locally and searchable offline, including explicit prototype and API boundaries. The Android changelog also uses local searchable notes, identifies its content as prototype information, and is not synchronized with GitHub Releases. The account screen documents unconnected campus systems and secure token storage, resets only the local appearance preference, and signs out through the existing auth controller. The help screen searches bundled FAQs offline, links to local documentation, and validates a feedback simulation without sending or storing its message. Asisten lab routes check the authenticated profile role and use fictional read-only fixtures in demo mode; server mode reports the missing assistant assignment and attendance APIs. Feature code is organized by feature under `lib/features/`; shared routing, network, secure storage, configuration, theme, and errors live under `lib/core/`. API DTO fields follow `docs/openapi.yaml`; API responses are parsed through the documented `{ data, meta }` envelope. The app has an explicit local demo mode for fictional fixtures when the database is unavailable; it never treats demo actions or records as official. The Android Media library remains demo-only because owner-scoped file metadata, upload, and download endpoints are not available. Light and dark Android themes use theme-specific semantic colors, with widget tests measuring text contrast against WCAG AA's 4.5:1 threshold.
+The Flutter project root is `android/`; it consumes profile, task, schedule, class, notification, and academic module metadata REST APIs using OAuth authorization code + PKCE and Bearer JWTs where the requested scope allows access. The mobile schedule client uses merged owner-scoped schedule endpoints. The API exposes the MyAcademic catalogue with `academic:read`, but the Android `AuthService.oauthScopes` list currently omits that scope, so a server-backed catalogue read needs an OAuth client scope update before it can work. Module destinations remain placeholders until official campus integrations are approved. Learning tools are local static previews with interactive quiz and flashcards; no AI, content upload, or learning-tools API is used. The Social screen intentionally shows no links until an official CampusOS account is verified. The installation help screen provides Android Chrome home-screen instructions and documents offline and update distribution limits; it has no simulated installer or update check. The documentation hub is bundled locally and searchable offline, including explicit prototype and API boundaries. The Android changelog also uses local searchable notes, identifies its content as prototype information, and is not synchronized with GitHub Releases. The account screen documents unconnected campus systems and secure token storage, resets only the local appearance preference, and signs out through the existing auth controller. The help screen searches bundled FAQs offline, links to local documentation, and validates a feedback simulation without sending or storing its message. Asisten lab routes check the authenticated profile role and use fictional read-only fixtures in demo mode; server mode reports the missing assistant assignment and attendance APIs. Feature code is organized by feature under `lib/features/`; shared routing, network, secure storage, configuration, theme, and errors live under `lib/core/`. API DTO fields follow `docs/openapi.yaml`; API responses are parsed through the documented `{ data, meta }` envelope. The app has an explicit local demo mode for fictional fixtures when the database is unavailable; it never treats demo actions or records as official. The Android Media library remains demo-only because owner-scoped file metadata, upload, and download endpoints are not available. Light and dark Android themes use theme-specific semantic colors, with widget tests measuring text contrast against WCAG AA's 4.5:1 threshold.
 
 Dependencies are deliberately limited:
 
@@ -74,6 +74,44 @@ Dependencies are deliberately limited:
 | `flutter_launcher_icons`, `flutter_native_splash` (dev) | Generate Android adaptive launcher assets and native splash from `assets/branding/logo-mark.png`. |
 
 DTOs use small handwritten `fromJson` parsers to avoid code generation and keep fields visible beside the OpenAPI contract. Build-time configuration uses `API_BASE_URL`, `CAMPUSOS_OAUTH_CLIENT_ID`, and `CAMPUSOS_DEMO_MODE` dart-defines. The emulator development URL is `http://10.0.2.2:3000`; cleartext is allowed only for that host in the Android debug network security config. Release builds must use HTTPS. The public application ID is `com.campusos.app` because no product domain was present in the repository; confirm before first store publication. Configure release signing locally in `android/key.properties` and an untracked keystore; neither is committed.
+
+### Struktur dan aliran fitur Android
+
+Flutter root proyek adalah `android/`. `lib/main.dart` menginisialisasi locale `id_ID`, memulihkan sesi, lalu merender `MaterialApp.router` di bawah Riverpod. `app_router.dart` menetapkan redirect auth, `ShellRoute`, deep-link route dan shell navigasi utama.
+
+```text
+lib/
+  core/       config, network, storage, router, theme, error, async widgets
+  features/   feature/{data,domain,presentation}
+```
+
+`presentation` berisi screen dan controller/provider state, `data` mengakses repository/API atau fixture, dan `domain` berisi model/aturan sederhana. Model JSON manual mengikuti schema dan envelope `{ data, meta }` pada `docs/openapi.yaml`. Fitur baru mengikuti struktur feature-first dan tidak mengimpor API server web ke aplikasi Flutter.
+
+Provider `apiClientProvider` membuat Dio dengan base `/api/v1`. `CampusAuthInterceptor` menambahkan Bearer token dan mencoba refresh paling banyak sekali untuk request 401. Repository fitur memetakan response ke model; screen mengonsumsi repository/provider agar rendering tidak membuat request HTTP langsung. Error transport/kontrak dipetakan ke `AppError` dan state widget bersama di `core/widgets/async_panel.dart` bila sesuai.
+
+Mode demo saat ini dipilih eksplisit melalui `CAMPUSOS_DEMO_MODE` di controller/repository fitur. Fixture hanya untuk contoh, bukan fallback saat API gagal. Sebagian fitur tetap demo-only walaupun app sedang server mode; fitur tersebut perlu menampilkan ketiadaan data/API dengan jelas. Sebelum rilis produksi, perlu ada validasi startup yang menolak konfigurasi demo/HTTP, audit penggunaan fixture, serta uji bahwa satu akun/role tidak dapat mengakses data pihak lain.
+
+### Dependensi dan konsekuensi
+
+| Kelompok | Dependensi yang digunakan | Alasan / batas |
+|---|---|---|
+| UI dan locale | Flutter Material 3, `flutter_localizations`, `intl` | Native Android UI; locale Indonesia dan tanggal terformat di layer presentasi. |
+| State dan routing | `flutter_riverpod`, `go_router` | Dependency injection/state dan deep links/redirect auth. |
+| HTTP | `dio` | Timeout, query/body REST dan interceptor; repository tetap memiliki parsing kontrak. |
+| OAuth dan penyimpanan sesi | `flutter_appauth`, `flutter_secure_storage` | System browser + PKCE dan penyimpanan token; aplikasi native adalah OAuth public client tanpa secret. |
+| Preferensi lokal | `shared_preferences` | Opsi tema non-sensitif; jangan simpan token atau rekam akademik sensitif di sana. |
+| Pengujian | `flutter_test`, `integration_test`, `mocktail`, `yaml` | Unit/widget, uji emulator dan pemeriksaan schema OpenAPI contoh. |
+| Aset Android | `flutter_launcher_icons`, `flutter_native_splash` (tooling) | Ikon adaptif dan splash dari branding sumber. |
+
+Dependensi codegen seperti Freezed/json_serializable tidak digunakan; model dan kontrak tetap eksplisit pada parser manual. Tambahkan library baru hanya jika kebutuhan produksi tidak layak dipenuhi oleh SDK atau dependensi yang sudah ada, lalu catat alasan dan implikasi keamanan/perawatan di sini.
+
+### Batas produksi dan keputusan yang diperlukan
+
+- Tidak ada kredensial campus, OAuth client secret, signing key, atau data mahasiswa di app. Client ID native boleh publik; akses tetap memerlukan PKCE, scope dan pemeriksaan server.
+- Database/account provisioning, sumber data kampus yang sah, role provisioning, kebijakan retensi/penghapusan, bantuan pengguna, dan pemilik layanan harus tersedia sebelum mengganti demo dengan layanan nyata.
+- Logout harus menghapus token lokal walau revoke gagal karena jaringan. Pastikan token tidak masuk crash/logging; aturan cache dan penghapusan data offline belum menjadi kebijakan umum.
+- Release signing belum disetel dan belum ada pipeline distribusi, telemetry/crash monitoring, atau proses rollout/rollback production yang terdokumentasi. Petunjuk lokal ada di `android/README.md`; jangan menyimpan key di repo.
+- API gaps yang perlu ditutup secara terpisah dijabarkan pada bagian produksi `docs/SPEC.md`; perubahan kontrak dibuat dan direview di web/API dahulu, lalu klien Android dimigrasikan dalam PR mobile terpisah.
 
 | Topic | Decision |
 |---|---|
