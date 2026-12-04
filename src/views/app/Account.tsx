@@ -16,7 +16,7 @@ const sources = [
 export default function Account() {
   const view = useViewState();
   const retry = useRetry();
-  const { toast, markSynced } = useDemo();
+  const { toast, markSynced, demoMode } = useDemo();
   const [learn, setLearn] = useState<(typeof sources)[number] | null>(null);
   const [wipe, setWipe] = useState(false);
 
@@ -34,7 +34,7 @@ export default function Account() {
 
       <section aria-labelledby="koneksi">
         <h2 id="koneksi" className="text-h2 font-bold">Koneksi sumber data</h2>
-        <p className="mb-3 text-label text-muted">CampusOS belum terhubung ke sistem mana pun. Semua data yang tampil adalah data contoh.</p>
+        <p className="mb-3 text-label text-muted">{demoMode ? "CampusOS belum terhubung ke sistem mana pun. Semua data yang tampil adalah data contoh." : "Sumber sistem kampus eksternal belum terhubung. Data akun dan aktivitas yang tersedia berasal dari CampusOS."}</p>
         {view === "empty" ? (
           <Alert tone="info" title="Belum ada sumber data yang dikenali">Daftar sumber data akan muncul setelah keputusan integrasi dibuat.</Alert>
         ) : (
@@ -46,7 +46,7 @@ export default function Account() {
                   <p className="text-label font-semibold">{s.name}</p>
                   <Badge className="mt-1 whitespace-normal py-0.5" icon={<Link2Off aria-hidden className="size-3.5 shrink-0" />}>Belum terhubung (keputusan integrasi belum dibuat)</Badge>
                 </div>
-                <Button variant="secondary" size="sm" className="self-start sm:self-center" onClick={() => setLearn(s)}>Pelajari<span className="sr-only"> tentang {s.name}</span></Button>
+                {demoMode && <Button variant="secondary" size="sm" className="self-start sm:self-center" onClick={() => setLearn(s)}>Pelajari<span className="sr-only"> tentang {s.name}</span></Button>}
               </li>
             ))}
           </ul>
@@ -55,18 +55,18 @@ export default function Account() {
 
       <section aria-labelledby="privasi">
         <h2 id="privasi" className="text-h2 font-bold">Privasi</h2>
-        <p className="mb-3 text-label text-muted">Yang disimpan di perangkat ini:</p>
+        <p className="mb-3 text-label text-muted">{demoMode ? "Yang disimpan di perangkat ini:" : "Data akun dan perangkat:"}</p>
         <ul className="mb-4 flex flex-col gap-2">
           <li className="flex gap-3 rounded-lg border border-line bg-surface p-4">
             <Database aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />
-            <span className="text-label"><span className="font-semibold">Sesi demo.</span> Peran akun contoh yang sedang dipakai. Tidak ada kata sandi.</span>
+            <span className="text-label"><span className="font-semibold">{demoMode ? "Sesi demo." : "Sesi akun."}</span> {demoMode ? "Peran akun contoh yang sedang dipakai. Tidak ada kata sandi." : "Akun masuk dikelola melalui sesi server. Kata sandi tidak ditampilkan di halaman ini."}</span>
           </li>
           <li className="flex gap-3 rounded-lg border border-line bg-surface p-4">
             <HardDrive aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />
             <span className="text-label"><span className="font-semibold">Preferensi tampilan.</span> Misalnya sidebar diciutkan, warna avatar dan kurangi gerakan.</span>
           </li>
         </ul>
-        <Button variant="secondary" icon={<Trash2 aria-hidden className="size-5" />} onClick={() => setWipe(true)}>Hapus data lokal</Button>
+        {demoMode && <Button variant="secondary" icon={<Trash2 aria-hidden className="size-5" />} onClick={() => setWipe(true)}>Hapus data lokal</Button>}
       </section>
 
       <section aria-labelledby="sesi" className="border-t border-line pt-6">
@@ -74,7 +74,7 @@ export default function Account() {
         <SignOutButton />
       </section>
 
-      <Dialog
+      {demoMode && <Dialog
         open={!!learn}
         onClose={() => setLearn(null)}
         title={learn ? `Tentang ${learn.name}` : ""}
@@ -85,9 +85,9 @@ export default function Account() {
           <p className="mt-3 text-body">Saat ini cara menghubungkannya belum diputuskan, jadi tidak ada tombol hubungkan. CampusOS tidak akan pernah meminta kata sandi {learn.name} Anda di halaman ini.</p>
           <div className="mt-4"><Alert tone="warning" title="Jaga kata sandi Anda">Jangan memasukkan kata sandi akun kampus ke aplikasi yang tidak resmi.</Alert></div>
         </>}
-      </Dialog>
+      </Dialog>}
 
-      <Dialog
+      {demoMode && <Dialog
         open={wipe}
         onClose={() => setWipe(false)}
         size="sm"
@@ -97,7 +97,7 @@ export default function Account() {
           <Button variant="secondary" onClick={() => setWipe(false)}>Batal</Button>
           <Button variant="destructive" onClick={clear}>Hapus</Button>
         </>}
-      />
+      />}
     </div>
   );
 }

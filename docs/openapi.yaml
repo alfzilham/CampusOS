@@ -256,6 +256,57 @@ paths:
         "403": { $ref: "#/components/responses/InsufficientScope" }
         "500": { $ref: "#/components/responses/InternalError" }
 
+  /api/v1/me/notification-preferences:
+    get:
+      tags: [Identity]
+      summary: Return notification preferences for the authenticated account
+      description: Preferences belong to the authenticated account. Notification delivery is not configured yet.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [notifications:read]
+      responses:
+        "200":
+          description: Owner-scoped notification preferences.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/NotificationPreferences" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    patch:
+      tags: [Identity]
+      summary: Update notification preferences for the authenticated account
+      description: Cookie-authenticated requests must have a same-origin Origin header. At least one known boolean preference is required.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [notifications:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NotificationPreferencesPatch" }
+      responses:
+        "200":
+          description: The complete updated preference set for the authenticated owner.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/NotificationPreferences" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
   /api/v1/tasks:
     get:
       tags: [Tasks]
@@ -743,6 +794,32 @@ components:
       additionalProperties: false
       properties:
         read: { type: boolean }
+    NotificationPreferences:
+      type: object
+      required: [email, kom-post, kom-mention, kom-private, tugas, nilai, undangan, pengingat]
+      additionalProperties: false
+      properties:
+        email: { type: boolean }
+        kom-post: { type: boolean }
+        kom-mention: { type: boolean }
+        kom-private: { type: boolean }
+        tugas: { type: boolean }
+        nilai: { type: boolean }
+        undangan: { type: boolean }
+        pengingat: { type: boolean }
+    NotificationPreferencesPatch:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        email: { type: boolean }
+        kom-post: { type: boolean }
+        kom-mention: { type: boolean }
+        kom-private: { type: boolean }
+        tugas: { type: boolean }
+        nilai: { type: boolean }
+        undangan: { type: boolean }
+        pengingat: { type: boolean }
     NotificationReadState:
       type: object
       required: [id, read, readAt]
