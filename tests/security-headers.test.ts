@@ -4,8 +4,10 @@ import nextConfig from "../next.config";
 describe("security response headers", () => {
   it("sets the baseline security headers on every path", async () => {
     const rules = await nextConfig.headers?.();
-    expect(rules).toHaveLength(1);
+    expect(rules).toHaveLength(2);
     expect(rules?.[0].source).toBe("/:path*");
+    expect(rules?.[1].source).toBe("/downloads/android.json");
+    expect(rules?.[1].headers).toEqual([{ key: "Cache-Control", value: "public, max-age=60, stale-while-revalidate=300" }]);
 
     const headers = new Map(rules?.[0].headers?.map(({ key, value }) => [key, value]));
     expect(headers.get("Strict-Transport-Security")).toBe("max-age=31536000");
