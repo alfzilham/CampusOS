@@ -20,6 +20,7 @@ export const notificationPreferencesSchema = z.object({
   nilai: z.boolean(),
   undangan: z.boolean(),
   pengingat: z.boolean(),
+  classes: z.record(z.string().min(1).max(64), z.boolean()),
 }).strict();
 
 export const notificationPreferencesPatchSchema = notificationPreferencesSchema.partial().strict().refine(
@@ -39,6 +40,7 @@ export const defaultNotificationPreferences: NotificationPreferences = {
   nilai: true,
   undangan: true,
   pengingat: true,
+  classes: {},
 };
 
 export function parseNotificationPreferences(value: unknown): NotificationPreferences {

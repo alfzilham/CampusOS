@@ -9,6 +9,7 @@ const readBody = (response: Response) => response.json() as Promise<{ data?: unk
 function repository(): NotificationPreferenceRepository {
   return {
     getOwnedNotificationPreferences: vi.fn().mockResolvedValue(defaultNotificationPreferences),
+    findOwnedCourseIds: vi.fn().mockResolvedValue([]),
     updateOwnedNotificationPreferences: vi.fn().mockImplementation(async (_ownerId, patch) => ({ ...defaultNotificationPreferences, ...patch })),
   };
 }

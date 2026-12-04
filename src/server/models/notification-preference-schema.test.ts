@@ -18,5 +18,6 @@ describe("notification preference schemas", () => {
     expect(notificationPreferencesPatchSchema.safeParse({ email: false }).success).toBe(true);
     expect(notificationPreferencesPatchSchema.safeParse({}).success).toBe(false);
     expect(notificationPreferencesPatchSchema.safeParse({ email: false, ownerId: "someone-else" }).success).toBe(false);
+    expect(notificationPreferencesPatchSchema.safeParse({ classes: { "class-1": false } }).success).toBe(true);
   });
 });
