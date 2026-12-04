@@ -20,7 +20,7 @@ export function AndroidDownloadCard() {
               <>
                 <p className="mt-2 inline-flex rounded-full bg-yellow-soft px-3 py-1 text-label font-semibold text-yellow-ink">Segera hadir</p>
                 <p className="mt-3 max-w-[58ch] text-body text-muted">Aplikasi Android belum dirilis. Untuk sekarang, pasang CampusOS sebagai PWA dari browser dan gunakan dengan cara yang sama.</p>
-                <Link href="/app/install" className="mt-4 inline-flex min-h-11 items-center rounded-md border border-control px-4 text-label font-semibold text-primary hover:bg-subtle">Petunjuk pemasangan PWA</Link>
+                <Link href="/docs/pasang-aplikasi" className="mt-4 inline-flex min-h-11 items-center rounded-md border border-control px-4 text-label font-semibold text-primary hover:bg-subtle">Petunjuk pemasangan PWA</Link>
               </>
             ) : (
               <>
