@@ -1,12 +1,12 @@
 import { z } from "zod";
+import { paginationShape, validatePaginationBounds } from "./pagination-schema";
 
 export const classListQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
+  ...paginationShape,
   termId: z.string().trim().min(1).max(64).optional(),
   archived: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
   q: z.string().trim().max(100).default(""),
-});
+}).superRefine(validatePaginationBounds);
 
 export const classIdSchema = z.string().min(1).max(64);
 

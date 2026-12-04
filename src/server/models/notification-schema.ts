@@ -1,12 +1,12 @@
 import { z } from "zod";
+import { paginationShape, validatePaginationBounds } from "./pagination-schema";
 
 export const notificationKindSchema = z.enum(["tugas", "kelas", "absensi"]);
 
 export const notificationListQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
+  ...paginationShape,
   unreadOnly: z.enum(["true", "false"]).transform((value) => value === "true").optional(),
-});
+}).superRefine(validatePaginationBounds);
 
 export const notificationIdSchema = z.string().min(1).max(64);
 export const notificationReadUpdateSchema = z.object({ read: z.boolean() }).strict();
