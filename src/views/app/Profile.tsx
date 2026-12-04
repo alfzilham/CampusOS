@@ -30,7 +30,7 @@ export default function Profile() {
 
   const rows: [string, string][] = [
     ["Nama", user.displayName],
-    ...(user.idLabel ? [[demoMode ? "Nomor induk" : "NIM", user.idLabel] as [string, string]] : []),
+    ...(user.idLabel ? [[demoMode ? "Nomor induk" : "Nama pengguna", user.idLabel] as [string, string]] : []),
     ...(user.programme ? [["Program studi", user.programme] as [string, string]] : []),
     ["Email", user.email],
   ];
@@ -56,7 +56,7 @@ export default function Profile() {
           ))}
         </dl>
         <button type="button" onClick={() => setNameInfo(true)} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-md px-2 -ml-2 text-label font-semibold text-primary hover:bg-green-soft">
-          <Lock aria-hidden className="size-4" />Kenapa nama tidak bisa diubah?
+          <Lock aria-hidden className="size-4" />{demoMode ? "Mengapa identitas demo tidak dapat diubah?" : "Mengapa identitas hanya dibaca?"}
         </button>
       </Card>
 
@@ -91,11 +91,13 @@ export default function Profile() {
         </fieldset>
       </Dialog>
 
-      <Dialog open={nameInfo} onClose={() => setNameInfo(false)} size="sm" title="Nama diatur oleh sumber data" footer={<Button onClick={() => setNameInfo(false)}>Mengerti</Button>}>
-        <Alert tone="info" title="Nama dan nomor induk tidak diubah di sini">
-          Data identitas berasal dari sistem kampus. Aturan perubahannya belum diketahui, jadi CampusOS tidak menyediakan pengeditan. Hubungi bagian akademik jika ada data yang salah.
+      <Dialog open={nameInfo} onClose={() => setNameInfo(false)} size="sm" title={demoMode ? "Identitas akun demo" : "Identitas hanya dibaca"} footer={<Button onClick={() => setNameInfo(false)}>Mengerti</Button>}>
+        <Alert tone="info" title={demoMode ? "Identitas contoh tidak dapat diubah" : "Pengeditan profil belum tersedia"}>
+          {demoMode
+            ? "Nama dan nomor induk pada mode demo berasal dari data contoh."
+            : "Nama, nama pengguna, dan email dibaca dari akun yang sedang masuk. Halaman Profil belum menyediakan cara untuk mengubahnya."}
         </Alert>
-        <p className="mt-3 flex gap-2 text-caption text-muted"><Info aria-hidden className="mt-0.5 size-4 shrink-0" />Di prototipe ini semua identitas adalah data contoh.</p>
+        {demoMode && <p className="mt-3 flex gap-2 text-caption text-muted"><Info aria-hidden className="mt-0.5 size-4 shrink-0" />Di prototipe ini semua identitas adalah data contoh.</p>}
       </Dialog>
     </div>
   );
