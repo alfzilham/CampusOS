@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Alert, SkeletonList } from "../ui/display";
+import { Accordion, Alert, Badge, SkeletonList } from "../ui/display";
 import { Switch } from "../ui/forms";
+import { useOwnedClasses } from "../classes/useOwnedClasses";
 
 const groups = [
   { title: "Komentar", items: [["kom-post", "Komentar di postingan kelas"], ["kom-mention", "Komentar yang menyebut Anda", "Saat seseorang menyebut nama Anda"], ["kom-private", "Komentar pribadi pada tugas"]] },
@@ -10,13 +11,14 @@ const groups = [
 ] as const;
 
 type Key = "email" | "kom-post" | "kom-mention" | "kom-private" | "tugas" | "nilai" | "undangan" | "pengingat";
-type Preferences = Record<Key, boolean>;
+type Preferences = Record<Key, boolean> & { classes: Record<string, boolean> };
 
 export function ServerNotificationPreferences() {
   const [preferences, setPreferences] = useState<Preferences | null>(null);
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState<Key | null>(null);
   const [error, setError] = useState("");
+  const classState = useOwnedClasses(false);
 
   async function load() {
     try {
@@ -55,10 +57,10 @@ export function ServerNotificationPreferences() {
     void load();
   }
 
-  async function update(key: Key, value: boolean) {
+  async function update(patch: Partial<Preferences>, key: Key) {
     if (!preferences || pending) return;
     const previous = preferences;
-    setPreferences({ ...previous, [key]: value });
+    setPreferences({ ...previous, ...patch, classes: { ...previous.classes, ...patch.classes } });
     setPending(key);
     setError("");
     try {
@@ -66,7 +68,7 @@ export function ServerNotificationPreferences() {
         method: "PATCH",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ [key]: value }),
+        body: JSON.stringify(patch),
       });
       const result = await response.json();
       if (!response.ok || !result?.data) throw new Error();
@@ -88,7 +90,7 @@ export function ServerNotificationPreferences() {
       {error && <Alert tone="error" title="Perubahan belum tersimpan">{error}</Alert>}
       <section aria-labelledby="set-email-server" className="rounded-lg border border-line bg-surface px-4 py-3 md:px-5">
         <h2 id="set-email-server" className="pt-1 text-h3 font-bold">Notifikasi email</h2>
-        <Switch checked={preferences.email} onChange={(value) => void update("email", value)} disabled={pending !== null} label="Izinkan notifikasi email" description="Matikan untuk berhenti menerima semua email di bawah." />
+        <Switch checked={preferences.email} onChange={(value) => void update({ email: value }, "email")} disabled={pending !== null} label="Izinkan notifikasi email" description="Matikan untuk berhenti menerima semua email di bawah." />
       </section>
       {groups.map((group) => (
         <section key={group.title} aria-label={group.title} className="rounded-lg border border-line bg-surface px-4 py-3 md:px-5">
@@ -96,12 +98,41 @@ export function ServerNotificationPreferences() {
           <div className="mt-1 divide-y divide-line">
             {group.items.map(([rawKey, label, description]) => {
               const key = rawKey as Key;
-              return <Switch key={key} checked={preferences[key] && preferences.email} onChange={(value) => void update(key, value)} disabled={!preferences.email || pending !== null} label={label} description={!preferences.email ? "Aktifkan Notifikasi email untuk mengubah ini." : description} />;
+              return <Switch key={key} checked={preferences[key] && preferences.email} onChange={(value) => void update({ [key]: value }, key)} disabled={!preferences.email || pending !== null} label={label} description={!preferences.email ? "Aktifkan Notifikasi email untuk mengubah ini." : description} />;
             })}
           </div>
         </section>
       ))}
-      <Alert tone="info" title="Preferensi per kelas">Pengaturan khusus per kelas belum tersedia. Perubahan di atas berlaku untuk jenis notifikasi akun.</Alert>
+      <section aria-labelledby="set-class-preferences" className="rounded-lg border border-line bg-surface px-4 py-3 md:px-5">
+        <h2 id="set-class-preferences" className="pt-1 text-h3 font-bold">Notifikasi per kelas</h2>
+        <p className="text-caption text-muted">Diatur untuk kelas milik akun ini.</p>
+        {classState.status === "loading" ? <SkeletonList rows={2} label="Memuat kelas" /> : classState.status === "error" ? (
+          <div className="mt-3"><Alert tone="error" title="Kelas belum dapat dimuat">Preferensi per kelas belum tersedia. Periksa koneksi lalu muat ulang halaman.</Alert></div>
+        ) : classState.classes.length === 0 ? (
+          <p className="py-4 text-label text-muted">Belum ada kelas aktif untuk diatur.</p>
+        ) : (
+          <div className="mt-1 divide-y divide-line">
+            {classState.classes.map((course) => {
+              const checked = (preferences.classes[course.id] ?? true) && preferences.email;
+              return (
+                <Accordion
+                  key={course.id}
+                  title={<span className="block [overflow-wrap:anywhere]">{course.title}<span className="block text-caption font-medium text-muted">{course.code} · Kelas {course.section}</span></span>}
+                  meta={<Badge tone={checked ? "success" : "neutral"}>{checked ? "Aktif" : "Nonaktif"}</Badge>}
+                >
+                  <Switch
+                    checked={checked}
+                    onChange={(value) => void update({ classes: { [course.id]: value } }, "email")}
+                    disabled={!preferences.email || pending !== null}
+                    label="Notifikasi dari kelas ini"
+                    description="Postingan, tugas dan komentar di kelas ini"
+                  />
+                </Accordion>
+              );
+            })}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

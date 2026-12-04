@@ -15,13 +15,28 @@ export async function getOwnedNotificationPreferences(ownerId: string): Promise<
   return user ? parseNotificationPreferences(user.notificationPreferences) : defaultNotificationPreferences;
 }
 
+export async function findOwnedCourseIds(ownerId: string, ids: string[]): Promise<string[]> {
+  if (ids.length === 0) return [];
+  const courses = await getPrisma().course.findMany({
+    where: { ownerId, id: { in: ids } },
+    select: { id: true },
+  });
+  return courses.map((course) => course.id);
+}
+
 export async function updateOwnedNotificationPreferences(
   ownerId: string,
   patch: NotificationPreferencesPatch,
 ): Promise<NotificationPreferences | null> {
+  const { classes = {}, ...topLevel } = patch;
   const rows = await getPrisma().$queryRaw<Array<{ notificationPreferences: unknown }>>`
     UPDATE "user"
-    SET "notificationPreferences" = COALESCE("notificationPreferences", '{}'::jsonb) || ${JSON.stringify(patch)}::jsonb
+    SET "notificationPreferences" =
+      COALESCE("notificationPreferences", '{}'::jsonb) || ${JSON.stringify(topLevel)}::jsonb ||
+      jsonb_build_object(
+        'classes',
+        COALESCE("notificationPreferences"->'classes', '{}'::jsonb) || ${JSON.stringify(classes)}::jsonb
+      )
     WHERE "id" = ${ownerId}
     RETURNING "notificationPreferences"
   `;

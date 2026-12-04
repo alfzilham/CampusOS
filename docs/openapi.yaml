@@ -281,7 +281,7 @@ paths:
     patch:
       tags: [Identity]
       summary: Update notification preferences for the authenticated account
-      description: Cookie-authenticated requests must have a same-origin Origin header. At least one known boolean preference is required.
+      description: Cookie-authenticated requests must have a same-origin Origin header. At least one known preference is required; class IDs must belong to the authenticated account.
       security:
         - CampusOSSession: []
         - OAuthBearer: [notifications:write]
@@ -796,7 +796,7 @@ components:
         read: { type: boolean }
     NotificationPreferences:
       type: object
-      required: [email, kom-post, kom-mention, kom-private, tugas, nilai, undangan, pengingat]
+      required: [email, kom-post, kom-mention, kom-private, tugas, nilai, undangan, pengingat, classes]
       additionalProperties: false
       properties:
         email: { type: boolean }
@@ -807,6 +807,9 @@ components:
         nilai: { type: boolean }
         undangan: { type: boolean }
         pengingat: { type: boolean }
+        classes:
+          type: object
+          additionalProperties: { type: boolean }
     NotificationPreferencesPatch:
       type: object
       minProperties: 1
@@ -820,6 +823,9 @@ components:
         nilai: { type: boolean }
         undangan: { type: boolean }
         pengingat: { type: boolean }
+        classes:
+          type: object
+          additionalProperties: { type: boolean }
     NotificationReadState:
       type: object
       required: [id, read, readAt]
