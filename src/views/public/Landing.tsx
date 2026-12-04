@@ -9,6 +9,7 @@ import { useDemo } from "../../lib/demo";
 import { useDocumentTitle } from "../../lib/hooks";
 import { Accordion, DemoTag } from "../../components/ui/display";
 import { ButtonLink } from "../../components/ui/Button";
+import { AndroidDownloadCard } from "../../components/public/AndroidDownloadCard";
 
 const today = events.filter((e) => e.kind !== "tugas" && sameDay(e.startsAt, DEMO_NOW)).sort((a, b) => +a.startsAt - +b.startsAt);
 const upcoming = tasks.filter((t) => t.status === "assigned" && t.dueAt && t.dueAt > DEMO_NOW).sort((a, b) => +a.dueAt! - +b.dueAt!).slice(0, 3);
@@ -206,6 +207,8 @@ export default function Landing() {
           {faqs.map((f) => <Accordion key={f.q} title={f.q}><p className="max-w-[65ch] text-body text-muted">{f.a}</p></Accordion>)}
         </div>
       </section>
+
+      <div className="py-8 md:py-10"><AndroidDownloadCard /></div>
 
       {/* Final CTA */}
       <section aria-labelledby="cta" className="border-t border-line bg-green-soft">

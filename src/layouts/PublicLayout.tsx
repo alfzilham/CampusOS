@@ -87,7 +87,7 @@ export function PublicLayout() {
       <main id="main" tabIndex={-1} className="flex-1 outline-none"><Outlet /></main>
 
       <footer className="border-t border-line bg-surface">
-        <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-10 md:grid-cols-[1.4fr_1fr_1fr] md:px-6">
+        <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-10 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:px-6">
           <div>
             <Brand />
             <p className="mt-3 max-w-[42ch] text-label text-muted">
@@ -118,6 +118,13 @@ export function PublicLayout() {
               </ul>
             )}
           </div>
+          <nav aria-label="Informasi hukum">
+            <h2 className="text-label font-bold">Informasi</h2>
+            <ul className="mt-2 flex flex-col">
+              <li><Link to="/privacy" className="inline-flex min-h-11 items-center text-label text-muted hover:text-ink hover:underline">Kebijakan privasi</Link></li>
+              <li><Link to="/terms" className="inline-flex min-h-11 items-center text-label text-muted hover:text-ink hover:underline">Ketentuan layanan</Link></li>
+            </ul>
+          </nav>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3 border-t border-line px-4 py-4 text-center text-caption text-muted">
           <span>CampusOS · nama kerja · prototipe desain 2026</span>

@@ -3,6 +3,7 @@ import { CheckCircle2, Download, Globe, Info, MonitorSmartphone, RefreshCw, Smar
 import { PageHeader, Card, Tabs, Accordion, Badge, DemoTag } from "../../components/ui/display";
 import { Button } from "../../components/ui/Button";
 import { useDemo, useMockAction, type InstallState } from "../../lib/demo";
+import { AndroidDownloadCard } from "../../components/public/AndroidDownloadCard";
 
 const status: Record<InstallState, { title: string; text: string; tone: "success" | "info" | "neutral" | "warning"; icon: typeof Globe }> = {
   standalone: { title: "Sudah terpasang", text: "CampusOS berjalan sebagai aplikasi di perangkat ini.", tone: "success", icon: CheckCircle2 },
@@ -36,6 +37,7 @@ export default function Install() {
   return (
     <div className="mx-auto flex max-w-[860px] flex-col gap-8">
       <PageHeader title="Pasang aplikasi" description="Pasang CampusOS di layar utama agar terbuka seperti aplikasi." />
+      <AndroidDownloadCard />
 
       <section aria-labelledby="status-pasang" className="rounded-lg bg-forest p-5 text-white md:p-6">
         <div className="flex items-start gap-4">
