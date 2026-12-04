@@ -18,7 +18,7 @@ export function ChatThreadView({ id, mode, headingLevel = 1 }: { id: string; mod
   const [error, setError] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const onlineRef = useRef(online);
-  onlineRef.current = online;
+  useEffect(() => { onlineRef.current = online; }, [online]);
   const fieldId = useId();
   const H = `h${headingLevel}` as "h1";
 

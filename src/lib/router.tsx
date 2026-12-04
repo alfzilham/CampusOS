@@ -6,7 +6,7 @@
  */
 import NextLink from "next/link";
 import { useParams as useNextParams, usePathname, useRouter, useSearchParams as useNextSearchParams } from "next/navigation";
-import { createContext, forwardRef, useContext, useEffect, useMemo, useState, type AnchorHTMLAttributes, type ComponentType, type ReactNode } from "react";
+import { createContext, forwardRef, useContext, useEffect, useMemo, useSyncExternalStore, type AnchorHTMLAttributes, type ComponentType, type ReactNode } from "react";
 
 export type Params = Record<string, string | undefined>;
 
@@ -48,16 +48,15 @@ export function Navigate({ to, replace }: { to: string; replace?: boolean }) {
   return null;
 }
 
+function subscribeHash(onChange: () => void) {
+  addEventListener("hashchange", onChange);
+  return () => removeEventListener("hashchange", onChange);
+}
+
+function getHashSnapshot() { return location.hash; }
+
 function useHash() {
-  const [hash, setHash] = useState(() => location.hash);
-  const pathname = usePathname();
-  useEffect(() => {
-    setHash(location.hash);
-    const on = () => setHash(location.hash);
-    addEventListener("hashchange", on);
-    return () => removeEventListener("hashchange", on);
-  }, [pathname]);
-  return hash;
+  return useSyncExternalStore(subscribeHash, getHashSnapshot, () => "");
 }
 
 export function useLocation() {

@@ -12,6 +12,7 @@ import { Button } from "../../components/ui/Button";
 import { ReleaseBadges, SourceNote, releaseCategories } from "../../components/public/release";
 
 type Cat = "semua" | (typeof releaseCategories)[number];
+const emptyReleases: typeof releases = [];
 
 export default function Changelog() {
   useDocumentTitle("Changelog");
@@ -23,7 +24,7 @@ export default function Changelog() {
   const [cat, setCat] = useState<Cat>("semua");
   const [retrying, setRetrying] = useState(false);
 
-  const source = view === "empty" ? [] : releases;
+  const source = view === "empty" ? emptyReleases : releases;
   const query = q.trim().toLowerCase();
   const shown = useMemo(() => source
     .map((r) => ({ ...r, categories: r.categories.filter((c) => cat === "semua" || c.name === cat) }))

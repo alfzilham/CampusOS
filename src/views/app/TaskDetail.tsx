@@ -17,6 +17,7 @@ const BLOCKED = "Tenggat sudah lewat; aturan pengumpulan terlambat belum diputus
 const OFFLINE = "Perlu koneksi internet";
 
 interface Upload { id: string; name: string; kind: Attachment["kind"]; size?: string; progress: number; status: "uploading" | "failed" }
+const makeUploadId = (fileId: string) => `${fileId}-${Date.now()}`;
 
 export default function TaskDetail() {
   const { id = "" } = useParams();
@@ -174,7 +175,7 @@ function YourWork({ task }: { task: StoredTask }) {
 
   const startUpload = (f: (typeof media)[number]) => {
     setSheet("closed");
-    const uid = `${f.id}-${Date.now()}`;
+    const uid = makeUploadId(f.id);
     const fail = failNext;
     setUploads((l) => [...l, { id: uid, name: f.name, kind: f.kind, size: f.size, progress: 0, status: "uploading" }]);
     let p = 0;

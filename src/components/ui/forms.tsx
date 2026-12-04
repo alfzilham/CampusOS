@@ -51,14 +51,18 @@ export function PasswordInput(p: InputHTMLAttributes<HTMLInputElement> & { inval
 
 /** Search with a labelled clear button and 250 ms debounce (DESIGN §5). `label` is required for screen readers. */
 export function SearchInput({ label, value, onChange, placeholder, debounce = 250, className = "" }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; debounce?: number; className?: string }) {
-  const [v, setV] = useState(value);
+  const [draft, setDraft] = useState({ source: value, value });
+  const v = draft.source === value ? draft.value : value;
+  const externallyChanged = draft.source !== value;
+  const onChangeRef = useRef(onChange);
+  useEffect(() => { onChangeRef.current = onChange; }, [onChange]);
   const first = useRef(true);
-  useEffect(() => setV(value), [value]);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
-    const t = setTimeout(() => onChange(v), debounce);
+    if (externallyChanged) return;
+    const t = setTimeout(() => onChangeRef.current(v), debounce);
     return () => clearTimeout(t);
-  }, [v]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [v, debounce, externallyChanged]);
   return (
     <div role="search" className={`relative ${className}`}>
       <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted" />
@@ -67,12 +71,12 @@ export function SearchInput({ label, value, onChange, placeholder, debounce = 25
         aria-label={label}
         value={v}
         placeholder={placeholder ?? label}
-        onChange={(e) => setV(e.target.value)}
-        onKeyDown={(e) => { if (e.key === "Escape" && v) { e.preventDefault(); setV(""); onChange(""); } }}
+        onChange={(e) => setDraft({ source: value, value: e.target.value })}
+        onKeyDown={(e) => { if (e.key === "Escape" && v) { e.preventDefault(); setDraft({ source: value, value: "" }); onChangeRef.current(""); } }}
         className={`${control} h-12 pr-12 pl-11 [&::-webkit-search-cancel-button]:hidden`}
       />
       {v && (
-        <button type="button" onClick={() => { setV(""); onChange(""); }} aria-label="Hapus pencarian" className="absolute top-0.5 right-0.5 inline-flex size-11 items-center justify-center rounded-md text-muted hover:text-ink">
+        <button type="button" onClick={() => { setDraft({ source: value, value: "" }); onChangeRef.current(""); }} aria-label="Hapus pencarian" className="absolute top-0.5 right-0.5 inline-flex size-11 items-center justify-center rounded-md text-muted hover:text-ink">
           <X aria-hidden className="size-5" />
         </button>
       )}
@@ -159,31 +163,32 @@ export function Combobox({ label, value, onChange, options, searchable, placehol
   const id = useId();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
-  const [active, setActive] = useState(0);
+  const [activeOverride, setActiveOverride] = useState<number | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const typed = useRef({ s: "", t: 0 });
   const filtered = useMemo(() => options.filter((o) => o.label.toLowerCase().includes(q.trim().toLowerCase())), [options, q]);
+  const selectedIndex = Math.max(0, filtered.findIndex((o) => o.value === value));
+  const active = activeOverride ?? selectedIndex;
   const selected = options.find((o) => o.value === value);
 
   useEffect(() => {
     if (!open) return;
-    setActive(Math.max(0, filtered.findIndex((o) => o.value === value)));
     (searchable ? input.current : box.current?.querySelector<HTMLElement>("[role=listbox]"))?.focus();
     const down = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node) && !btn.current?.contains(e.target as Node)) setOpen(false); };
     document.addEventListener("pointerdown", down);
     return () => document.removeEventListener("pointerdown", down);
-  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, searchable]);
 
   useEffect(() => { box.current?.querySelector(`[data-i="${active}"]`)?.scrollIntoView({ block: "nearest" }); }, [active]);
 
-  const pick = (o: Option) => { onChange(o.value); setOpen(false); setQ(""); btn.current?.focus(); };
+  const pick = (o: Option) => { onChange(o.value); setOpen(false); setQ(""); setActiveOverride(null); btn.current?.focus(); };
   const keys = (e: KeyboardEvent) => {
-    if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(filtered.length - 1, a + 1)); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
-    else if (e.key === "Home" && !searchable) { e.preventDefault(); setActive(0); }
-    else if (e.key === "End" && !searchable) { e.preventDefault(); setActive(filtered.length - 1); }
+    if (e.key === "ArrowDown") { e.preventDefault(); setActiveOverride((a) => Math.min(filtered.length - 1, (a ?? selectedIndex) + 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActiveOverride((a) => Math.max(0, (a ?? selectedIndex) - 1)); }
+    else if (e.key === "Home" && !searchable) { e.preventDefault(); setActiveOverride(0); }
+    else if (e.key === "End" && !searchable) { e.preventDefault(); setActiveOverride(filtered.length - 1); }
     else if (e.key === "Enter" || (e.key === " " && !searchable)) { e.preventDefault(); if (filtered[active]) pick(filtered[active]); }
     else if (e.key === "Escape") { e.preventDefault(); setOpen(false); btn.current?.focus(); }
     else if (e.key === "Tab") setOpen(false);
@@ -191,7 +196,7 @@ export function Combobox({ label, value, onChange, options, searchable, placehol
       const now = Date.now();
       typed.current = { s: (now - typed.current.t < 600 ? typed.current.s : "") + e.key.toLowerCase(), t: now };
       const j = filtered.findIndex((o) => o.label.toLowerCase().startsWith(typed.current.s));
-      if (j >= 0) setActive(j);
+      if (j >= 0) setActiveOverride(j);
     }
   };
 
@@ -207,8 +212,8 @@ export function Combobox({ label, value, onChange, options, searchable, placehol
         aria-expanded={open}
         aria-controls={open ? `${id}-lb` : undefined}
         aria-busy={loading || undefined}
-        onClick={() => setOpen((o) => !o)}
-        onKeyDown={(e) => { if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) { e.preventDefault(); setOpen(true); } }}
+        onClick={() => { setActiveOverride(null); setOpen((o) => !o); }}
+        onKeyDown={(e) => { if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) { e.preventDefault(); setActiveOverride(null); setOpen(true); } }}
         className={`${control} flex h-12 items-center justify-between gap-2 text-left`}
       >
         <span id={`${id}-v`} className={`truncate ${selected ? "" : "text-muted"}`}>{selected?.label ?? placeholder}</span>
@@ -226,7 +231,7 @@ export function Combobox({ label, value, onChange, options, searchable, placehol
                 aria-controls={`${id}-lb`}
                 aria-activedescendant={filtered[active] ? `${id}-o${active}` : undefined}
                 value={q}
-                onChange={(e) => { setQ(e.target.value); setActive(0); }}
+                onChange={(e) => { setQ(e.target.value); setActiveOverride(0); }}
                 onKeyDown={keys}
                 placeholder="Ketik untuk mencari"
                 className={`${control} h-11 pl-9`}
@@ -250,7 +255,7 @@ export function Combobox({ label, value, onChange, options, searchable, placehol
                 data-i={i}
                 role="option"
                 aria-selected={o.value === value}
-                onPointerMove={() => setActive(i)}
+                onPointerMove={() => setActiveOverride(i)}
                 onClick={() => pick(o)}
                 className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-3 text-label ${i === active ? "bg-subtle" : ""} ${o.value === value ? "font-bold text-primary" : ""}`}
               >

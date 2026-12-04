@@ -1,5 +1,5 @@
 // P03 /docs/:slug: breadcrumb, H1, status, blocks, TOC (sticky with active heading on desktop, accordion below), prev/next.
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "@/lib/router";
 import { ArrowLeft, ArrowRight, FileQuestion, History } from "lucide-react";
 import { docBySlug, docs, type DocBlock } from "../../lib/docs";
@@ -16,19 +16,20 @@ function Block({ b }: { b: DocBlock }) {
 }
 
 function useActiveHeading(ids: string[]) {
-  const [active, setActive] = useState(ids[0]);
+  const key = ids.join("|");
+  const [selection, setSelection] = useState({ key, active: ids[0] });
+  const active = selection.key === key ? selection.active : ids[0];
   useEffect(() => {
-    setActive(ids[0]);
     const io = new IntersectionObserver(
       (entries) => {
         const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (hit) setActive(hit.target.id);
+        if (hit) setSelection({ key, active: hit.target.id });
       },
       { rootMargin: "-88px 0px -65% 0px" },
     );
     ids.forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
     return () => io.disconnect();
-  }, [ids.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ids, key]);
   return active;
 }
 
@@ -51,7 +52,8 @@ export default function DocArticle() {
   const { slug = "" } = useParams();
   const doc = docBySlug(slug);
   useDocumentTitle(doc?.title ?? "Panduan tidak ditemukan");
-  const active = useActiveHeading(doc?.sections.map((s) => s.id) ?? []);
+  const sectionIds = useMemo(() => doc?.sections.map((s) => s.id) ?? [], [doc]);
+  const active = useActiveHeading(sectionIds);
 
   if (!doc)
     return (
