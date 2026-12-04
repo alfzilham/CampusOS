@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseChangelog } from "@/lib/changelog";
+import { parseChangelog } from "../src/lib/changelog";
 
 describe("parseChangelog", () => {
   it("reads the checked-in release history without fixture versions", () => {
