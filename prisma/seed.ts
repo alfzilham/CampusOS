@@ -1,9 +1,15 @@
-import { loadEnvConfig } from "@next/env";
+import nextEnv from "@next/env";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { courses, events, tasks, terms } from "../src/lib/fixtures";
 import { serverEnvSchema } from "../src/server/env-schema";
 
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  console.info("Usage: tsx prisma/seed.ts [--help]\nSeeds fictional sample data for the student selected by CAMPUSOS_SEED_USER_ID. Requires CAMPUSOS_ALLOW_SEED=true and a non-production environment.");
+  process.exit(0);
+}
+
+const { loadEnvConfig } = nextEnv;
 loadEnvConfig(process.cwd());
 
 const env = serverEnvSchema.parse(process.env);

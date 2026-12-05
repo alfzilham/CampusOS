@@ -47,6 +47,8 @@ npm run user:set-password -- --user-id <id>
 npm run user:set-role -- --user-id <id> --role assistant
 ```
 
+`user:create` requires `--name`, `--email`, and `--role` (`student` or `assistant`); `--username` is optional. Run `npm run user:create -- --help` to print usage without loading environment files or connecting to the database.
+
 The CLI prints a one-time temporary password; deliver it through a secure channel and require the person to change it in **Akun**. Password reset invalidates existing sessions. See [Authentication](AUTHENTICATION.md).
 
 Provision the mobile OAuth client with the exact native redirect URI and verify it without changing the provider:

@@ -1,4 +1,4 @@
-import { loadEnvConfig } from "@next/env";
+import nextEnv from "@next/env";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
@@ -10,6 +10,18 @@ import { serverEnvSchema } from "../src/server/env-schema";
 type Role = "student" | "assistant";
 type Command = "create" | "set-password" | "set-role";
 
+const command = process.argv[2];
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  const help: Record<Command, string> = {
+    create: "Usage: npm run user:create -- --name <name> --email <email> --role <student|assistant> [--username <username>]\nCreate an account. Name, email, and role are required; username is optional.",
+    "set-password": "Usage: npm run user:set-password -- --user-id <id>\nReset a user's password and revoke active sessions.",
+    "set-role": "Usage: npm run user:set-role -- --user-id <id> --role <student|assistant>\nAssign a supported account role.",
+  };
+  console.info(help[command as Command] ?? "Usage: npm run user:create|user:set-password|user:set-role -- --help");
+  process.exit(0);
+}
+
+const { loadEnvConfig } = nextEnv;
 loadEnvConfig(process.cwd());
 const env = serverEnvSchema.parse(process.env);
 if (env.CAMPUSOS_DEMO_MODE || !env.DATABASE_URL) {
@@ -101,7 +113,6 @@ async function setRole() {
 }
 
 async function main() {
-  const command = process.argv[2];
   if (command === "create") await createUser();
   else if (command === "set-password") await setPassword();
   else if (command === "set-role") await setRole();

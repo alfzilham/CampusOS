@@ -1,5 +1,10 @@
 import { serverEnvSchema } from "../src/server/env-schema";
 
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  console.info("Usage: npm run env:check [-- --production]\nValidates CampusOS environment configuration without connecting to the database.");
+  process.exit(0);
+}
+
 const production = process.argv.includes("--production");
 const result = serverEnvSchema.safeParse({
   ...process.env,
