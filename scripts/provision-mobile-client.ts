@@ -1,10 +1,16 @@
-import { loadEnvConfig } from "@next/env";
+import nextEnv from "@next/env";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { randomUUID } from "node:crypto";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { getApiResource, serverEnvSchema } from "../src/server/env-schema";
 import { API_RESOURCE_SCOPES, OAUTH_SUPPORTED_SCOPES } from "../src/server/oauth-scopes";
 
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  console.info("Usage: npm run auth:provision-mobile [-- --help]\nProvisions the configured CampusOS native OAuth client. Requires an explicit database and redirect URI.");
+  process.exit(0);
+}
+
+const { loadEnvConfig } = nextEnv;
 loadEnvConfig(process.cwd());
 
 const env = serverEnvSchema.parse(process.env);
