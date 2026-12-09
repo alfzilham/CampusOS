@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { apiUser, giveProfile, ORIGIN, seedAcademic, type ApiUser } from "./helpers";
+import { apiUser, giveProfile, ORIGIN, seedAcademic, sql, type ApiUser } from "./helpers";
 
 type Json = { data: any }; // eslint-disable-line @typescript-eslint/no-explicit-any
 const json = async (r: { json(): Promise<unknown> }) => (await r.json()) as Json;
@@ -7,7 +7,7 @@ const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3
 
 test.describe.configure({ mode: "serial" });
 
-let lecturer: ApiUser, alice: ApiUser, bob: ApiUser, carol: ApiUser, dave: ApiUser, erin: ApiUser, admin: ApiUser, offeringId: string, semesterId: string, dm: string, classChat: string;
+let lecturer: ApiUser, alice: ApiUser, bob: ApiUser, carol: ApiUser, dave: ApiUser, erin: ApiUser, admin: ApiUser, offeringId: string, dm: string, classChat: string;
 
 const send = (user: ApiUser, conversationId: string, body: string, attachmentId?: string) =>
   user.context.request.post(`/api/v1/chat/conversations/${conversationId}/messages`, { data: { body, ...(attachmentId ? { attachmentId } : {}) }, headers: ORIGIN });
@@ -17,7 +17,7 @@ const conversations = async (user: ApiUser) => (await json(await user.context.re
 test.beforeAll(async ({ browser }) => {
   [lecturer, alice, bob, carol, dave, erin, admin] = [await apiUser(browser, "dosen", "lecturer"), await apiUser(browser, "alice"), await apiUser(browser, "bob"), await apiUser(browser, "carol"), await apiUser(browser, "dave"), await apiUser(browser, "erin"), await apiUser(browser, "admin", "admin")];
   for (const s of [alice, bob, carol, erin]) await giveProfile(s);
-  ({ offeringId, semesterId } = await seedAcademic(lecturer.id));
+  ({ offeringId } = await seedAcademic(lecturer.id));
   for (const s of [alice, bob, carol, erin]) expect((await s.context.request.post("/api/v1/academic/enrollments", { data: { offeringId }, headers: ORIGIN })).status()).toBe(200);
 });
 
@@ -75,7 +75,7 @@ test("class groups include enrolled students and the lecturer, nobody else", asy
 
   // Leaving the class ends access.
   expect((await send(erin, classChat, "Saya akan keluar dari kelas ini")).status()).toBe(200);
-  const enrollments = (await json(await erin.context.request.get(`/api/v1/academic/enrollments?semesterId=${semesterId}`))).data;
+  const enrollments = await sql<{ id: string }>('SELECT id FROM "enrollment" WHERE "studentId" = $1 AND "offeringId" = $2', [erin.id, offeringId]);
   expect((await erin.context.request.delete(`/api/v1/academic/enrollments/${enrollments[0].id}`, { headers: ORIGIN })).status()).toBe(200);
   expect((await erin.context.request.get(`/api/v1/chat/conversations/${classChat}/messages`)).status()).toBe(404);
   expect((await send(erin, classChat, "Masih bisa?")).status()).toBe(404);
