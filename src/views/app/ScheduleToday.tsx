@@ -208,9 +208,9 @@ export default function ScheduleToday() {
                       type="button"
                       onClick={() => setOffset(Math.round((day.getTime() - now.getTime()) / 86_400_000))}
                       aria-pressed={selected}
-                      aria-label={`${longDate(day)}, ${count} kelas${today ? ", hari ini" : ""}`}
                       className={`flex min-h-14 w-full flex-col items-center justify-center rounded-md text-caption ${selected ? "bg-primary text-on-primary" : today ? "bg-green-soft text-primary" : "hover:bg-subtle"}`}
                     >
+                      <span className="sr-only">{`${longDate(day)}, ${count} kelas${today ? ", hari ini" : ""}`}</span>
                       <span aria-hidden>{weekday(day)}</span>
                       <span aria-hidden className="text-label font-bold tabular">{dayNum(day)}</span>
                       <span aria-hidden className={`mt-0.5 size-1.5 rounded-full ${count ? (selected ? "bg-white" : "bg-primary") : "bg-transparent"}`} />

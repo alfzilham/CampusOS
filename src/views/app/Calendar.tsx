@@ -185,11 +185,11 @@ export default function Calendar() {
   const evButton = (e: CalendarEvent, cls: string, style?: CSSProperties) => (
     <button
       key={e.id} type="button" style={style} onClick={() => setOpen(e)}
-      aria-label={`${e.title}, ${kindMeta[e.kind].label}, ${longDate(e.startsAt)} pukul ${time(e.startsAt)}${e.endsAt ? ` sampai ${time(e.endsAt)}` : ""}`}
       className={`overflow-hidden rounded-md border-l-4 px-2 py-1 text-left text-caption text-ink hover:brightness-95 ${kindMeta[e.kind].bar} ${cls}`}
     >
       <span className="block truncate font-semibold">{e.title}</span>
       <span className="block truncate tabular text-muted">{time(e.startsAt)}{e.endsAt && `–${time(e.endsAt)}`}</span>
+      <span className="sr-only">, {kindMeta[e.kind].label}, {longDate(e.startsAt)}</span>
     </button>
   );
 
@@ -275,9 +275,9 @@ export default function Calendar() {
                   ref={(el) => { stripRefs.current[i] = el; }}
                   type="button" aria-pressed={sel} tabIndex={sel ? 0 : -1}
                   onClick={() => setSelected(d)} onKeyDown={(e) => stripKey(e, i)}
-                  aria-label={`${longDate(d)}${today ? ", hari ini" : ""}, ${n} acara`}
                   className={`flex min-h-16 w-full flex-col items-center justify-center rounded-md text-caption ${sel ? "bg-primary text-on-primary" : today ? "bg-green-soft text-primary" : "bg-surface hover:bg-subtle"}`}
                 >
+                  <span className="sr-only">{`${longDate(d)}${today ? ", hari ini" : ""}, ${n} acara`}</span>
                   <span aria-hidden>{weekday(d)}</span>
                   <span aria-hidden className="text-h3 font-bold tabular">{dayNum(d)}</span>
                   <span aria-hidden className={`size-1.5 rounded-full ${n ? (sel ? "bg-white" : "bg-primary") : "bg-transparent"}`} />
