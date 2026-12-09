@@ -49,3 +49,7 @@ Signed-in users manage their account at **Kelola akun** (`/app/akun`):
 - **Active sessions:** list devices and end any session or all other sessions (Better Auth `listSessions`, `revokeSession`, `revokeOtherSessions`).
 - **Data export:** `GET /api/v1/me/export` downloads the account's data as JSON and is audit-logged.
 - **Account deletion:** `POST /api/v1/me/deletion` with the current password ends all sessions and schedules permanent deletion after 30 days; `DELETE /api/v1/me/deletion` cancels. Owners (or a scheduled job) run `npm run user:purge-deleted` to permanently delete expired accounts; `-- --dry-run` lists nothing and deletes nothing. Audit entries keep only the pseudonymous user id.
+
+## Role requests and approval
+
+Elevated roles are never self-selected. A student files a request for `assistant` or `lecturer` at **Kelola akun → Ajukan peran** (`POST /api/v1/me/role-requests`, behind the `roleRequests` flag; one pending request per account). An admin reviews `GET /api/v1/admin/role-requests` and decides with `POST /api/v1/admin/role-requests/{id}/decision`. Approval updates the role in the same transaction, is audit-logged (`role_request.created|approved|rejected`) and emails the requester. Admins cannot decide their own request, and `admin` cannot be requested: it is granted only by a trusted operator with `npm run user:set-role`. These endpoints are web-session only; the admin review screen arrives with the Phase 3 admin UI, so until then admins use the API directly.

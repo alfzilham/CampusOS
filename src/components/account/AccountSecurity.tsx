@@ -172,3 +172,81 @@ export function DataSection() {
     </section>
   );
 }
+
+interface RoleRequestRow { id: string; requestedRole: "assistant" | "lecturer"; status: "pending" | "approved" | "rejected"; createdAt: string; decisionNote: string | null }
+
+const roleLabel = { assistant: "Asisten lab", lecturer: "Dosen" } as const;
+const statusLabel = { pending: "Menunggu", approved: "Disetujui", rejected: "Ditolak" } as const;
+
+/** Elevated roles are never self-selected: this only files a request that an admin decides. */
+export function RoleRequestSection() {
+  const [requests, setRequests] = useState<RoleRequestRow[]>([]);
+  const [role, setRole] = useState<"assistant" | "lecturer">("assistant");
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const loadRequests = useCallback(async () => {
+    const response = await fetch("/api/v1/me/role-requests", { credentials: "same-origin", cache: "no-store" });
+    return response.ok ? ((await response.json()).data as RoleRequestRow[]) : [];
+  }, []);
+
+  useEffect(() => {
+    let live = true;
+    void loadRequests().then((rows) => { if (live) setRequests(rows); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [loadRequests]);
+
+  const hasPending = requests.some((r) => r.status === "pending");
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setError("");
+    if (reason.trim().length < 10) { setError("Jelaskan alasan Anda (minimal 10 karakter)."); return; }
+    setBusy(true);
+    try {
+      const response = await fetch("/api/v1/me/role-requests", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ role, reason: reason.trim() }) });
+      if (response.status === 503) { setError("Permintaan peran belum dibuka."); return; }
+      if (response.status === 409) { setError("Anda masih memiliki permintaan yang menunggu keputusan."); return; }
+      if (!response.ok) { setError("Permintaan belum dapat dikirim. Coba lagi."); return; }
+      setReason("");
+      setRequests(await loadRequests());
+    } catch {
+      setError("Tidak dapat terhubung ke server.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section aria-labelledby="ajukan-peran" className="border-t border-line pt-6">
+      <h2 id="ajukan-peran" className="mb-2 text-h2 font-bold">Ajukan peran</h2>
+      <p className="mb-4 text-label text-muted">Peran asisten lab atau dosen diberikan setelah disetujui admin.</p>
+      {requests.length > 0 && (
+        <ul className="mb-4 flex flex-col gap-2">
+          {requests.map((r) => (
+            <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-surface p-4 text-label">
+              <span className="font-semibold">{roleLabel[r.requestedRole]}</span>
+              <Badge tone={r.status === "approved" ? "success" : r.status === "rejected" ? "danger" : "warning"}>{statusLabel[r.status]}</Badge>
+              {r.decisionNote && <span className="w-full text-caption text-muted">{r.decisionNote}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {!hasPending && (
+        <form noValidate onSubmit={submit} className="flex max-w-lg flex-col gap-3">
+          <label className="flex flex-col gap-1 text-label font-medium">Peran
+            <select value={role} onChange={(e) => setRole(e.target.value as "assistant" | "lecturer")} className="h-12 rounded-md border border-control bg-surface px-3 text-body">
+              <option value="assistant">Asisten lab</option>
+              <option value="lecturer">Dosen</option>
+            </select>
+          </label>
+          <Field id="role-reason" label="Alasan" error={error}>
+            {(a) => <TextInput id={a.id} aria-describedby={a.describedBy} invalid={a.invalid} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={1000} />}
+          </Field>
+          <Button type="submit" disabled={busy}>{busy ? "Mengirim…" : "Kirim permintaan"}</Button>
+        </form>
+      )}
+    </section>
+  );
+}

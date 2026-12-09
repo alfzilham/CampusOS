@@ -7,7 +7,7 @@ import { useDemo, useViewState } from "../../lib/demo";
 import { useRetry } from "../../components/more/useRetry";
 import { SignOutButton } from "../../components/more/rows";
 import { authClient } from "../../lib/auth-client";
-import { DataSection, EmailSection, SessionsSection } from "../../components/account/AccountSecurity";
+import { DataSection, EmailSection, RoleRequestSection, SessionsSection } from "../../components/account/AccountSecurity";
 
 const sources = [
   { id: "sim", name: "SIM Kuliah", icon: School, use: "jadwal, absensi, RPS dan kontrak kuliah" },
@@ -117,6 +117,7 @@ export default function Account() {
 
       {!demoMode && <EmailSection />}
       {!demoMode && <SessionsSection />}
+      {!demoMode && <RoleRequestSection />}
       {!demoMode && <DataSection />}
 
       <section aria-labelledby="sesi" className="border-t border-line pt-6">

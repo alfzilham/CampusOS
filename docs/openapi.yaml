@@ -480,6 +480,121 @@ paths:
                       data: { $ref: "#/components/schemas/DeletionStatus" }
         "401": { $ref: "#/components/responses/Unauthenticated" }
 
+  /api/v1/me/role-requests:
+    get:
+      tags: [Identity]
+      summary: List the authenticated account's role requests
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [profile:read]
+      responses:
+        "200":
+          description: The caller's requests, newest first (at most 50).
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/RoleRequest" } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+    post:
+      tags: [Identity]
+      summary: Request the assistant or lecturer role (web session only)
+      description: Only `student` accounts can request. One pending request per account. Behind the `roleRequests` flag (503 while off). An admin must approve; roles are never self-selected.
+      security:
+        - CampusOSSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role, reason]
+              additionalProperties: false
+              properties:
+                role: { type: string, enum: [assistant, lecturer] }
+                reason: { type: string, minLength: 10, maxLength: 1000 }
+      responses:
+        "200":
+          description: The created request.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/RoleRequest" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not a student account, or cross-origin request. }
+        "409": { description: A pending request already exists; error code CONFLICT. }
+        "503": { description: Role requests are not enabled yet. }
+
+  /api/v1/admin/role-requests:
+    get:
+      tags: [Identity]
+      summary: List role requests for review (admin, web session only)
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [pending, approved, rejected] } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        "200":
+          description: Requests oldest first with requester name and email, plus pagination.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/AdminRoleRequest" } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Caller is not an admin. }
+
+  /api/v1/admin/role-requests/{requestId}/decision:
+    post:
+      tags: [Identity]
+      summary: Approve or reject a role request (admin, web session only)
+      description: Approval sets the requester's role in the same transaction. Admins cannot decide their own request. Recorded in the audit log and the requester is emailed.
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: requestId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              additionalProperties: false
+              properties:
+                decision: { type: string, enum: [approve, reject] }
+                note: { type: string, maxLength: 1000 }
+      responses:
+        "200":
+          description: The decided request.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/RoleRequest" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not an admin, own request, or cross-origin. }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Already decided; error code CONFLICT. }
+
   /api/v1/tasks:
     get:
       tags: [Tasks]
@@ -1007,6 +1122,30 @@ components:
             notifications:write: Update read state on notifications owned by the authenticated account
             academic:read: Read shared academic module metadata for the authenticated account
   schemas:
+    RoleRequest:
+      type: object
+      required: [id, requestedRole, reason, status, createdAt, decidedAt, decisionNote]
+      properties:
+        id: { type: string }
+        requestedRole: { type: string, enum: [assistant, lecturer] }
+        reason: { type: string }
+        status: { type: string, enum: [pending, approved, rejected] }
+        createdAt: { type: string, format: date-time }
+        decidedAt: { type: [string, "null"], format: date-time }
+        decisionNote: { type: [string, "null"] }
+    AdminRoleRequest:
+      allOf:
+        - $ref: "#/components/schemas/RoleRequest"
+        - type: object
+          required: [requester]
+          properties:
+            requester:
+              type: object
+              required: [id, name, email]
+              properties:
+                id: { type: string }
+                name: { type: string }
+                email: { type: string, format: email }
     DeletionStatus:
       type: object
       required: [pending, requestedAt, purgeAfter]
