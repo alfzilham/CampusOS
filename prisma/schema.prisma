@@ -38,6 +38,7 @@ model User {
   enrollments             Enrollment[]
   financeRecords          FinanceRecord[]
   attendanceRecords       AttendanceRecord[]
+  labAssignments          LabAssignment[]
   advisees                StudentProfile[]        @relation("StudentAdvisor")
   consultations           Consultation[]          @relation("ConsultationStudent")
   advisingConsultations   Consultation[]          @relation("ConsultationAdvisor")
@@ -497,6 +498,7 @@ model ClassOffering {
   attendanceSessions AttendanceSession[]
   rps                Rps?
   announcements      Announcement[]
+  assistants         LabAssignment[]
   contract           CourseContract?
 
   @@unique([semesterId, code, section])
@@ -753,4 +755,18 @@ model Announcement {
 
   @@index([offeringId, createdAt])
   @@map("announcement")
+}
+
+model LabAssignment {
+  id          String        @id
+  offeringId  String
+  assistantId String
+  createdById String?
+  createdAt   DateTime      @default(now())
+  offering    ClassOffering @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+  assistant   User          @relation(fields: [assistantId], references: [id], onDelete: Cascade)
+
+  @@unique([offeringId, assistantId])
+  @@index([assistantId])
+  @@map("lab_assignment")
 }

@@ -17,7 +17,7 @@ const PERMISSION_ROLES = {
   "enrollment:self": ["student", "assistant"],
   "advising:self": ["lecturer"],
   "class:manage": ["lecturer", "admin"],
-  "attendance:run": ["lecturer", "assistant"],
+  "attendance:run": ["lecturer", "assistant", "admin"],
   "grade:write": ["lecturer"],
   "announcement:write": ["lecturer", "admin"],
   "user:manage": ["admin"],

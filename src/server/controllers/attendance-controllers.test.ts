@@ -6,6 +6,7 @@ function make(role: "student" | "lecturer" = "student") {
     findOfferingOwner: vi.fn().mockResolvedValue({ id: "o1", lecturerId: "u1" }),
     createSession: vi.fn().mockImplementation(async (i) => ({ id: i.id, offeringId: "o1", meetingNumber: i.meetingNumber, opensAt: i.opensAt.toISOString(), closesAt: i.closesAt.toISOString(), closedAt: null })),
     findSession: vi.fn().mockResolvedValue(null), closeSession: vi.fn(), isEnrolled: vi.fn(), recordPresent: vi.fn(), summarize: vi.fn().mockResolvedValue([]),
+    isAssignedAssistant: vi.fn().mockResolvedValue(false), listSessions: vi.fn().mockResolvedValue([]), sessionRoster: vi.fn().mockResolvedValue([]), upsertMark: vi.fn(),
   };
   const getActor = vi.fn().mockResolvedValue({ id: "u1", role });
   const controllers = createAttendanceControllers({ getActor, assertMutationOrigin: vi.fn() }, { repository, audit: vi.fn().mockResolvedValue(undefined) });
