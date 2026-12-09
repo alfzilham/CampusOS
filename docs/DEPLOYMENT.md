@@ -32,6 +32,10 @@ Set values separately under Vercel **Production** and **Preview**. Vercel applie
 | `SENTRY_DSN` | Sentry DSN (owner-provided, optional) | Optional, separate project or environment tag |
 | `SENTRY_ENVIRONMENT` | `production` | `preview` |
 | `CAMPUSOS_FLAGS` | Comma-separated enabled flags; leave empty until a feature is ready | Empty or `*` |
+| `CAMPUSOS_ALLOWED_EMAIL_DOMAINS` | `ac.id` (subdomains match) | `ac.id` |
+| `CAMPUSOS_EMAIL_DOMAIN_DENYLIST` | Optional comma list | Optional |
+| `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile secret (owner-provided) | Turnstile test secret |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile site key (public) | Turnstile test site key |
 | `CAMPUSOS_SEED_USER_ID` | Leave unset | Leave unset except an explicit synthetic seed operation |
 
 Without `RESEND_API_KEY` and `CAMPUSOS_EMAIL_FROM`, production uses a disabled email adapter (email-dependent features such as sign-up stay behind flags); non-production logs only the recipient domain and subject to the console.
@@ -39,6 +43,8 @@ Without `RESEND_API_KEY` and `CAMPUSOS_EMAIL_FROM`, production uses a disabled e
 Create the Supabase bucket as **private** (no public access); CampusOS only hands out signed URLs valid for at most 15 minutes. Without Supabase keys, production disables file features. Realtime for Pesan uses polling plus Server-Sent Events through `src/server/services/realtime/`; the in-process transport is per serverless instance, so clients always poll to catch up and the transport can be swapped for a shared broker later.
 
 Error reporting (`src/server/monitoring/`) sends only a scrubbed message, a stack with project-relative paths, the route without query string, method and request id. It never sends request bodies, headers, cookies, query strings, user ids or emails, and does nothing when `SENTRY_DSN` is unset. Browser-side capture is not enabled; it would need a CSP `connect-src` change and its own review.
+
+Run migration `20261209120000_verify_existing_users` together with the next deploy: it marks accounts provisioned before self-service sign-up as email-verified, because sign-in now requires verification. `signup` additionally needs `TURNSTILE_SECRET_KEY` in production.
 
 Vercel manages `NODE_ENV` and `VERCEL_ENV`; do not override them. Never set `CAMPUSOS_ALLOW_SEED` in Vercel. The two demo flags must match, and production rejects demo mode. `BETTER_AUTH_URL` must match the origin users visit because trusted origins are exact; avoid wildcard Preview origins. Keep Preview database and auth secrets distinct from Production.
 

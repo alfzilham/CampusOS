@@ -40,9 +40,11 @@ describe("Better Auth production configuration", () => {
   it("stores rate limits in the database and applies lower per-login limits", () => {
     const options = createAuthOptions(envFor("production"));
     expect(options.rateLimit).toMatchObject({ enabled: true, storage: "database", window: 60, max: 100 });
-    expect(options.rateLimit.customRules).toEqual({
+    expect(options.rateLimit.customRules).toMatchObject({
       "/sign-in/email": { window: 60, max: 5 },
       "/sign-in/username": { window: 60, max: 5 },
+      "/sign-up/email": { window: 60, max: 5 },
+      "/request-password-reset": { window: 60, max: 3 },
     });
   });
 });

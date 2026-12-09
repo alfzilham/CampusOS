@@ -4,10 +4,11 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { getServerEnv } from "./env";
 import { createAuthOptions } from "./auth-options";
 import { getPrisma } from "./db/prisma";
+import { authDependencies } from "./auth-mail";
 
 function createAuth(env: ReturnType<typeof getServerEnv>) {
   return betterAuth({
-    ...createAuthOptions(env),
+    ...createAuthOptions(env, authDependencies),
     database: prismaAdapter(getPrisma(), { provider: "postgresql" }),
   });
 }
