@@ -13,6 +13,8 @@ export const serverEnvSchema = z.object({
   CAMPUSOS_SEED_USER_ID: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
   CAMPUSOS_MOBILE_CLIENT_ID: z.string().min(1).default("campusos-mobile"),
   CAMPUSOS_MOBILE_REDIRECT_URI: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
+  RESEND_API_KEY: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
+  CAMPUSOS_EMAIL_FROM: z.preprocess((value) => value === "" ? undefined : value, z.string().min(3).max(200).optional()),
 }).superRefine((env, context) => {
   if (env.CAMPUSOS_DEMO_MODE !== env.NEXT_PUBLIC_CAMPUSOS_DEMO_MODE) {
     context.addIssue({ code: "custom", path: ["NEXT_PUBLIC_CAMPUSOS_DEMO_MODE"], message: "The server and browser demo flags must match." });

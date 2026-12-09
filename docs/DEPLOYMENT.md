@@ -24,7 +24,11 @@ Set values separately under Vercel **Production** and **Preview**. Vercel applie
 | `BETTER_AUTH_URL` | Exact canonical HTTPS origin | Exact stable Preview origin used to sign in |
 | `CAMPUSOS_MOBILE_CLIENT_ID` | `campusos-mobile` (or provisioned client ID) | Preview OAuth client ID if used |
 | `CAMPUSOS_MOBILE_REDIRECT_URI` | `com.campusos.app:/oauth2redirect` | Same exact URI if mobile Preview is used |
+| `RESEND_API_KEY` | Resend API key (owner-provided; leave unset until the sending domain is verified) | Optional; unset uses the console adapter |
+| `CAMPUSOS_EMAIL_FROM` | Verified sender, e.g. `CampusOS <no-reply@your-domain>` | Optional |
 | `CAMPUSOS_SEED_USER_ID` | Leave unset | Leave unset except an explicit synthetic seed operation |
+
+Without `RESEND_API_KEY` and `CAMPUSOS_EMAIL_FROM`, production uses a disabled email adapter (email-dependent features such as sign-up stay behind flags); non-production logs only the recipient domain and subject to the console.
 
 Vercel manages `NODE_ENV` and `VERCEL_ENV`; do not override them. Never set `CAMPUSOS_ALLOW_SEED` in Vercel. The two demo flags must match, and production rejects demo mode. `BETTER_AUTH_URL` must match the origin users visit because trusted origins are exact; avoid wildcard Preview origins. Keep Preview database and auth secrets distinct from Production.
 
