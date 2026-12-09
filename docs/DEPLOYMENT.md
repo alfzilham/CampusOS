@@ -31,6 +31,7 @@ Set values separately under Vercel **Production** and **Preview**. Vercel applie
 | `CAMPUSOS_STORAGE_BUCKET` | Private bucket name (default `campusos-files`) | Optional |
 | `SENTRY_DSN` | Sentry DSN (owner-provided, optional) | Optional, separate project or environment tag |
 | `SENTRY_ENVIRONMENT` | `production` | `preview` |
+| `CAMPUSOS_FLAGS` | Comma-separated enabled flags; leave empty until a feature is ready | Empty or `*` |
 | `CAMPUSOS_SEED_USER_ID` | Leave unset | Leave unset except an explicit synthetic seed operation |
 
 Without `RESEND_API_KEY` and `CAMPUSOS_EMAIL_FROM`, production uses a disabled email adapter (email-dependent features such as sign-up stay behind flags); non-production logs only the recipient domain and subject to the console.
@@ -95,3 +96,25 @@ To rotate the auth secret, update the matching Vercel environment and redeploy; 
 ## 7. Custom domain
 
 Add the chosen domain under Vercel project **Settings → Domains**, configure the DNS records Vercel displays, and wait for its TLS certificate. Choose one canonical origin (apex or `www`), update Production `BETTER_AUTH_URL` to that exact HTTPS origin, redeploy, and verify sign-in callbacks and redirects. See [Vercel domain deployment](https://vercel.com/docs/domains/working-with-domains/deploying-and-redirecting-domains).
+
+## 8. Staging environment
+
+Staging is the Vercel **Preview** environment backed by its own Neon branch (never a copy of production data).
+
+1. Create a long-lived Neon branch `staging` from an empty or synthetic-data parent, and use its pooled and direct URLs for Preview `DATABASE_URL` and `DIRECT_URL`.
+2. Give Preview its own `BETTER_AUTH_SECRET`, Resend sandbox key and sender (or leave email unset to use the console adapter), a separate Supabase bucket, and `CAMPUSOS_FLAGS=*`.
+3. Use one stable Preview origin (for example a Vercel branch domain for a `staging` git branch) as `BETTER_AUTH_URL`, because trusted origins are exact.
+4. Apply migrations to the staging branch first (`npm run db:migrate` with the staging `DIRECT_URL`), then run the smoke checks in section 5 and the Playwright suite against it.
+5. Seed only synthetic users in staging (`CAMPUSOS_ALLOW_SEED=true`, never in Vercel).
+
+## 9. Migration policy
+
+- Migrations are committed with the PR that needs them and are listed in the PR description. Agents never apply them to production; the owner runs `prisma migrate deploy`.
+- Prefer additive, backward-compatible changes (new tables, nullable or defaulted columns) so the previous deployment keeps working during rollout. Destructive changes (drops, renames, type changes) use expand, migrate, contract across at least two releases.
+- Order: snapshot the production Neon branch, migrate staging and verify, migrate production, then promote the deployment.
+- Never edit a migration that has been applied anywhere; add a new one.
+- Rollback is forward repair first; Neon branch restore is the last resort (see section 6).
+
+## 10. Feature flags
+
+`CAMPUSOS_FLAGS` controls real features that depend on owner setup or are still being built (`signup`, `roleRequests`, `chat`, `media`, `news`, `explore`). In production nothing is on until listed. A flag whose infrastructure is missing stays off even when listed: `signup` and `roleRequests` need Resend, `media` needs Supabase. Check flags in services with `isFlagEnabled` from `src/server/feature-flags.ts`.

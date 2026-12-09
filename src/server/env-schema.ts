@@ -18,6 +18,7 @@ export const serverEnvSchema = z.object({
   SUPABASE_URL: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional()),
   SUPABASE_SERVICE_ROLE_KEY: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
   CAMPUSOS_STORAGE_BUCKET: z.string().min(1).default("campusos-files"),
+  CAMPUSOS_FLAGS: z.string().optional(),
   SENTRY_DSN: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional()),
   SENTRY_ENVIRONMENT: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).max(64).optional()),
 }).superRefine((env, context) => {
