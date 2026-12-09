@@ -13,8 +13,9 @@ function deps(over: Partial<a.AssignmentRepository> = {}): a.AssignmentDependenc
     find: vi.fn().mockResolvedValue({ ...dto, lecturerId: "l1" }), update: vi.fn().mockResolvedValue(undefined), remove: vi.fn().mockResolvedValue(undefined),
     detail: vi.fn().mockResolvedValue({ assignment: dto, entries: [{ student: { id: "s1", name: "B", npm: "1" }, submission: { body: "x", submittedAt: "x", late: false, score: 80, feedback: null, gradedAt: "x" } }] }),
     findOwnTaskAssignment: vi.fn().mockResolvedValue({ assignmentId: "a1", dueAt: new Date("2026-12-20T00:00:00Z"), allowLate: false }),
-    findSubmission: vi.fn().mockResolvedValue({ body: "x", submittedAt: "x", late: false, score: null, feedback: null, gradedAt: null }),
-    saveSubmission: vi.fn().mockResolvedValue({ body: "x", submittedAt: "x", late: false, score: null, feedback: null, gradedAt: null }),
+    findSubmission: vi.fn().mockResolvedValue({ body: "x", submittedAt: "x", late: false, score: null, feedback: null, gradedAt: null, attachments: [] }),
+    attachmentsUsable: vi.fn().mockResolvedValue(true),
+    saveSubmission: vi.fn().mockResolvedValue({ body: "x", submittedAt: "x", late: false, score: null, feedback: null, gradedAt: null, attachments: [] }),
     isEnrolled: vi.fn().mockResolvedValue(true), grade: vi.fn().mockResolvedValue(true), notifyGrade: vi.fn().mockResolvedValue(undefined),
     ...over,
   };
@@ -64,22 +65,29 @@ describe("grading", () => {
 describe("student submissions", () => {
   it("resolves through the student's own task, so other tasks and legacy tasks are 404", async () => {
     const d = deps();
-    await a.submitOwn(student, "t1", { body: "Jawaban saya" }, d);
+    await a.submitOwn(student, "t1", { body: "x", attachmentIds: [] }, d);
     expect(d.repository.findOwnTaskAssignment).toHaveBeenCalledWith("s1", "t1");
-    await expect(a.submitOwn(student, "t-other", { body: "x" }, deps({ findOwnTaskAssignment: vi.fn().mockResolvedValue(null) }))).rejects.toMatchObject({ status: 404 });
+    await expect(a.submitOwn(student, "t-other", { body: "x", attachmentIds: [] }, deps({ findOwnTaskAssignment: vi.fn().mockResolvedValue(null) }))).rejects.toMatchObject({ status: 404 });
     await expect(a.getOwnSubmission(student, "t-other", deps({ findOwnTaskAssignment: vi.fn().mockResolvedValue(null) }))).rejects.toMatchObject({ status: 404 });
   });
 
   it("enforces the deadline unless late work is allowed, and flags late work", async () => {
     const past = { assignmentId: "a1", dueAt: new Date("2026-12-01T00:00:00Z"), allowLate: false };
-    await expect(a.submitOwn(student, "t1", { body: "x" }, deps({ findOwnTaskAssignment: vi.fn().mockResolvedValue(past) }))).rejects.toMatchObject({ status: 409 });
+    await expect(a.submitOwn(student, "t1", { body: "x", attachmentIds: [] }, deps({ findOwnTaskAssignment: vi.fn().mockResolvedValue(past) }))).rejects.toMatchObject({ status: 409 });
     const d = deps({ findOwnTaskAssignment: vi.fn().mockResolvedValue({ ...past, allowLate: true }) });
-    await a.submitOwn(student, "t1", { body: "x" }, d);
-    expect(d.repository.saveSubmission).toHaveBeenCalledWith("a1", "s1", "x", true, now);
+    await a.submitOwn(student, "t1", { body: "x", attachmentIds: [] }, d);
+    expect(d.repository.saveSubmission).toHaveBeenCalledWith("a1", "s1", "x", true, now, []);
   });
 
   it("refuses to change graded work and is for students and assistants only", async () => {
-    await expect(a.submitOwn(student, "t1", { body: "x" }, deps({ saveSubmission: vi.fn().mockResolvedValue(null) }))).rejects.toMatchObject({ status: 409 });
-    for (const role of ["lecturer", "admin"] as const) await expect(a.submitOwn({ id: "x", role }, "t1", { body: "x" }, deps())).rejects.toMatchObject({ status: 403 });
+    await expect(a.submitOwn(student, "t1", { body: "x", attachmentIds: [] }, deps({ saveSubmission: vi.fn().mockResolvedValue(null) }))).rejects.toMatchObject({ status: 409 });
+    for (const role of ["lecturer", "admin"] as const) await expect(a.submitOwn({ id: "x", role }, "t1", { body: "x", attachmentIds: [] }, deps())).rejects.toMatchObject({ status: 403 });
+  });
+
+  it("rejects attachments the student cannot use and passes valid ones through", async () => {
+    await expect(a.submitOwn(student, "t1", { body: "x", attachmentIds: ["m1"] }, deps({ attachmentsUsable: vi.fn().mockResolvedValue(false) }))).rejects.toMatchObject({ status: 400 });
+    const d = deps();
+    await a.submitOwn(student, "t1", { body: "x", attachmentIds: ["m1"] }, d);
+    expect(d.repository.saveSubmission).toHaveBeenCalledWith("a1", "s1", "x", expect.any(Boolean), expect.any(Date), ["m1"]);
   });
 });

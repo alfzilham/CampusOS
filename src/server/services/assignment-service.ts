@@ -18,7 +18,9 @@ export interface AssignmentRepository {
   findOwnTaskAssignment(studentId: string, taskId: string): Promise<{ assignmentId: string; dueAt: Date | null; allowLate: boolean } | null>;
   findSubmission(assignmentId: string, studentId: string): Promise<SubmissionDto | null>;
   /** Inserts or replaces an ungraded submission and marks the student's task done. False if it was graded in the meantime. */
-  saveSubmission(assignmentId: string, studentId: string, body: string, late: boolean, at: Date): Promise<SubmissionDto | null>;
+  saveSubmission(assignmentId: string, studentId: string, body: string, late: boolean, at: Date, attachmentIds: string[]): Promise<SubmissionDto | null>;
+  /** True when every id is a live file owned by the student, meant for submissions and not attached to anyone else's work. */
+  attachmentsUsable(studentId: string, assignmentId: string, ids: string[]): Promise<boolean>;
   isEnrolled(studentId: string, offeringId: string): Promise<boolean>;
   grade(assignmentId: string, studentId: string, input: GradeInput, gradedById: string, at: Date): Promise<boolean>;
   notifyGrade(assignmentId: string, studentId: string, title: string): Promise<void>;
@@ -110,7 +112,10 @@ export async function submitOwn(actor: AssignmentActor, taskId: string, input: S
   const now = clock(deps);
   const late = Boolean(link.dueAt && now > link.dueAt);
   if (late && !link.allowLate) throw new AppError("CONFLICT", 409, "Tenggat pengumpulan sudah lewat.");
-  const saved = await deps.repository.saveSubmission(link.assignmentId, actor.id, input.body, late, now);
+  if (input.attachmentIds.length > 0 && !(await deps.repository.attachmentsUsable(actor.id, link.assignmentId, input.attachmentIds))) {
+    throw new AppError("INVALID_REQUEST", 400, "Lampiran tidak valid.");
+  }
+  const saved = await deps.repository.saveSubmission(link.assignmentId, actor.id, input.body, late, now, input.attachmentIds);
   if (!saved) throw new AppError("CONFLICT", 409, "Tugas sudah dinilai dan tidak dapat diubah.");
   await deps.audit({ actor, action: "submission.saved", targetType: "assignment", targetId: link.assignmentId });
   return saved;

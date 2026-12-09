@@ -1,3 +1,4 @@
+import type { MediaDto } from "./media-schema";
 import { z } from "zod";
 
 const id = z.string().min(1).max(64);
@@ -22,7 +23,11 @@ export const assignmentPatchSchema = z.object({
 }).strict().refine((b) => Object.keys(b).length > 0, "At least one field is required");
 export type AssignmentPatch = z.infer<typeof assignmentPatchSchema>;
 
-export const submissionBodySchema = z.object({ body: z.string().trim().min(1).max(10000) }).strict();
+export const MAX_SUBMISSION_ATTACHMENTS = 3;
+export const submissionBodySchema = z.object({
+  body: z.string().trim().min(1).max(10000),
+  attachmentIds: z.array(z.string().min(1).max(64)).max(MAX_SUBMISSION_ATTACHMENTS).refine((ids) => new Set(ids).size === ids.length, "Attachments must be unique.").default([]),
+}).strict();
 export type SubmissionInput = z.infer<typeof submissionBodySchema>;
 
 export const gradeBodySchema = z.object({ score: z.number().min(0).max(1000), feedback: z.string().trim().max(3000).optional() }).strict();
@@ -36,6 +41,7 @@ export interface AssignmentSummaryDto extends AssignmentDto { enrolled: number; 
 
 export interface SubmissionDto {
   body: string; submittedAt: string; late: boolean; score: number | null; feedback: string | null; gradedAt: string | null;
+  attachments: MediaDto[];
 }
 export interface AssignmentRosterEntryDto { student: { id: string; name: string; npm: string | null }; submission: SubmissionDto | null }
 export interface AssignmentDetailDto { assignment: AssignmentDto; entries: AssignmentRosterEntryDto[] }
