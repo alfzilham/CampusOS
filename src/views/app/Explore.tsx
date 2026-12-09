@@ -8,17 +8,16 @@ import { useDemo, useViewState } from "../../lib/demo";
 import { explore, type ExploreCourse } from "../../lib/fixtures";
 import { useRetry } from "../../components/more/useRetry";
 import { FeatureGate } from "../../components/FeatureGate";
+import { ServerExplore } from "../../components/explore/ServerExplore";
 
 const header = <PageHeader title="Jelajah" description="Temukan kelas dari Kelas Merdeka dan SPADA." actions={<DemoTag>Contoh katalog, bukan katalog aktif</DemoTag>} />;
 
 function ExploreContent() {
   const view = useViewState();
-  const { markSynced, demoMode } = useDemo();
+  const { markSynced } = useDemo();
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<ExploreCourse | null>(null);
   const retry = useRetry();
-
-  if (!demoMode) return <div className="mx-auto max-w-[1280px]"><PageHeader title="Jelajah" description="Katalog eksternal belum tersedia." /><EmptyState icon={<Compass />} title="Katalog belum tersedia">Sumber katalog Kelas Merdeka atau SPADA belum disetujui dan API katalog belum tersedia.</EmptyState></div>;
 
   if (view === "loading") return <div className="mx-auto max-w-[1280px]">{header}<SkeletonList rows={4} label="Memuat katalog contoh" /></div>;
   if (view === "error") return <div className="mx-auto max-w-[1280px]">{header}<ErrorState title="Katalog contoh belum dapat dimuat" onRetry={retry} /></div>;
@@ -89,5 +88,6 @@ function ExploreContent() {
 }
 
 export default function Explore() {
-  return <FeatureGate feature="explore"><ExploreContent /></FeatureGate>;
+  const { demoMode } = useDemo();
+  return demoMode ? <FeatureGate feature="explore"><ExploreContent /></FeatureGate> : <ServerExplore />;
 }

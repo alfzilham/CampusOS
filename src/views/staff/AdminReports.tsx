@@ -30,6 +30,8 @@ function Item({ r, onDone }: { r: Report; onDone: () => void }) {
         <div className="mt-3 flex flex-wrap items-end gap-3">
           <div className="min-w-56 flex-1"><Field id={`rn-${r.id}`} label="Catatan" optional>{(a) => <TextInput id={a.id} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />}</Field></div>
           {r.targetType === "news" && <Button disabled={busy} onClick={() => act("takedown")}>Turunkan berita</Button>}
+          {r.targetType === "message" && <Button disabled={busy} onClick={() => act("takedown")}>Sembunyikan pesan</Button>}
+          {r.targetType === "media" && <Button disabled={busy} onClick={() => act("takedown")}>Hapus berkas</Button>}
           <Button variant="secondary" disabled={busy} onClick={() => act("resolve")}>Tandai selesai</Button>
           <Button variant="tertiary" disabled={busy} onClick={() => act("dismiss")}>Tolak laporan</Button>
         </div>
