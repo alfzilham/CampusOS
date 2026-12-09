@@ -16,11 +16,11 @@ test("security headers are enforced and the main pages raise no CSP violations",
   const violations: string[] = [];
   const watch = (p: typeof page) => p.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) violations.push(m.text()); });
   watch(page);
-  for (const path of ["/", "/login", "/register", "/forgot-password"]) { await page.goto(path); await page.waitForLoadState("networkidle"); }
+  for (const path of ["/", "/login", "/register", "/forgot-password"]) { await page.goto(path, { waitUntil: "domcontentloaded" }); await page.waitForTimeout(700); }
 
   const signedIn = await alice.context.newPage();
   watch(signedIn);
-  for (const path of ["/app", "/app/jadwal", "/app/tugas", "/app/obrolan", "/app/media", "/app/jelajah", "/app/akun"]) { await signedIn.goto(path); await signedIn.waitForLoadState("networkidle"); }
+  for (const path of ["/app", "/app/jadwal", "/app/tugas", "/app/obrolan", "/app/media", "/app/jelajah", "/app/akun"]) { await signedIn.goto(path, { waitUntil: "domcontentloaded" }); await signedIn.waitForTimeout(700); }
   expect(violations).toEqual([]);
 });
 

@@ -17,15 +17,15 @@ describe("security response headers", () => {
     expect(headers.get("X-Frame-Options")).toBe("DENY");
   });
 
-  it("starts CSP in report-only mode and never opens wildcard sources", async () => {
+  it("enforces the CSP and never opens wildcard sources", async () => {
     const rules = await nextConfig.headers?.();
     const headers = new Map(rules?.[0].headers?.map(({ key, value }) => [key, value]));
-    const policy = headers.get("Content-Security-Policy-Report-Only");
+    const policy = headers.get("Content-Security-Policy");
 
     expect(policy).toContain("frame-ancestors 'none'");
     expect(policy).toContain("object-src 'none'");
     expect(policy).not.toMatch(/(?:^|\s)\*(?:\s|;|$)/);
-    expect(headers.has("Content-Security-Policy")).toBe(false);
+    expect(headers.has("Content-Security-Policy-Report-Only")).toBe(false);
     expect([...headers.keys()].some((key) => key.toLowerCase().startsWith("access-control-allow-origin"))).toBe(false);
   });
 });
