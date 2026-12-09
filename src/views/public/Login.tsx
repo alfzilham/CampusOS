@@ -95,6 +95,10 @@ export default function Login() {
         if (!response.ok) throw new Error("Session could not be loaded");
         const payload = await response.json();
         const profile = payload?.data;
+        if (profile?.role === "lecturer" || profile?.role === "admin") {
+          navigate(next && next.startsWith("/staff") ? next : "/staff", { replace: true });
+          return;
+        }
         if (!profile || (profile.role !== "student" && profile.role !== "assistant")) throw new Error("Profile is unavailable");
         signIn(profile.role === "assistant" ? "student-assistant" : "student", profile);
         const profileResponse = await fetch("/api/v1/me/profile", { credentials: "same-origin", cache: "no-store" });

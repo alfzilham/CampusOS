@@ -13,6 +13,7 @@ export interface AuthDependencies {
   sendVerificationEmail?: (data: { user: MailUser; url: string }) => Promise<void>;
   sendResetPassword?: (data: { user: MailUser; url: string }) => Promise<void>;
   sendChangeEmailConfirmation?: (data: { user: MailUser; newEmail: string; url: string }) => Promise<void>;
+  isUserDisabled?: (userId: string) => Promise<boolean>;
   /** Runs delivery after the response so timing does not reveal whether an account exists. */
   runInBackground?: (task: Promise<unknown>) => void;
 }
@@ -54,6 +55,18 @@ export function createAuthOptions(env: ServerEnv, deps: AuthDependencies = {}) {
       expiresIn: 60 * 60,
       sendVerificationEmail: async ({ user, url }: { user: MailUser; url: string }) => {
         await deps.sendVerificationEmail?.({ user, url });
+      },
+    },
+    databaseHooks: {
+      session: {
+        create: {
+          // Disabled accounts cannot start new sessions; existing ones are revoked when the account is disabled.
+          before: async (session: { userId: string }) => {
+            if (deps.isUserDisabled && (await deps.isUserDisabled(session.userId))) {
+              throw new APIError("FORBIDDEN", { message: "Akun dinonaktifkan. Hubungi admin kampus." });
+            }
+          },
+        },
       },
     },
     hooks: {

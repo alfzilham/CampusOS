@@ -21,6 +21,7 @@ model User {
   role                    String              @default("student")
   notificationPreferences Json                @default("{}")
   deletionRequestedAt     DateTime?
+  disabledAt              DateTime?
   sessions                Session[]
   accounts                Account[]
   oauthclients            OauthClient[]

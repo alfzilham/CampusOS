@@ -23,6 +23,7 @@ function makeAuth(extra: Record<string, string> = {}) {
     sendVerificationEmail: async ({ user, url }) => { sent.push({ to: user.email, url }); },
     sendResetPassword: async ({ user, url }) => { resets.push({ to: user.email, url }); },
     runInBackground: (task) => { void task; },
+    isUserDisabled: async (userId) => db.user.some((row) => (row as { id: string; disabledAt?: Date | null }).id === userId && Boolean((row as { disabledAt?: Date | null }).disabledAt)),
   });
   const auth = betterAuth({ ...options, database: memoryAdapter(db), rateLimit: { enabled: false } } as never);
   return { auth, sent, resets, db };
@@ -80,5 +81,17 @@ describe("self-service sign-up policy", () => {
     const unknown = await auth.api.requestPasswordReset({ body: { email: "nobody@ui.ac.id", redirectTo: "http://localhost:3000/reset-password" } });
     expect(unknown).toEqual(known);
     await vi.waitFor(() => expect(resets.map((r) => r.to)).toEqual(["budi@ui.ac.id"]));
+  });
+});
+
+describe("disabled accounts", () => {
+  it("cannot start a session once disabled", async () => {
+    const { auth, db } = makeAuth();
+    await auth.api.signUpEmail({ body: body("budi@ui.ac.id") as never });
+    const row = db.user[0] as { emailVerified: boolean; disabledAt?: Date | null };
+    row.emailVerified = true;
+    await expect(auth.api.signInEmail({ body: { email: "budi@ui.ac.id", password: "a-long-password-123" } })).resolves.toBeDefined();
+    row.disabledAt = new Date();
+    await expect(auth.api.signInEmail({ body: { email: "budi@ui.ac.id", password: "a-long-password-123" } })).rejects.toMatchObject({ statusCode: 403 });
   });
 });

@@ -83,6 +83,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       .then(async (response) => response.ok ? response.json() : null)
       .then((result) => {
         const profile = result?.data;
+        if (active && (profile?.role === "lecturer" || profile?.role === "admin") && location.pathname.startsWith("/app")) { location.replace("/staff"); return; }
         if (!active || !profile || (profile.role !== "student" && profile.role !== "assistant")) return;
         const mappedRole: Role = profile.role === "assistant" ? "student-assistant" : "student";
         const initials = String(profile.name ?? "").trim().split(/\s+/).slice(0, 2).map((part: string) => part[0] ?? "").join("").toUpperCase();
