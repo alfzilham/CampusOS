@@ -35,6 +35,7 @@ model User {
   roleRequests            RoleRequest[]
   taughtOfferings         ClassOffering[]         @relation("OfferingLecturer")
   enrollments             Enrollment[]
+  financeRecords          FinanceRecord[]
 
   @@unique([email])
   @@unique([username])
@@ -518,8 +519,50 @@ model Enrollment {
   droppedAt  DateTime?
   offering   ClassOffering    @relation(fields: [offeringId], references: [id], onDelete: Cascade)
   student    User             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  grade      Grade?
 
   @@unique([offeringId, studentId])
   @@index([studentId, status])
   @@map("enrollment")
+}
+
+model Grade {
+  id           String     @id
+  enrollmentId String     @unique
+  score        Decimal?   @db.Decimal(5, 2)
+  letter       String?
+  points       Decimal?   @db.Decimal(3, 2)
+  published    Boolean    @default(false)
+  gradedById   String?
+  gradedAt     DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+
+  @@map("grade")
+}
+
+enum FinanceStatus {
+  BILLED
+  PAID
+  OVERDUE
+  WAIVED
+}
+
+model FinanceRecord {
+  id          String        @id
+  studentId   String
+  semesterId  String?
+  description String
+  amountIdr   Int
+  status      FinanceStatus @default(BILLED)
+  dueOn       DateTime?     @db.Date
+  paidOn      DateTime?     @db.Date
+  reference   String?
+  createdAt   DateTime      @default(now())
+  student     User          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, createdAt])
+  @@index([studentId, status])
+  @@map("finance_record")
 }
