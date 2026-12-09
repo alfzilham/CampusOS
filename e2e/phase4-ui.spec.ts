@@ -3,6 +3,7 @@ import { apiUser, giveProfile, ORIGIN, seedAcademic, sql, type ApiUser } from ".
 
 type Json = { data: any }; // eslint-disable-line @typescript-eslint/no-explicit-any
 const json = async (r: { json(): Promise<unknown> }) => (await r.json()) as Json;
+const thread = (page: import("@playwright/test").Page) => page.getByRole("list", { name: /^Pesan di / });
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
 
 test.describe.configure({ mode: "serial" });
@@ -70,14 +71,14 @@ test("Chat: start a direct chat, exchange messages live, report, moderate, block
 
   await alicePage.getByLabel(`Tulis pesan untuk Bayu Santoso ${tag}`).fill("Halo Bayu, sudah baca modul?");
   await alicePage.getByRole("button", { name: "Kirim", exact: true }).click();
-  await expect(alicePage.getByText("Halo Bayu, sudah baca modul?")).toBeVisible();
+  await expect(thread(alicePage).getByText("Halo Bayu, sudah baca modul?")).toBeVisible();
 
   await bayuPage.goto(url);
-  await expect(bayuPage.getByText("Halo Bayu, sudah baca modul?")).toBeVisible();
+  await expect(thread(bayuPage).getByText("Halo Bayu, sudah baca modul?")).toBeVisible();
   await bayuPage.getByLabel(`Tulis pesan untuk Alice Pratama ${tag}`).fill("Sudah, ayo diskusi nanti.");
   await bayuPage.getByRole("button", { name: "Kirim", exact: true }).click();
   // Alice sees the reply without reloading (live stream, with polling as fallback).
-  await expect(alicePage.getByText("Sudah, ayo diskusi nanti.")).toBeVisible({ timeout: 15_000 });
+  await expect(thread(alicePage).getByText("Sudah, ayo diskusi nanti.")).toBeVisible({ timeout: 15_000 });
 
   // Class group exists for both and carries the lecturer.
   await alicePage.goto("/app/obrolan");
@@ -97,7 +98,7 @@ test("Chat: start a direct chat, exchange messages live, report, moderate, block
   await expect(adminPage.getByRole("listitem").filter({ hasText: "Halo Bayu, sudah baca modul?" })).toHaveCount(0);
   await alicePage.goto(url);
   await expect(alicePage.getByText("Pesan ini disembunyikan oleh moderator.")).toBeVisible();
-  await expect(alicePage.getByText("Halo Bayu, sudah baca modul?")).toHaveCount(0);
+  await expect(thread(alicePage).getByText("Halo Bayu, sudah baca modul?")).toHaveCount(0);
   await adminPage.close();
 
   // Bayu blocks Alice from the thread header; the conversation leaves his list and Alice can no longer write.
