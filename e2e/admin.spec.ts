@@ -48,15 +48,17 @@ test("admins change roles and disable accounts in the UI; sessions end; self and
   await page.getByRole("button", { name: "Cari" }).click();
   await expect(page.getByRole("cell", { name: new RegExp(student.email) })).toBeVisible();
 
-  await page.getByLabel(/^Peran /).selectOption("assistant");
+  const row = page.getByRole("row", { name: new RegExp(student.email) });
+  await expect(row).toHaveCount(1);
+  await row.getByLabel(/^Peran /).selectOption("assistant");
   await expect.poll(async () => (await json(await student.context.request.get("/api/v1/me"))).data.role).toBe("assistant");
 
-  await page.getByRole("button", { name: /^Nonaktifkan / }).click();
+  await row.getByRole("button", { name: /^Nonaktifkan / }).click();
   await expect(page.getByText("Nonaktif").first()).toBeVisible();
   expect((await student.context.request.get("/api/v1/me")).status()).toBe(401);
   const blocked = await student.context.request.post("/api/v1/auth/sign-in/email", { data: { email: student.email, password: PASSWORD }, headers: ORIGIN });
   expect(blocked.status()).toBe(403);
-  await page.getByRole("button", { name: /^Aktifkan / }).click();
+  await row.getByRole("button", { name: /^Aktifkan / }).click();
   await expect(page.getByText("Aktif").first()).toBeVisible();
   expect((await student.context.request.post("/api/v1/auth/sign-in/email", { data: { email: student.email, password: PASSWORD }, headers: ORIGIN })).ok()).toBe(true);
 
@@ -70,7 +72,9 @@ test("advisor assignment in the UI", async ({ page }) => {
   await page.goto("/staff/pengguna");
   await page.getByLabel("Cari nama, email, atau NPM").fill(student.email);
   await page.getByRole("button", { name: "Cari" }).click();
-  await page.getByLabel(/^Dosen PA /).selectOption({ label: lecturer.name });
+  const row = page.getByRole("row", { name: new RegExp(student.email) });
+  await expect(row).toHaveCount(1);
+  await row.getByLabel(/^Dosen PA /).selectOption({ label: lecturer.name });
   await expect.poll(async () => (await json(await admin.context.request.get(`/api/v1/admin/users?q=${encodeURIComponent(student.email)}`))).data[0].advisorId).toBe(lecturer.id);
 });
 

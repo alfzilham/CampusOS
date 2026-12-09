@@ -2182,6 +2182,59 @@ paths:
         "401": { $ref: "#/components/responses/Unauthenticated" }
         "403": { description: Not allowed for this role. }
 
+  /api/v1/admin/imports/{type}:
+    post:
+      tags: [Admin]
+      summary: Import a CSV (admin, web session only)
+      description: >-
+        Types: semesters, offerings, enrollments, finance, grades. Send the CSV as the request body with Content-Type text/csv
+        (UTF-8, header row required, at most 2 MB and 2000 rows). `dryRun` defaults to true: the file is fully validated and
+        applied inside a transaction that is rolled back, returning exact counts. Use `dryRun=false` to commit. Any row error
+        means nothing is committed; the response lists up to 50 errors with 1-based line numbers. A successful commit is audit logged.
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: type, in: path, required: true, schema: { type: string, enum: [semesters, offerings, enrollments, finance, grades] } }
+        - { name: dryRun, in: query, required: false, schema: { type: boolean, default: true } }
+      requestBody:
+        required: true
+        content:
+          text/csv:
+            schema: { type: string }
+      responses:
+        "200":
+          description: Result of the dry run or commit (see `committed` and `errors`).
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/ImportResult" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not an admin. }
+        "413": { description: File too large. }
+
+  /api/v1/admin/imports/{type}/template:
+    get:
+      tags: [Admin]
+      summary: Download the CSV template for an import type (admin, web session only)
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: type, in: path, required: true, schema: { type: string, enum: [semesters, offerings, enrollments, finance, grades] } }
+      responses:
+        "200":
+          description: A CSV attachment with the header row and one example row.
+          content:
+            text/csv:
+              schema: { type: string }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not an admin. }
+
   /api/v1/tasks:
     get:
       tags: [Tasks]
@@ -2710,6 +2763,24 @@ components:
             academic:read: Read shared academic data and records owned by the authenticated account
             academic:write: Perform academic actions for the authenticated account, such as enrolling and attendance check-in
   schemas:
+    ImportResult:
+      type: object
+      required: [type, dryRun, committed, rows, created, updated, errorCount, errors]
+      properties:
+        type: { type: string, enum: [semesters, offerings, enrollments, finance, grades] }
+        dryRun: { type: boolean }
+        committed: { type: boolean }
+        rows: { type: integer }
+        created: { type: integer }
+        updated: { type: integer }
+        errorCount: { type: integer }
+        errors:
+          type: array
+          description: At most 50 entries.
+          items:
+            type: object
+            required: [row, message]
+            properties: { row: { type: integer, description: 1-based line in the file. }, message: { type: string } }
     AdminUser:
       type: object
       required: [id, name, email, role, emailVerified, disabled, createdAt, npm, advisorId, advisorName]
