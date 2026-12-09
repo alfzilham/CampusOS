@@ -47,7 +47,7 @@ test("Media: upload, list, download link and delete", async () => {
   await page.goto("/app/media");
   await expect(page.getByText("Belum ada berkas")).toBeVisible();
   await page.getByLabel("Pilih berkas untuk diunggah").setInputFiles({ name: "catatan-kuliah.png", mimeType: "image/png", buffer: PNG });
-  await expect(page.getByText("catatan-kuliah.png")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Daftar berkas" }).getByRole("button", { name: /^catatan-kuliah\.png/ })).toBeVisible();
 
   await page.getByLabel("Pilih berkas untuk diunggah").setInputFiles({ name: "palsu.png", mimeType: "image/png", buffer: Buffer.from("bukan gambar") });
   await expect(page.getByRole("alert").filter({ hasText: "tidak sesuai" })).toBeVisible();
