@@ -34,6 +34,7 @@ Vitest covers services/controllers; no coverage threshold is configured. For cha
 Use concise imperative subjects, optionally scoped, such as `fix(schedule): handle empty weeks`. Pull requests should explain the user-visible change, summarize implementation choices, link related issues, and include screenshots for UI changes. Note required environment or migration steps and report the checks you ran.
 
 - Work directly in the project root; do not use a separate worktree.
+- Commit per batch, not per file: group related files (code, tests, docs) into one commit per logical batch. Aim for roughly 2 to 5 commits per PR. Never commit file by file.
 - Create as many focused issues as are appropriate for the work covered by each pull request, and link them from the PR.
 - After opening a PR, review its code. Mark each review item complete and submit the review once all items have been checked.
 - Merge the PR after the review is complete.
