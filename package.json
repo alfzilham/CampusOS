@@ -23,7 +23,8 @@
     "user:create": "tsx scripts/user-admin.ts create",
     "user:set-password": "tsx scripts/user-admin.ts set-password",
     "user:set-role": "tsx scripts/user-admin.ts set-role",
-    "user:purge-deleted": "tsx scripts/purge-deleted-accounts.ts"
+    "user:purge-deleted": "tsx scripts/purge-deleted-accounts.ts",
+    "chat:purge-old": "tsx scripts/purge-old-messages.ts"
   },
   "dependencies": {
     "@better-auth/oauth-provider": "^1.7.29",

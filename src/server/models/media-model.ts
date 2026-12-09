@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "../../generated/prisma/client";
 import { getPrisma } from "../db/prisma";
+import { canAccessConversation } from "./chat-access";
 import type { MediaDto, MediaPurpose } from "./media-schema";
 import type { MediaRepository } from "../services/media-service";
 
@@ -36,6 +37,9 @@ export const mediaRepository: MediaRepository = {
       where: { id: mediaId, submission: { assignment: { offering: role === "admin" ? {} : { lecturerId: userId } } } },
     });
     if (asLecturer > 0) return true;
+    // Participants of the conversation the file was sent in, unless a moderator hid that message.
+    const sent = await prisma.message.findMany({ where: { attachmentId: mediaId, hiddenAt: null }, select: { conversationId: true }, take: 5 });
+    for (const message of sent) if (await canAccessConversation(message.conversationId, userId)) return true;
     if (role === "admin") return (await prisma.report.count({ where: { targetType: "media", targetId: mediaId, status: "OPEN" } })) > 0;
     return false;
   },

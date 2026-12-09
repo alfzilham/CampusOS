@@ -90,4 +90,23 @@ describe("reports", () => {
     await expect(c.resolveReport(admin, "r1", { action: "takedown" }, deps({ findReport: vi.fn().mockResolvedValue({ id: "r1", status: "open", targetType: "user", targetId: "u1" }) }))).rejects.toMatchObject({ status: 400 });
     await expect(c.resolveReport(admin, "r1", { action: "dismiss" }, deps({ resolveReport: vi.fn().mockResolvedValue(false) }))).rejects.toMatchObject({ status: 409 });
   });
+
+  it("passes the reporter to the target lookup and refuses reports about your own content", async () => {
+    const d = deps({ targetLabel: vi.fn().mockResolvedValue({ exists: true, label: "x", ownerId: "s1" }) });
+    await expect(c.fileReport(student, { targetType: "message", targetId: "m1", reason: "spam" }, d)).rejects.toMatchObject({ status: 400 });
+    expect(d.repository.targetLabel).toHaveBeenCalledWith("message", "m1", "s1");
+  });
+
+  it("takes down messages and files through their owners' hooks, and refuses types without one", async () => {
+    const hideMessage = vi.fn().mockResolvedValue(undefined);
+    const removeMedia = vi.fn().mockResolvedValue(undefined);
+    const base = { ...deps({ findReport: vi.fn().mockResolvedValue({ id: "r1", status: "open", targetType: "message", targetId: "m9" }) }), hideMessage, removeMedia };
+    await c.resolveReport(admin, "r1", { action: "takedown" }, base);
+    expect(hideMessage).toHaveBeenCalledWith(admin, "m9");
+    const media = { ...base, repository: { ...base.repository, findReport: vi.fn().mockResolvedValue({ id: "r2", status: "open", targetType: "media", targetId: "f1" }) } };
+    await c.resolveReport(admin, "r2", { action: "takedown" }, media);
+    expect(removeMedia).toHaveBeenCalledWith(admin, "f1");
+    const user = { ...base, repository: { ...base.repository, findReport: vi.fn().mockResolvedValue({ id: "r3", status: "open", targetType: "user", targetId: "u1" }) } };
+    await expect(c.resolveReport(admin, "r3", { action: "takedown" }, user)).rejects.toMatchObject({ status: 400 });
+  });
 });

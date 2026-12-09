@@ -6,10 +6,13 @@ import { assertCookieMutationOrigin, getAuthenticatedProfile } from "../services
 import { getServerEnv } from "../env";
 import { isFlagEnabled } from "../feature-flags";
 import { getStorageService } from "../services/storage";
+import type { MediaDependencies } from "../services/media-service";
 import { createMediaControllers } from "./media-controllers";
+
+export const mediaDependencies: MediaDependencies = { repository: mediaRepository, get storage() { return getStorageService(); }, audit: (event) => recordAuditEvent(event, auditRepository) };
 
 export const mediaControllers = createMediaControllers(
   { getActor: (request, scopes) => getAuthenticatedProfile(request, scopes), assertMutationOrigin: assertCookieMutationOrigin },
-  { repository: mediaRepository, get storage() { return getStorageService(); }, audit: (event) => recordAuditEvent(event, auditRepository) },
+  mediaDependencies,
   () => isFlagEnabled("media", getServerEnv()),
 );
