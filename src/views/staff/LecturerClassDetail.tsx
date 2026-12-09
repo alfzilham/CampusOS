@@ -28,7 +28,7 @@ export default function LecturerClassDetail() {
               description={`${data.semesterLabel} · Kelas ${data.section} · ${data.sks} SKS${data.meetings.length ? " · " + data.meetings.map((m) => `${DAYS[m.weekday]} ${hhmm(m.startMinute)}–${hhmm(m.endMinute)}`).join(", ") : ""}`}
             />
             <Tabs<Tab> label="Bagian kelas" value={tab} onChange={setTab} tabs={[{ value: "ringkasan", label: "Ringkasan" }, { value: "peserta", label: "Peserta", count: data.enrolledCount }, { value: "pengumuman", label: "Pengumuman" }]}>
-              {tab === "ringkasan" && <OverviewTab key={data.joinCode + data.capacity} offering={data} onChanged={reload} />}
+              {tab === "ringkasan" && <OverviewTab key={data.id} offering={data} onChanged={reload} />}
               {tab === "peserta" && <RosterTab offeringId={data.id} onChanged={reload} />}
               {tab === "pengumuman" && <AnnouncementsTab offeringId={data.id} />}
             </Tabs>
