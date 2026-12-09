@@ -54,12 +54,12 @@ test("admins change roles and disable accounts in the UI; sessions end; self and
   await expect.poll(async () => (await json(await student.context.request.get("/api/v1/me"))).data.role).toBe("assistant");
 
   await row.getByRole("button", { name: /^Nonaktifkan / }).click();
-  await expect(page.getByText("Nonaktif").first()).toBeVisible();
-  expect((await student.context.request.get("/api/v1/me")).status()).toBe(401);
+  await expect(row.getByRole("button", { name: /^Aktifkan / })).toBeVisible();
+  await expect.poll(async () => (await student.context.request.get("/api/v1/me")).status()).toBe(401);
   const blocked = await student.context.request.post("/api/v1/auth/sign-in/email", { data: { email: student.email, password: PASSWORD }, headers: ORIGIN });
   expect(blocked.status()).toBe(403);
   await row.getByRole("button", { name: /^Aktifkan / }).click();
-  await expect(page.getByText("Aktif").first()).toBeVisible();
+  await expect(row.getByRole("button", { name: /^Nonaktifkan / })).toBeVisible();
   expect((await student.context.request.post("/api/v1/auth/sign-in/email", { data: { email: student.email, password: PASSWORD }, headers: ORIGIN })).ok()).toBe(true);
 
   expect((await admin.context.request.patch(`/api/v1/admin/users/${admin.id}`, { data: { disabled: true }, headers: ORIGIN })).status()).toBe(403);
@@ -104,7 +104,7 @@ test("inviting an account for someone without a campus email: they set their own
   await page.getByLabel("Nama lengkap").fill("Dosen Tamu");
   await page.getByLabel("Email", { exact: true }).fill(invitee);
   await page.getByRole("button", { name: "Buat akun" }).click();
-  await expect(page.getByText(/menerima email untuk memilih kata sandi/)).toBeVisible();
+  await expect(page.getByText(/menerima email untuk memilih kata sandi/).first()).toBeVisible();
   await waitForEmailLink(invitee, "Akun CampusOS");
 
   const duplicate = await admin.context.request.post("/api/v1/admin/users", { data: { name: "Dosen Tamu", email: invitee, role: "lecturer" }, headers: ORIGIN });
