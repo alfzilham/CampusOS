@@ -35,11 +35,35 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   const payload = (await response.json().catch(() => null)) as (Envelope<T> & { error?: { code?: string; message?: string } }) | null;
   if (!response.ok) {
     // Server messages for 409/400 are user-facing (Indonesian); others use a generic message.
-    const own = response.status === 409 || response.status === 400 ? payload?.error?.message : undefined;
+    const own = [400, 409, 413, 429].includes(response.status) ? payload?.error?.message : undefined;
     throw new ApiError(response.status, payload?.error?.code ?? "ERROR", own ?? MESSAGES[response.status] ?? "Permintaan gagal. Coba lagi.");
   }
   return { data: payload?.data as T, pagination: payload?.meta?.pagination };
 }
+
+/** Multipart upload of one file to /api/v1/media. */
+export async function uploadMedia<T>(file: File, purpose: "general" | "message" | "submission"): Promise<Result<T>> {
+  const form = new FormData();
+  form.set("file", file);
+  form.set("purpose", purpose);
+  let response: Response;
+  try {
+    response = await fetch("/api/v1/media", { method: "POST", credentials: "same-origin", body: form });
+  } catch {
+    throw new ApiError(0, "NETWORK", "Tidak dapat terhubung ke server.");
+  }
+  const payload = (await response.json().catch(() => null)) as (Envelope<T> & { error?: { code?: string; message?: string } }) | null;
+  if (!response.ok) throw new ApiError(response.status, payload?.error?.code ?? "ERROR", [400, 409, 413, 429, 503].includes(response.status) ? payload?.error?.message ?? "Unggahan gagal." : MESSAGES[response.status] ?? "Unggahan gagal. Coba lagi.");
+  return { data: payload?.data as T };
+}
+
+/** Asks for a short-lived signed URL and opens it in a new tab. */
+export async function openMediaFile(id: string): Promise<void> {
+  const { data } = await api<{ url: string }>(`/api/v1/media/${encodeURIComponent(id)}/url`);
+  window.open(data.url, "_blank", "noopener,noreferrer");
+}
+
+export const formatBytes = (n: number) => (n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${Math.round(n / 1024)} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
 
 export interface ApiState<T> {
   data: T | undefined;

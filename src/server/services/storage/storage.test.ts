@@ -27,7 +27,7 @@ describe("upload validation", () => {
     expect(() => validateUpload(DOCUMENT_UPLOAD_POLICY, { contentType: "application/pdf", body: big })).toThrowError(expect.objectContaining({ status: 413 }));
     expect(() => validateUpload(DOCUMENT_UPLOAD_POLICY, { contentType: "application/pdf", body: new Uint8Array() })).toThrow();
     expect(() => validateUpload(DOCUMENT_UPLOAD_POLICY, { contentType: "application/x-msdownload", body: pdf })).toThrow();
-    expect(() => validateUpload(DOCUMENT_UPLOAD_POLICY, { contentType: "image/png", body: pdf })).toThrow(/does not match/);
+    expect(() => validateUpload(DOCUMENT_UPLOAD_POLICY, { contentType: "image/png", body: pdf })).toThrow(/tidak sesuai/);
     expect(() => validateUpload(DOCUMENT_UPLOAD_POLICY, { contentType: "text/plain", body: new Uint8Array([104, 0, 105]) })).toThrow();
   });
 });

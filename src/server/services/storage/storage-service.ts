@@ -47,10 +47,10 @@ export const DOCUMENT_UPLOAD_POLICY: UploadPolicy = {
 
 /** Validates size and declared type, and checks magic bytes for binary types so a renamed file is refused. */
 export function validateUpload(policy: UploadPolicy, input: { contentType: string; body: Uint8Array }): void {
-  if (input.body.byteLength === 0) throw new AppError("INVALID_REQUEST", 400, "File is empty.");
-  if (input.body.byteLength > policy.maxBytes) throw new AppError("PAYLOAD_TOO_LARGE", 413, "File is too large.");
-  if (!policy.allowedContentTypes.includes(input.contentType)) throw new AppError("INVALID_REQUEST", 400, "File type is not allowed.");
-  if (!matchesSignature(input.contentType, input.body)) throw new AppError("INVALID_REQUEST", 400, "File content does not match its type.");
+  if (input.body.byteLength === 0) throw new AppError("INVALID_REQUEST", 400, "Berkas kosong.");
+  if (input.body.byteLength > policy.maxBytes) throw new AppError("PAYLOAD_TOO_LARGE", 413, "Berkas terlalu besar.");
+  if (!policy.allowedContentTypes.includes(input.contentType)) throw new AppError("INVALID_REQUEST", 400, "Jenis berkas tidak diizinkan.");
+  if (!matchesSignature(input.contentType, input.body)) throw new AppError("INVALID_REQUEST", 400, "Isi berkas tidak sesuai dengan jenisnya.");
 }
 
 function startsWith(body: Uint8Array, bytes: number[], offset = 0): boolean {
