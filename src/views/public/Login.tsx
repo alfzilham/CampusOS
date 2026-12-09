@@ -54,7 +54,9 @@ export default function Login() {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [unverified, setUnverified] = useState(false);
   const expired = params.get("expired") === "1";
+  const justVerified = params.get("verified") === "1";
   const oauthContinuation = params.has("sig") || params.has("ba_param");
   const next = params.get("next");
 
@@ -63,6 +65,7 @@ export default function Login() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setFormError("");
+    setUnverified(false);
     const errs = {
       email: email.trim() ? undefined : "Isi email atau NIM.",
       password: password ? undefined : demoMode ? "Isi kata sandi demo." : "Isi kata sandi.",
@@ -82,7 +85,10 @@ export default function Login() {
         const result = identifier.includes("@")
           ? await authClient.signIn.email({ email: identifier, password })
           : await authClient.signIn.username({ username: identifier, password });
-        if (result.error) throw new Error("Invalid credentials");
+        if (result.error) {
+          if (result.error.status === 403) { setUnverified(true); setLoading(false); return; }
+          throw new Error("Invalid credentials");
+        }
         if (oauthContinuation) return;
 
         const response = await fetch("/api/v1/me", { credentials: "same-origin", cache: "no-store" });
@@ -91,6 +97,11 @@ export default function Login() {
         const profile = payload?.data;
         if (!profile || (profile.role !== "student" && profile.role !== "assistant")) throw new Error("Profile is unavailable");
         signIn(profile.role === "assistant" ? "student-assistant" : "student", profile);
+        const profileResponse = await fetch("/api/v1/me/profile", { credentials: "same-origin", cache: "no-store" });
+        if (profileResponse.ok && (await profileResponse.json())?.data === null) {
+          navigate("/app/onboarding", { replace: true });
+          return;
+        }
       }
       navigate(next && next.startsWith("/app") ? next : "/app", { replace: true });
     } catch {
@@ -127,6 +138,7 @@ export default function Login() {
               {expired && (
                 <Alert tone="warning" title="Sesi Anda telah berakhir">Masuk lagi untuk melanjutkan. Anda akan kembali ke halaman sebelumnya.</Alert>
               )}
+              {justVerified && <Alert tone="success" title="Email terverifikasi">Email Anda sudah terverifikasi. Silakan masuk.</Alert>}
               {demoMode
                 ? <Alert tone="info" title="Ini akun demo">Jangan masukkan akun SIM atau SIMPEG Anda yang asli. Kata sandi tidak diperiksa, disimpan atau dikirim.</Alert>
                 : <Alert tone="info" title="Akun CampusOS">Gunakan informasi akun yang sudah diaktifkan. Masuk demo tersedia dengan mengaktifkan flag mode demo.</Alert>}
@@ -158,11 +170,16 @@ export default function Login() {
               </Field>
 
               {formError && <Alert tone="error" urgent title="Gagal masuk">{formError}</Alert>}
+              {unverified && <Alert tone="warning" urgent title="Email belum terverifikasi">Verifikasi email Anda lewat tautan yang kami kirim. <Link to="/verifikasi-email" className="font-semibold underline">Kirim ulang email verifikasi</Link>.</Alert>}
               {demoMode && !online && !formError && <p className="text-caption text-muted">Anda sedang offline (simulasi). Masuk demo memerlukan koneksi.</p>}
 
               <Button type="submit" size="lg" loading={loading} className="w-full">{loading ? "Memproses…" : demoMode ? "Masuk demo" : "Masuk"}</Button>
             </form>
 
+            {!demoMode && (<div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-label">
+              <Link to="/lupa-kata-sandi" className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline">Lupa kata sandi?</Link>
+              <Link to="/daftar" className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline">Daftar akun baru</Link>
+            </div>)}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-label">
               <Link to="/docs/mulai" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary hover:underline"><BookOpen aria-hidden className="size-4" />Lihat panduan</Link>
               <Link to="/" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-muted hover:text-ink hover:underline"><ArrowLeft aria-hidden className="size-4" />Kembali ke halaman utama</Link>
