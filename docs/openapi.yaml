@@ -1146,6 +1146,295 @@ paths:
         "403": { description: Not an admin. }
         "404": { $ref: "#/components/responses/NotFound" }
 
+  /api/v1/academic/consultations:
+    get:
+      tags: [Academic]
+      summary: List the authenticated student's academic consultations
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/Consultation" } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+    post:
+      tags: [Academic]
+      summary: Request a consultation with your academic advisor
+      description: Needs a completed profile and an advisor assigned by an admin (409 otherwise). At most 3 open (requested or scheduled) consultations.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ConsultationCreate" }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/Consultation" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "409": { description: Rule violated; error code CONFLICT. }
+
+  /api/v1/academic/consultations/{consultationId}/cancel:
+    post:
+      tags: [Academic]
+      summary: Cancel your own open consultation
+      description: Another student's consultation returns 404.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:write]
+      parameters:
+        - { name: consultationId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: "Cancelled; data is { id, status: cancelled }." }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Rule violated; error code CONFLICT. }
+
+  /api/v1/academic/final-project:
+    get:
+      tags: [Academic]
+      summary: Read your final project (tugas akhir) with its guidance log
+      description: "`data` is null until a proposal exists."
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { oneOf: [ { $ref: "#/components/schemas/FinalProject" }, { type: "null" } ] }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+    post:
+      tags: [Academic]
+      summary: Propose a final project
+      description: One proposal per student; a rejected proposal can be resubmitted. The supervisor defaults to the student's academic advisor.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinalProjectProposal" }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/FinalProject" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "409": { description: Rule violated; error code CONFLICT. }
+
+  /api/v1/academic/final-project/logs:
+    post:
+      tags: [Academic]
+      summary: Add a guidance log entry to your approved final project
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinalProjectLogInput" }
+      responses:
+        "200": { description: "Added; data is { projectId }." }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Rule violated; error code CONFLICT. }
+
+  /api/v1/lecturer/consultations:
+    get:
+      tags: [Academic]
+      summary: List consultations addressed to you (lecturer, web session only)
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [requested, scheduled, completed, cancelled] } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/AdvisorConsultation" } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+
+  /api/v1/lecturer/consultations/{consultationId}:
+    patch:
+      tags: [Academic]
+      summary: Schedule, complete or cancel a consultation addressed to you (lecturer, web session only)
+      description: "Transitions: requested to scheduled or cancelled; scheduled to scheduled, completed or cancelled. Others' consultations return 404."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: consultationId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ConsultationUpdate" }
+      responses:
+        "200": { description: "Updated; data is { id, status }." }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Rule violated; error code CONFLICT. }
+
+  /api/v1/lecturer/final-projects:
+    get:
+      tags: [Academic]
+      summary: List final projects you supervise (lecturer, web session only)
+      security:
+        - CampusOSSession: []
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/SupervisedFinalProject" } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+
+  /api/v1/lecturer/final-projects/{projectId}/decision:
+    post:
+      tags: [Academic]
+      summary: Approve, reject or complete a supervised final project (web session only)
+      description: "proposed to approved or rejected; approved to completed. Only the assigned supervisor; others get 404."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinalProjectDecision" }
+      responses:
+        "200": { description: "Updated; data is { id, status }." }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Rule violated; error code CONFLICT. }
+
+  /api/v1/lecturer/final-projects/{projectId}/logs:
+    post:
+      tags: [Academic]
+      summary: Add supervisor feedback to a running final project (web session only)
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinalProjectLogInput" }
+      responses:
+        "200": { description: "Added; data is { projectId }." }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Rule violated; error code CONFLICT. }
+
+  /api/v1/admin/students/{studentId}/advisor:
+    put:
+      tags: [Academic]
+      summary: Assign a student's academic advisor (admin, web session only)
+      description: The advisor must have the lecturer role; the student must have a profile.
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [advisorId]
+              additionalProperties: false
+              properties: { advisorId: { type: string } }
+      responses:
+        "200": { description: "Assigned; data is { studentId, advisorId }." }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/admin/final-projects/{projectId}/supervisor:
+    put:
+      tags: [Academic]
+      summary: Assign or change a final project's supervisor (admin, web session only)
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [supervisorId]
+              additionalProperties: false
+              properties: { supervisorId: { type: string } }
+      responses:
+        "200": { description: "Assigned; data is { projectId, supervisorId }." }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+
   /api/v1/tasks:
     get:
       tags: [Tasks]
@@ -1674,6 +1963,95 @@ components:
             academic:read: Read shared academic data and records owned by the authenticated account
             academic:write: Perform academic actions for the authenticated account, such as enrolling and attendance check-in
   schemas:
+    ConsultationCreate:
+      type: object
+      required: [topic, message]
+      additionalProperties: false
+      properties:
+        topic: { type: string, minLength: 3, maxLength: 150 }
+        message: { type: string, minLength: 10, maxLength: 2000 }
+    Consultation:
+      type: object
+      required: [id, topic, message, status, scheduledAt, advisorNote, createdAt, advisorName]
+      properties:
+        id: { type: string }
+        topic: { type: string }
+        message: { type: string }
+        status: { type: string, enum: [requested, scheduled, completed, cancelled] }
+        scheduledAt: { type: [string, "null"], format: date-time }
+        advisorNote: { type: [string, "null"] }
+        createdAt: { type: string, format: date-time }
+        advisorName: { type: [string, "null"] }
+    AdvisorConsultation:
+      allOf:
+        - $ref: "#/components/schemas/Consultation"
+        - type: object
+          required: [student]
+          properties:
+            student:
+              type: object
+              required: [id, name]
+              properties: { id: { type: string }, name: { type: string } }
+    ConsultationUpdate:
+      type: object
+      required: [status]
+      additionalProperties: false
+      properties:
+        status: { type: string, enum: [scheduled, completed, cancelled] }
+        scheduledAt: { type: string, format: date-time, description: Required when scheduling; must be in the future. }
+        note: { type: string, maxLength: 2000 }
+    FinalProjectProposal:
+      type: object
+      required: [title, abstract]
+      additionalProperties: false
+      properties:
+        title: { type: string, minLength: 5, maxLength: 200 }
+        abstract: { type: string, minLength: 30, maxLength: 4000 }
+    FinalProjectLogInput:
+      type: object
+      required: [summary]
+      additionalProperties: false
+      properties:
+        summary: { type: string, minLength: 5, maxLength: 3000 }
+        entryDate: { type: string, format: date, description: Defaults to today. }
+    FinalProjectDecision:
+      type: object
+      required: [decision]
+      additionalProperties: false
+      properties:
+        decision: { type: string, enum: [approve, reject, complete] }
+        note: { type: string, maxLength: 2000 }
+    FinalProject:
+      type: object
+      required: [id, title, abstract, status, decisionNote, supervisorName, createdAt, logs]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        abstract: { type: string }
+        status: { type: string, enum: [proposed, approved, completed, rejected] }
+        decisionNote: { type: [string, "null"] }
+        supervisorName: { type: [string, "null"] }
+        createdAt: { type: string, format: date-time }
+        logs:
+          type: array
+          items:
+            type: object
+            required: [id, entryDate, summary, authorRole]
+            properties:
+              id: { type: string }
+              entryDate: { type: string, format: date }
+              summary: { type: string }
+              authorRole: { type: string, enum: [student, supervisor] }
+    SupervisedFinalProject:
+      allOf:
+        - $ref: "#/components/schemas/FinalProject"
+        - type: object
+          required: [student]
+          properties:
+            student:
+              type: object
+              required: [id, name]
+              properties: { id: { type: string }, name: { type: string } }
     RpsInput:
       type: object
       required: [objectives, weeks]

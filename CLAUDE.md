@@ -107,6 +107,7 @@ Skills live in `.agents/skills/`. For a task, choose a matching route below, rea
 - `.agents/skills/bughunter/` contains offensive security skills. Never auto-load them; use only when explicitly requested and the target is confirmed in scope.
 - `.agents/skills/ui-ux-pro-max-skill/cli/` contains tooling, and `.agents/skills/ui-ux-pro-max-skill/cli/assets/skills/` contains bundled copies. Use the canonical skills listed above instead.
 - `.agents/skills/taste-skill/assets/` and `.agents/skills/animate-ui/references/` contain supporting assets/reference material, not standalone task instructions.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
