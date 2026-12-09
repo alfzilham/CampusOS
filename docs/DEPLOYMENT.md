@@ -59,7 +59,7 @@ For Preview, migrate its own branch before exercising the deployment. `npm run d
 
 ## 4. Provision accounts and OAuth
 
-Public sign-up is disabled. Use the trusted local CLI against the intended database:
+Self-service sign-up stays off in production until `CAMPUSOS_FLAGS` includes `signup` (see section 10). Operators can always provision accounts with the trusted local CLI against the intended database:
 
 ```powershell
 npm run user:create -- --name "Student Name" --email student@example.edu --username student --role student
