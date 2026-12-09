@@ -55,3 +55,59 @@ export async function createVerifiedUser(request: APIRequestContext, email: stri
   const link = await waitForEmailLink(email, "Verifikasi");
   await request.get(link, { maxRedirects: 0 }).catch(() => undefined);
 }
+
+import { randomUUID as uuid } from "node:crypto";
+import type { Browser, BrowserContext } from "@playwright/test";
+
+export const ORIGIN = { Origin: "http://localhost:3000" };
+
+export interface ApiUser { context: BrowserContext; email: string; id: string; name: string }
+
+/** Creates a verified, signed-in user in its own browser context (cookie jar). */
+export async function apiUser(browser: Browser, prefix: string, role?: "lecturer" | "admin"): Promise<ApiUser> {
+  const context = await browser.newContext({ baseURL: "http://localhost:3000" });
+  const email = uniqueEmail(prefix);
+  await createVerifiedUser(context.request, email);
+  if (role) await setRole(email, role);
+  const me = await (await context.request.get("/api/v1/me")).json();
+  return { context, email, id: me.data.id as string, name: me.data.name as string };
+}
+
+export async function giveProfile(user: ApiUser) {
+  const npm = String(Date.now()).slice(-9) + String(Math.floor(Math.random() * 90) + 10);
+  const response = await user.context.request.put("/api/v1/me/profile", { data: { npm, studyProgram: "Informatika", cohort: 2024 }, headers: ORIGIN });
+  if (!response.ok()) throw new Error(`Profile failed: ${response.status()}`);
+  return npm;
+}
+
+export interface Seed { semesterId: string; offeringId: string; otherOfferingId: string }
+
+/** One open-KRS semester with two classes taught by `lecturerId`. Uses unique codes so reruns never collide. */
+export async function seedAcademic(lecturerId: string): Promise<Seed> {
+  const tag = uuid().slice(0, 6).toUpperCase();
+  const semesterId = `sem-${tag}`;
+  const offeringId = `off-${tag}-1`;
+  const otherOfferingId = `off-${tag}-2`;
+  await withDb(async (db) => {
+    await db.query('UPDATE "semester" SET active = false');
+    await db.query(
+      `INSERT INTO "semester" (id, code, label, "startsOn", "endsOn", "krsOpensAt", "krsClosesAt", active)
+       VALUES ($1, $2, $3, now() - interval '30 days', now() + interval '120 days', now() - interval '10 days', now() + interval '10 days', true)`,
+      [semesterId, `E2E-${tag}`, `E2E ${tag}`],
+    );
+    for (const [id, code, join] of [[offeringId, `IF${tag}1`, `JOIN${tag}1`], [otherOfferingId, `IF${tag}2`, `JOIN${tag}2`]]) {
+      await db.query(
+        `INSERT INTO "class_offering" (id, "semesterId", code, title, section, sks, "lecturerId", "joinCode", "updatedAt")
+         VALUES ($1, $2, $3, $4, 'A', 3, $5, $6, now())`,
+        [id, semesterId, code, `Kelas ${code}`, lecturerId, join],
+      );
+    }
+  });
+  return { semesterId, offeringId, otherOfferingId };
+}
+
+export async function sql<T = unknown>(text: string, values: unknown[] = []): Promise<T[]> {
+  return withDb(async (db) => (await db.query(text, values)).rows as T[]);
+}
+
+export function newId() { return uuid(); }
