@@ -346,6 +346,59 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "500": { $ref: "#/components/responses/InternalError" }
 
+  /api/v1/me/profile:
+    get:
+      tags: [Identity]
+      summary: Return the authenticated student's onboarding profile
+      description: Returns `data: null` until onboarding is completed. Only `student` and `assistant` accounts have a profile; other roles receive 403.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [profile:read]
+      responses:
+        "200":
+          description: The owner's profile or null.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        oneOf:
+                          - $ref: "#/components/schemas/StudentProfile"
+                          - { type: "null" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    put:
+      tags: [Identity]
+      summary: Create or replace the authenticated student's onboarding profile
+      description: Web session only (requires a same-origin Origin header); no mobile token carries write access. Onboarding happens in the browser.
+      security:
+        - CampusOSSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StudentProfileInput" }
+      responses:
+        "200":
+          description: The saved profile.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/StudentProfile" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+        "409": { description: The NPM is already registered to another account; error code CONFLICT. }
+        "500": { $ref: "#/components/responses/InternalError" }
+
   /api/v1/tasks:
     get:
       tags: [Tasks]
@@ -850,6 +903,21 @@ components:
             notifications:write: Update read state on notifications owned by the authenticated account
             academic:read: Read shared academic module metadata for the authenticated account
   schemas:
+    StudentProfileInput:
+      type: object
+      required: [npm, studyProgram, cohort]
+      additionalProperties: false
+      properties:
+        npm: { type: string, pattern: "^[0-9]{6,20}$" }
+        studyProgram: { type: string, minLength: 2, maxLength: 100 }
+        cohort: { type: integer, minimum: 2000, description: Entry year; at most next calendar year. }
+    StudentProfile:
+      allOf:
+        - $ref: "#/components/schemas/StudentProfileInput"
+        - type: object
+          required: [updatedAt]
+          properties:
+            updatedAt: { type: string, format: date-time }
     AcademicModule:
       type: object
       required: [slug, title, description, icon]
@@ -891,7 +959,7 @@ components:
           type: object
           required: [code, message]
           properties:
-            code: { type: string, enum: [UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, INVALID_REQUEST, SERVICE_UNAVAILABLE, INTERNAL_ERROR] }
+            code: { type: string, enum: [UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, INVALID_REQUEST, CONFLICT, SERVICE_UNAVAILABLE, INTERNAL_ERROR] }
             message: { type: string }
         meta: { $ref: "#/components/schemas/Meta" }
     Class:

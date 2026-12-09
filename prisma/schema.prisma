@@ -30,6 +30,7 @@ model User {
   notifications           Notification[]
   academicTerms           AcademicTerm[]
   courses                 Course[]
+  studentProfile          StudentProfile?
 
   @@unique([email])
   @@unique([username])
@@ -406,4 +407,17 @@ model AuditLog {
   @@index([actorId, createdAt])
   @@index([action, createdAt])
   @@map("audit_log")
+}
+
+model StudentProfile {
+  userId       String   @id
+  npm          String
+  studyProgram String
+  cohort       Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([npm])
+  @@map("student_profile")
 }
