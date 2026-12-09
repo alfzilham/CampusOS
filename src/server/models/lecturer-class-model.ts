@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { getPrisma } from "../db/prisma";
+import { materializeTasksForEnrollment } from "./task-materialize";
 import type { Prisma } from "../../generated/prisma/client";
 import type { AnnouncementDto, LecturerOfferingDto, RosterEntryDto } from "./lecturer-class-schema";
 import type { LecturerClassRepository } from "../services/lecturer-class-service";
@@ -68,6 +69,7 @@ export const lecturerClassRepository: LecturerClassRepository = {
       const row = existing
         ? await tx.enrollment.update({ where: { id: existing.id }, data: { status: "ENROLLED", droppedAt: null }, select: rosterSelect })
         : await tx.enrollment.create({ data: { id: randomUUID(), offeringId, studentId }, select: rosterSelect });
+      await materializeTasksForEnrollment(tx, offeringId, studentId);
       return { ok: true as const, entry: toRoster(row) };
     }, { isolationLevel: "Serializable" });
   },

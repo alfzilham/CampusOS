@@ -9,6 +9,7 @@ import { useResetView } from "../../components/classes/classUi";
 import { updateTask, useTask, type StoredTask } from "../../components/tasks/taskStore";
 import { TaskStatusBadge, isBlocked } from "../../components/tasks/taskUi";
 import { useOwnedTask } from "../../components/tasks/useOwnedTasks";
+import { SubmissionPanel } from "../../components/tasks/SubmissionPanel";
 import { courseById, media, type Attachment, type Comment } from "../../lib/fixtures";
 import { DEMO_NOW, relative, shortDate, plainDate, time } from "../../lib/format";
 import { useDemo, useMockAction, useViewState } from "../../lib/demo";
@@ -144,9 +145,11 @@ function OwnedTaskDetail({ id }: { id: string }) {
           <h2 id="ins-h" className="mb-2 text-h2 font-bold">Instruksi</h2>
           <p className="max-w-[70ch] text-body whitespace-pre-line">{task.instructions}</p>
         </section>
-        <Alert tone="info" title="Aksi tugas belum tersedia">
-          API saat ini hanya menyediakan data tugas. Komentar, lampiran, unggahan, dan perubahan status belum tersedia untuk akun server.
-        </Alert>
+        <SubmissionPanel taskId={task.id} points={task.points} fallback={
+          <Alert tone="info" title="Tugas ini tidak menerima pengumpulan online">
+            Tugas ini berasal dari sumber lain. Kumpulkan melalui sumbernya; CampusOS hanya menampilkan informasinya.
+          </Alert>
+        } />
       </div>
     </>
   );

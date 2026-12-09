@@ -39,6 +39,7 @@ model User {
   financeRecords          FinanceRecord[]
   attendanceRecords       AttendanceRecord[]
   labAssignments          LabAssignment[]
+  submissions             Submission[]
   advisees                StudentProfile[]        @relation("StudentAdvisor")
   consultations           Consultation[]          @relation("ConsultationStudent")
   advisingConsultations   Consultation[]          @relation("ConsultationAdvisor")
@@ -335,9 +336,12 @@ model Task {
   status       TaskStatus @default(ASSIGNED)
   allowLate    Boolean    @default(false)
   source       String
+  assignmentId String?
+  assignment   Assignment? @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 
+  @@unique([ownerId, assignmentId])
   @@index([ownerId, status, dueAt])
   @@index([ownerId, dueAt])
 }
@@ -499,6 +503,7 @@ model ClassOffering {
   rps                Rps?
   announcements      Announcement[]
   assistants         LabAssignment[]
+  assignments        Assignment[]
   contract           CourseContract?
 
   @@unique([semesterId, code, section])
@@ -769,4 +774,42 @@ model LabAssignment {
   @@unique([offeringId, assistantId])
   @@index([assistantId])
   @@map("lab_assignment")
+}
+
+model Assignment {
+  id           String        @id
+  offeringId   String
+  title        String
+  instructions String        @db.Text
+  category     String        @default("Tugas")
+  points       Int?
+  dueAt        DateTime?
+  allowLate    Boolean       @default(false)
+  createdById  String
+  createdAt    DateTime      @default(now())
+  offering     ClassOffering @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+  tasks        Task[]
+  submissions  Submission[]
+
+  @@index([offeringId, createdAt])
+  @@map("assignment")
+}
+
+model Submission {
+  id           String     @id
+  assignmentId String
+  studentId    String
+  body         String     @db.Text
+  submittedAt  DateTime   @default(now())
+  late         Boolean    @default(false)
+  score        Decimal?   @db.Decimal(6, 2)
+  feedback     String?    @db.Text
+  gradedById   String?
+  gradedAt     DateTime?
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  student      User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([assignmentId, studentId])
+  @@index([studentId, submittedAt])
+  @@map("submission")
 }

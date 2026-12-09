@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { getPrisma } from "../db/prisma";
+import { materializeTasksForEnrollment } from "./task-materialize";
 import type { Prisma, ScheduleKind } from "../../generated/prisma/client";
 import type { EnrollmentDto, MeetingDto, OfferingDto, SemesterDto } from "./academic-core-schema";
 import type { EnrollmentRepository, EnrollTarget } from "../services/enrollment-service";
@@ -101,6 +102,7 @@ export const enrollmentRepository: EnrollmentRepository = {
       const row = existing
         ? await tx.enrollment.update({ where: { id: existing.id }, data: { status: "ENROLLED", droppedAt: null }, select: { id: true, status: true, createdAt: true, offering: { select: offeringSelect } } })
         : await tx.enrollment.create({ data: { id: randomUUID(), offeringId: target.id, studentId }, select: { id: true, status: true, createdAt: true, offering: { select: offeringSelect } } });
+      await materializeTasksForEnrollment(tx, target.id, studentId);
       return { ok: true as const, enrollment: toEnrollmentDto(row) };
     }, { isolationLevel: "Serializable" });
   },
