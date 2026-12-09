@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
 import { api, ApiError, useApi } from "../../../lib/staff-api";
-import { Alert } from "../../../components/ui/display";
 import { Button } from "../../../components/ui/Button";
 import { Field, TextInput } from "../../../components/ui/forms";
 import { Async, Empty, formatDateTime, Section } from "../../../components/staff/StaffUi";
@@ -58,7 +57,6 @@ export function RosterTab({ offeringId, onChanged }: { offeringId: string; onCha
             </div>
           )}
         </Async>
-        {formError && !loading && <Alert tone="error" title="Gagal">{formError}</Alert>}
       </Section>
     </div>
   );
