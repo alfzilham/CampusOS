@@ -80,4 +80,12 @@ describe("OpenAPI contract", () => {
       }
     }
   });
+
+  it("resolves every $ref to an existing component", () => {
+    const text = readFileSync(resolve(root, "docs/openapi.yaml"), "utf8");
+    const components = (parse(text) as { components: Record<string, Record<string, unknown>> }).components;
+    const broken = [...new Set([...text.matchAll(/\$ref:\s*"#\/components\/(\w+)\/([^"]+)"/g)].map((m) => `${m[1]}/${m[2]}`))]
+      .filter((ref) => { const [group, name] = ref.split("/"); return !components[group]?.[name]; });
+    expect(broken, `Unresolved $ref: ${broken.join(", ")}`).toEqual([]);
+  });
 });

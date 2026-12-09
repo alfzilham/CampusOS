@@ -496,6 +496,7 @@ model ClassOffering {
   enrollments Enrollment[]
   attendanceSessions AttendanceSession[]
   rps                Rps?
+  announcements      Announcement[]
   contract           CourseContract?
 
   @@unique([semesterId, code, section])
@@ -739,4 +740,17 @@ model FinalProjectLog {
 
   @@index([projectId, entryDate])
   @@map("final_project_log")
+}
+
+model Announcement {
+  id         String        @id
+  offeringId String
+  authorId   String
+  title      String
+  body       String        @db.Text
+  createdAt  DateTime      @default(now())
+  offering   ClassOffering @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+
+  @@index([offeringId, createdAt])
+  @@map("announcement")
 }

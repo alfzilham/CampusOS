@@ -32,6 +32,7 @@ export interface StaffNavItem { to: string; label: string; roles: StaffRole[] }
 /** Only pages that exist are listed; each staff PR adds its entries. */
 export const staffNav: StaffNavItem[] = [
   { to: "/staff", label: "Ringkasan", roles: ["lecturer", "admin"] },
+  { to: "/staff/kelas", label: "Kelas", roles: ["lecturer", "admin"] },
   { to: "/staff/akun", label: "Akun saya", roles: ["lecturer", "admin"] },
 ];
 

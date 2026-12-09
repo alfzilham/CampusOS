@@ -1435,6 +1435,241 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
 
 
+  /api/v1/lecturer/offerings:
+    get:
+      tags: [Academic]
+      summary: "List the classes you teach (all classes for admins)"
+      description: "Web session only."
+      security:
+        - CampusOSSession: []
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/LecturerOffering" } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+
+  /api/v1/lecturer/offerings/{offeringId}:
+    get:
+      tags: [Academic]
+      summary: "Read a class you manage, including its join code"
+      description: "Other lecturers' classes return 404."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: offeringId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/LecturerOffering" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [Academic]
+      summary: "Update room and capacity"
+      description: "Capacity cannot be lower than the current roster (409)."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: offeringId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OfferingPatch" }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/LecturerOffering" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Rule violated; error code CONFLICT. }
+
+  /api/v1/lecturer/offerings/{offeringId}/join-code:
+    post:
+      tags: [Academic]
+      summary: "Generate a new join code"
+      description: "The old code stops working immediately."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: offeringId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: object, required: [joinCode], properties: { joinCode: { type: string } } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/lecturer/offerings/{offeringId}/roster:
+    get:
+      tags: [Academic]
+      summary: "List enrolled students"
+      description: "Name and NPM only."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: offeringId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/RosterEntry" } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+    post:
+      tags: [Academic]
+      summary: "Add a student to the class by NPM"
+      description: "Bypasses the KRS window but respects capacity (409). Unknown NPM returns 404."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: offeringId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RosterAdd" }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/RosterEntry" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Rule violated; error code CONFLICT. }
+
+  /api/v1/lecturer/offerings/{offeringId}/roster/{enrollmentId}:
+    delete:
+      tags: [Academic]
+      summary: "Remove a student from the class"
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: offeringId, in: path, required: true, schema: { type: string } }
+        - { name: enrollmentId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: "Dropped; data is { id, status: dropped }." }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/lecturer/offerings/{offeringId}/announcements:
+    post:
+      tags: [Academic]
+      summary: "Post an announcement to the class"
+      description: "Enrolled students receive an in-app notification."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: offeringId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AnnouncementCreate" }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/Announcement" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/lecturer/announcements/{announcementId}:
+    delete:
+      tags: [Academic]
+      summary: "Delete an announcement"
+      description: "Only within a class the caller manages."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: announcementId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: "Deleted; data is { id, deleted: true }." }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/academic/offerings/{offeringId}/announcements:
+    get:
+      tags: [Academic]
+      summary: "Read a class's announcements"
+      description: "Visible to students enrolled in the class, the class lecturer and admins; anyone else gets 404. Newest first, at most 100."
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      parameters:
+        - { name: offeringId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/Announcement" } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
   /api/v1/tasks:
     get:
       tags: [Tasks]
@@ -1963,6 +2198,63 @@ components:
             academic:read: Read shared academic data and records owned by the authenticated account
             academic:write: Perform academic actions for the authenticated account, such as enrolling and attendance check-in
   schemas:
+    LecturerOffering:
+      type: object
+      required: [id, semesterId, semesterLabel, code, title, section, sks, room, capacity, enrolledCount, archived, lecturerName, joinCode, meetings]
+      properties:
+        id: { type: string }
+        semesterId: { type: string }
+        semesterLabel: { type: string }
+        code: { type: string }
+        title: { type: string }
+        section: { type: string }
+        sks: { type: integer }
+        room: { type: [string, "null"] }
+        capacity: { type: [integer, "null"] }
+        enrolledCount: { type: integer }
+        archived: { type: boolean }
+        lecturerName: { type: [string, "null"] }
+        joinCode: { type: string, description: Visible to staff only. }
+        meetings: { type: array, items: { $ref: "#/components/schemas/ClassMeeting" } }
+    OfferingPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        room: { type: [string, "null"], maxLength: 60 }
+        capacity: { type: [integer, "null"], minimum: 1, maximum: 1000 }
+    RosterAdd:
+      type: object
+      required: [npm]
+      additionalProperties: false
+      properties:
+        npm: { type: string, pattern: "^[0-9]{6,20}$" }
+    RosterEntry:
+      type: object
+      required: [enrollmentId, enrolledAt, student]
+      properties:
+        enrollmentId: { type: string }
+        enrolledAt: { type: string, format: date-time }
+        student:
+          type: object
+          required: [id, name, npm]
+          properties: { id: { type: string }, name: { type: string }, npm: { type: [string, "null"] } }
+    AnnouncementCreate:
+      type: object
+      required: [title, body]
+      additionalProperties: false
+      properties:
+        title: { type: string, minLength: 3, maxLength: 150 }
+        body: { type: string, minLength: 5, maxLength: 5000 }
+    Announcement:
+      type: object
+      required: [id, title, body, createdAt, authorName]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        body: { type: string }
+        createdAt: { type: string, format: date-time }
+        authorName: { type: [string, "null"] }
     ConsultationCreate:
       type: object
       required: [topic, message]
