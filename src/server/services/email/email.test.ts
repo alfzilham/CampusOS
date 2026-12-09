@@ -84,3 +84,13 @@ describe("change email template", () => {
     expect(() => changeEmailMessage({ to: "a@b.ac.id", name: "A", newEmail: "x@c.ac.id", url: "http://evil.example/x" })).toThrow();
   });
 });
+
+import { inviteMessage } from "./templates";
+
+describe("invite template", () => {
+  it("escapes the name and demands a safe link", () => {
+    const m = inviteMessage({ to: "a@b.id", name: "<img src=x>", url: "https://campusos.example/lupa-kata-sandi" });
+    expect(m.html).not.toContain("<img");
+    expect(() => inviteMessage({ to: "a@b.id", name: "A", url: "http://evil.example" })).toThrow();
+  });
+});

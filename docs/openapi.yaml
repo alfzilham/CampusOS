@@ -13,6 +13,7 @@ tags:
   - name: Identity
   - name: Classes
   - name: Academic
+  - name: Admin
   - name: Notifications
   - name: Tasks
   - name: Schedule
@@ -2044,6 +2045,143 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: Rule violated; error code CONFLICT. }
 
+  /api/v1/admin/users:
+    get:
+      tags: [Admin]
+      summary: "List and search accounts"
+      description: "Admin only, web session only. Search matches name, email or NPM."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: role, in: query, schema: { type: string, enum: [student, assistant, lecturer, admin] } }
+        - { name: status, in: query, schema: { type: string, enum: [active, disabled] } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/AdminUser" } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+    post:
+      tags: [Admin]
+      summary: "Create an account for someone without a campus email"
+      description: "Admin only, web session only. The account is created verified without a usable password and the person is emailed a link to the forgot-password page to choose one. Roles student, assistant or lecturer only."
+      security:
+        - CampusOSSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserInvite" }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: object, required: [id], properties: { id: { type: string } } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "409": { description: Rule violated; error code CONFLICT. }
+
+  /api/v1/admin/users/{userId}:
+    patch:
+      tags: [Admin]
+      summary: "Change an account's role or enabled state"
+      description: "Admin only, web session only. Admins cannot change themselves or other admins (403); admin is never assignable. Disabling ends all sessions and blocks sign-in. Audit logged."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserPatch" }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: object, required: [id, role, disabled], properties: { id: { type: string }, role: { type: string }, disabled: { type: boolean } } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/admin/audit-logs:
+    get:
+      tags: [Admin]
+      summary: "Read the audit log"
+      description: "Admin only, web session only. Newest first; filter by action prefix, actor and time range. Metadata never contains credentials or personal identifiers."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: action, in: query, schema: { type: string, maxLength: 80 } }
+        - { name: actorId, in: query, schema: { type: string } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/AuditEntry" } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+
+  /api/v1/admin/final-projects:
+    get:
+      tags: [Admin]
+      summary: "List final projects for supervisor assignment"
+      description: "Admin only, web session only."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [proposed, approved, completed, rejected] } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/AdminFinalProject" } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+
   /api/v1/tasks:
     get:
       tags: [Tasks]
@@ -2572,6 +2710,60 @@ components:
             academic:read: Read shared academic data and records owned by the authenticated account
             academic:write: Perform academic actions for the authenticated account, such as enrolling and attendance check-in
   schemas:
+    AdminUser:
+      type: object
+      required: [id, name, email, role, emailVerified, disabled, createdAt, npm, advisorId, advisorName]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: string }
+        role: { type: string, enum: [student, assistant, lecturer, admin] }
+        emailVerified: { type: boolean }
+        disabled: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        npm: { type: [string, "null"] }
+        advisorId: { type: [string, "null"] }
+        advisorName: { type: [string, "null"] }
+    UserInvite:
+      type: object
+      required: [name, email, role]
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 2, maxLength: 100 }
+        email: { type: string, format: email }
+        role: { type: string, enum: [student, assistant, lecturer] }
+    UserPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        role: { type: string, enum: [student, assistant, lecturer] }
+        disabled: { type: boolean }
+    AuditEntry:
+      type: object
+      required: [id, action, actorId, actorName, actorRole, targetType, targetId, metadata, createdAt]
+      properties:
+        id: { type: string }
+        action: { type: string }
+        actorId: { type: [string, "null"] }
+        actorName: { type: [string, "null"] }
+        actorRole: { type: [string, "null"] }
+        targetType: { type: [string, "null"] }
+        targetId: { type: [string, "null"] }
+        metadata: { type: object, additionalProperties: true }
+        createdAt: { type: string, format: date-time }
+    AdminFinalProject:
+      type: object
+      required: [id, title, status, student, supervisor]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        status: { type: string }
+        student: { type: object, required: [id, name], properties: { id: { type: string }, name: { type: string } } }
+        supervisor:
+          oneOf:
+            - { type: object, required: [id, name], properties: { id: { type: string }, name: { type: string } } }
+            - { type: "null" }
     AssignmentCreate:
       type: object
       required: [title, instructions]

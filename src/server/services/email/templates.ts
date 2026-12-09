@@ -45,3 +45,9 @@ export function changeEmailMessage(input: { to: string; name: string; newEmail: 
   const { html, text } = layout("Konfirmasi perubahan email", [`Halo ${input.name},`, `Kami menerima permintaan mengganti email akun CampusOS Anda menjadi ${input.newEmail}. Konfirmasi hanya jika Anda yang memintanya.`], { label: "Konfirmasi perubahan", url: input.url });
   return { to: input.to, subject: "Konfirmasi perubahan email CampusOS", html, text };
 }
+
+export function inviteMessage(input: { to: string; name: string; url: string }): EmailMessage {
+  assertHttpsOrLocal(input.url);
+  const { html, text } = layout("Akun CampusOS Anda sudah dibuat", [`Halo ${input.name},`, "Admin kampus telah membuatkan akun CampusOS untuk Anda. Buka halaman berikut, masukkan alamat email ini, lalu ikuti tautan yang kami kirim untuk memilih kata sandi Anda."], { label: "Atur kata sandi", url: input.url });
+  return { to: input.to, subject: "Akun CampusOS Anda sudah dibuat", html, text };
+}
