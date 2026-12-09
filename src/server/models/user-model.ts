@@ -1,7 +1,8 @@
 import "server-only";
 import { getPrisma } from "../db/prisma";
+import { isAppRole, type AppRole } from "../rbac";
 
-export type AppRole = "student" | "assistant";
+export type { AppRole };
 
 export interface AuthenticatedProfile {
   id: string;
@@ -16,6 +17,6 @@ export async function findAuthenticatedProfile(id: string): Promise<Authenticate
     where: { id },
     select: { id: true, name: true, email: true, username: true, role: true },
   });
-  if (!user || (user.role !== "student" && user.role !== "assistant")) return null;
+  if (!user || !isAppRole(user.role)) return null;
   return { ...user, role: user.role };
 }

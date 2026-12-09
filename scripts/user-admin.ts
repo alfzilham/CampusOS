@@ -7,15 +7,15 @@ import { PrismaClient } from "../src/generated/prisma/client";
 import { createAuthOptions } from "../src/server/auth-options";
 import { serverEnvSchema } from "../src/server/env-schema";
 
-type Role = "student" | "assistant";
+type Role = "student" | "assistant" | "lecturer" | "admin";
 type Command = "create" | "set-password" | "set-role";
 
 const command = process.argv[2];
 if (process.argv.includes("--help") || process.argv.includes("-h")) {
   const help: Record<Command, string> = {
-    create: "Usage: npm run user:create -- --name <name> --email <email> --role <student|assistant> [--username <username>]\nCreate an account. Name, email, and role are required; username is optional.",
+    create: "Usage: npm run user:create -- --name <name> --email <email> --role <student|assistant|lecturer|admin> [--username <username>]\nCreate an account. Name, email, and role are required; username is optional.",
     "set-password": "Usage: npm run user:set-password -- --user-id <id>\nReset a user's password and revoke active sessions.",
-    "set-role": "Usage: npm run user:set-role -- --user-id <id> --role <student|assistant>\nAssign a supported account role.",
+    "set-role": "Usage: npm run user:set-role -- --user-id <id> --role <student|assistant|lecturer|admin>\nAssign a supported account role.",
   };
   console.info(help[command as Command] ?? "Usage: npm run user:create|user:set-password|user:set-role -- --help");
   process.exit(0);
@@ -50,8 +50,8 @@ function argsFor(command: Command) {
 }
 
 function roleValue(value: string | undefined): Role {
-  if (value === "student" || value === "assistant") return value;
-  throw new Error("Role must be student or assistant.");
+  if (value === "student" || value === "assistant" || value === "lecturer" || value === "admin") return value;
+  throw new Error("Role must be student, assistant, lecturer or admin.");
 }
 
 function temporaryPassword() {

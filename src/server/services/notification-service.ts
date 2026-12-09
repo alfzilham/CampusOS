@@ -1,6 +1,7 @@
 import { AppError } from "./app-error";
 import type { NotificationPage, NotificationReadStateDto } from "../models/notification-model";
 import type { NotificationListQuery } from "../models/notification-schema";
+import { isAppRole } from "../rbac";
 
 export interface NotificationActor { id: string; role: string }
 export interface NotificationRepository {
@@ -10,7 +11,7 @@ export interface NotificationRepository {
 }
 
 function assertRole(actor: NotificationActor) {
-  if (actor.role !== "student" && actor.role !== "assistant") {
+  if (!isAppRole(actor.role)) {
     throw new AppError("FORBIDDEN", 403, "You do not have permission to access these notifications.");
   }
 }

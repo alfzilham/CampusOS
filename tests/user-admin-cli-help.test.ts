@@ -46,7 +46,7 @@ describe("CLI help without database configuration", () => {
     expect(result.status).toBe(0);
     expect(result.stdout).toContain("--name <name>");
     expect(result.stdout).toContain("--email <email>");
-    expect(result.stdout).toContain("--role <student|assistant>");
+    expect(result.stdout).toContain("--role <student|assistant|lecturer|admin>");
     expect(result.stdout).toContain("[--username <username>]");
   }, 20_000);
 });

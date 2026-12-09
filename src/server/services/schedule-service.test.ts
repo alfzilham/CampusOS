@@ -32,7 +32,7 @@ describe("schedule service", () => {
 
   it("rejects unsupported runtime roles", async () => {
     const repository = { listTerms: vi.fn(), listCourses: vi.fn(), listEvents: vi.fn() } satisfies ScheduleRepository;
-    await expect(getScheduleEvents({ id: "admin-1", role: "admin" } as never, query, repository))
+    await expect(getScheduleEvents({ id: "ghost-1", role: "ghost" as never } as never, query, repository))
       .rejects.toMatchObject({ status: 403, code: "FORBIDDEN" } satisfies Partial<AppError>);
     expect(repository.listEvents).not.toHaveBeenCalled();
   });

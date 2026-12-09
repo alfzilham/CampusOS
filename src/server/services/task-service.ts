@@ -2,6 +2,7 @@ import { AppError } from "./app-error";
 import type { TaskListQuery } from "../models/task-schema";
 import type { OwnedTaskPage, TaskDto } from "../models/task-model";
 import type { AppRole } from "../models/user-model";
+import { isAppRole } from "../rbac";
 
 export interface TaskActor {
   id: string;
@@ -14,7 +15,7 @@ export interface TaskRepository {
 }
 
 export async function listTasksForActor(actor: TaskActor, query: TaskListQuery, repository: TaskRepository) {
-  if (actor.role !== "student" && actor.role !== "assistant") {
+  if (!isAppRole(actor.role)) {
     throw new AppError("FORBIDDEN", 403, "You do not have permission to view these tasks.");
   }
 
@@ -22,7 +23,7 @@ export async function listTasksForActor(actor: TaskActor, query: TaskListQuery, 
 }
 
 export async function getTaskForActor(actor: TaskActor, id: string, repository: TaskRepository) {
-  if (actor.role !== "student" && actor.role !== "assistant") {
+  if (!isAppRole(actor.role)) {
     throw new AppError("FORBIDDEN", 403, "You do not have permission to view this task.");
   }
 

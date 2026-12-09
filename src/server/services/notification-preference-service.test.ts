@@ -35,7 +35,7 @@ describe("notification preference service", () => {
       updateOwnedNotificationPreferences: vi.fn(),
     };
 
-    await expect(getNotificationPreferencesForActor({ id: "admin-1", role: "admin" }, repository))
+    await expect(getNotificationPreferencesForActor({ id: "ghost-1", role: "ghost" as never }, repository))
       .rejects.toMatchObject({ code: "FORBIDDEN", status: 403 });
     expect(repository.getOwnedNotificationPreferences).not.toHaveBeenCalled();
   });

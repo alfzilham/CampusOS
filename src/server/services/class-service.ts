@@ -2,6 +2,7 @@ import { AppError } from "./app-error";
 import type { AppRole } from "../models/user-model";
 import type { ClassDto, ClassPage } from "../models/class-model";
 import type { ClassListQuery } from "../models/class-schema";
+import { isAppRole } from "../rbac";
 
 export interface ClassActor { id: string; role: AppRole }
 export interface ClassRepository {
@@ -10,7 +11,7 @@ export interface ClassRepository {
 }
 
 function assertClassRole(actor: ClassActor) {
-  if (actor.role !== "student" && actor.role !== "assistant") {
+  if (!isAppRole(actor.role)) {
     throw new AppError("FORBIDDEN", 403, "You do not have permission to view these classes.");
   }
 }

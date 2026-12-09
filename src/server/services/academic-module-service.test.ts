@@ -23,7 +23,7 @@ describe("academic module service", () => {
       findModule: vi.fn(),
     };
 
-    await expect(listAcademicModulesForActor({ id: "admin-1", role: "admin" }, { page: 1, limit: 20 }, repository))
+    await expect(listAcademicModulesForActor({ id: "ghost-1", role: "ghost" as never }, { page: 1, limit: 20 }, repository))
       .rejects.toMatchObject({ code: "FORBIDDEN", status: 403 });
     expect(repository.listModules).not.toHaveBeenCalled();
   });
