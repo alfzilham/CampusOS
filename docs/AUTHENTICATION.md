@@ -13,6 +13,7 @@ Self-service sign-up is available on the web only, behind the `signup` feature f
 - **Enumeration safety:** sign-up with an existing address and reset requests for unknown addresses return the same response as the success path, and email is sent after the response.
 - **Bot protection:** Cloudflare Turnstile (`TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`) is enforced on sign-up and password reset requests via the `x-captcha-response` header.
 - **Rate limits (per minute):** sign-up 5, reset request 3, reset 5, resend verification 3, change password 5, change email 3, plus the sign-in limits below.
+- **Web pages:** `/daftar`, `/verifikasi-email`, `/lupa-kata-sandi`, `/atur-ulang-kata-sandi`; after the first sign-in a new student is sent to `/app/onboarding` to enter NPM, study program and cohort (`PUT /api/v1/me/profile`, web session only). `GET /api/v1/public-config` tells clients whether sign-up is open.
 - **Mobile:** the Android app hands sign-up and recovery to the system browser; OAuth sign-in with PKCE is unchanged.
 
 ## Lifetimes

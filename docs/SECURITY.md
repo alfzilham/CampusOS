@@ -4,7 +4,7 @@ Authentication, session, and rate-limit settings are documented in [AUTHENTICATI
 
 ## Response headers and CSP
 
-The web app sends HSTS, `X-Content-Type-Options: nosniff`, a strict referrer policy, a restrictive Permissions Policy, and both `X-Frame-Options: DENY` and `frame-ancestors 'none'` on every route. The Content Security Policy is currently sent as `Content-Security-Policy-Report-Only` while browser violations are observed. Review violations before changing it to an enforced `Content-Security-Policy` header; no third-party script, image, font, or API origins are allowed by the current policy.
+The web app sends HSTS, `X-Content-Type-Options: nosniff`, a strict referrer policy, a restrictive Permissions Policy, and both `X-Frame-Options: DENY` and `frame-ancestors 'none'` on every route. The Content Security Policy is currently sent as `Content-Security-Policy-Report-Only` while browser violations are observed. Review violations before changing it to an enforced `Content-Security-Policy` header; the only third-party origin allowed is `https://challenges.cloudflare.com` (Turnstile script, frame and verification requests, used on sign-up and password reset pages).
 
 ## CORS
 
