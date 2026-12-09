@@ -32,6 +32,7 @@ model User {
   academicTerms           AcademicTerm[]
   courses                 Course[]
   studentProfile          StudentProfile?
+  roleRequests            RoleRequest[]
 
   @@unique([email])
   @@unique([username])
@@ -421,4 +422,27 @@ model StudentProfile {
 
   @@unique([npm])
   @@map("student_profile")
+}
+
+enum RoleRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model RoleRequest {
+  id            String            @id
+  userId        String
+  requestedRole String
+  reason        String            @db.Text
+  status        RoleRequestStatus @default(PENDING)
+  decidedById   String?
+  decidedAt     DateTime?
+  decisionNote  String?           @db.Text
+  createdAt     DateTime          @default(now())
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+  @@map("role_request")
 }
