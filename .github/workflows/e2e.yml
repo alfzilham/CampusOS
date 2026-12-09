@@ -38,7 +38,7 @@ jobs:
       BETTER_AUTH_SECRET: ci-only-placeholder-secret-with-at-least-32-characters
       CAMPUSOS_EMAIL_SINK_FILE: ${{ github.workspace }}/test-results/emails.jsonl
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
