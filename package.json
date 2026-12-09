@@ -25,6 +25,7 @@
     "user:set-role": "tsx scripts/user-admin.ts set-role",
     "user:purge-deleted": "tsx scripts/purge-deleted-accounts.ts",
     "chat:purge-old": "tsx scripts/purge-old-messages.ts",
+    "audit:purge-old": "tsx scripts/purge-old-audit.ts",
     "perf:budget": "tsx scripts/check-bundle-budget.ts",
     "perf:load": "node scripts/load-test.mjs"
   },
