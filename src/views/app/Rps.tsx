@@ -1,14 +1,14 @@
 import { Download } from "lucide-react";
-import { Alert, DemoTag, PageHeader } from "../../components/ui/display";
+import { DemoTag, PageHeader } from "../../components/ui/display";
 import { Button } from "../../components/ui/Button";
 import { TermList } from "../../components/academic/TermList";
 import { useDemo } from "../../lib/demo";
 import { rpsRows, type DocRow } from "../../lib/fixtures";
-import { FeatureGate } from "../../components/FeatureGate";
+import { StudentClassDocs } from "../../components/academic/StudentClassDocs";
 
 function RpsContent() {
   const { toast, online, demoMode } = useDemo();
-  if (!demoMode) return <><PageHeader title="RPS" description="Katalog RPS belum tersedia untuk akun server." /><Alert tone="info" title="API RPS belum tersedia">Katalog dan berkas contoh hanya ditampilkan dalam mode demo.</Alert></>;
+  if (!demoMode) return <><PageHeader title="RPS" description="Rencana Pembelajaran Semester kelas Anda." /><StudentClassDocs kind="rps" /></>;
   return (
     <>
       <PageHeader title="RPS" description="Rencana Pembelajaran Semester per mata kuliah." eyebrow={<DemoTag />} />
@@ -45,5 +45,5 @@ function RpsContent() {
 }
 
 export default function Rps() {
-  return <FeatureGate feature="rps"><RpsContent /></FeatureGate>;
+  return <RpsContent />;
 }
