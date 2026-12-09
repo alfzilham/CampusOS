@@ -14,6 +14,16 @@ interface ApiRequestLog {
   durationMs: number;
 }
 
+/** Loaded lazily so logging works before the environment is valid and never breaks a request. */
+async function reportError(error: unknown, context: { route: string; method: string; requestId: string }) {
+  try {
+    const { captureException } = await import("../monitoring");
+    await captureException(error, context);
+  } catch {
+    // Monitoring must never mask the original error.
+  }
+}
+
 type ApiHandler<Args extends [Request, ...unknown[]]> = (...args: Args) => Response | Promise<Response>;
 
 function writeLog(record: ApiRequestLog): void {
@@ -45,6 +55,7 @@ export function withApiLogging<Args extends [Request, ...unknown[]]>(
       return response;
     } catch (error) {
       log(500);
+      await reportError(error, { route, method, requestId });
       throw error;
     }
   };
