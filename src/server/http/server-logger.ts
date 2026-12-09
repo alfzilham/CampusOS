@@ -1,6 +1,6 @@
 import "server-only";
 
-type ApiMethod = "GET" | "POST" | "PATCH" | "DELETE";
+type ApiMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 type LogLevel = "info" | "error";
 
 interface ApiRequestLog {
