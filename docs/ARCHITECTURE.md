@@ -45,6 +45,23 @@ API resources live under `/api/v1`; OAuth protocol endpoints use Better Auth's p
 
 The current API supports `GET /api/v1/me`, `GET /api/v1/tasks`, `GET /api/v1/tasks/{taskId}`, `GET /api/v1/schedule/{terms,courses,events}`, owner-scoped class list/detail reads, owner-scoped notification list/read-state updates, and the authenticated academic module catalog at `GET /api/v1/academic/modules` and `GET /api/v1/academic/modules/{slug}`. Academic module records are shared product metadata; their destinations remain placeholders without official campus integrations. Notification links are returned only as same-origin application paths under `/app`; no notification producer is configured yet. News list/detail APIs remain blocked on an approved source/editor policy. Task list reads accept optional inclusive `dueFrom` and exclusive `dueTo` filters; event reads require an inclusive `from` and exclusive `to`. The stable contract is [openapi.yaml](openapi.yaml). Task status DTOs are `assigned`, `not-submitted`, and `done`. No task write, attachment, comment, or submission endpoint exists.
 
+## Academic data model (Phase 2)
+
+Academic data lives in CampusOS and is entered by staff; students read. Shared tables: `semester`, `class_offering` (+ `class_meeting`), `enrollment` (KRS), `grade`, `attendance_session` / `attendance_record`, `rps`, `course_contract`, `calendar_event`, `consultation`, `final_project` (+ log), `finance_record`, and `student_profile.advisorId`. All endpoints are in [openapi.yaml](openapi.yaml) under the `Academic` tag; `tests/openapi-contract.test.ts` fails if a route and the spec drift apart.
+
+Authorization model for these endpoints:
+
+- **Student-owned records** (KRS, grades, attendance, finance, consultations, final project, student card): the owner id always comes from the session, never from the request; another user's record is a 404. Students and assistants only (`enrollment:self`).
+- **Shared reads** (semesters, class catalog, calendar): any authenticated user; join codes are never returned.
+- **Class documents** (RPS, contract): the class lecturer, admins and enrolled students.
+- **Staff writes** (open attendance sessions, edit RPS/contract, advise, supervise, assign advisors, manage the calendar) use the pseudo-scope `staff:web`, which no access token carries, so they work only with a web session; services additionally check role and assignment.
+- **Mobile-capable actions** use `academic:write`: enroll or drop, QR check-in, request or cancel a consultation, propose a final project and log guidance. Grades are visible only once `published`.
+- KRS rules: window per semester, 24 SKS cap, one section per course, capacity checked in a serializable transaction. Attendance QR tokens are HMAC-signed and rotate every 30 seconds.
+
+`tests/openapi-contract.test.ts` and `e2e/academic-api.spec.ts` (two students, two lecturers, an admin against Postgres) are the Phase 2 gates for contract and data isolation.
+
+Legacy tables `academic_term`, `course` and `schedule_event` (owner-scoped copies behind `/api/v1/classes` and `/api/v1/schedule/*`) are unchanged and are reconciled with the shared model in Phase 3, when staff data entry and CSV import exist.
+
 ## Configuration, database and demo
 
 Copy `.env.example` to `.env.local` for local development. Both `CAMPUSOS_DEMO_MODE` and `NEXT_PUBLIC_CAMPUSOS_DEMO_MODE` must match. Set both to `true` for the fixture prototype; production may use the demo only when that mode is explicitly selected. Disable demo mode only after configuring a PostgreSQL pooled `DATABASE_URL`, direct `DIRECT_URL`, and a 32-character-or-longer `BETTER_AUTH_SECRET`. Production server mode also requires an HTTPS `BETTER_AUTH_URL`.
@@ -120,7 +137,7 @@ Dependensi codegen seperti Freezed/json_serializable tidak digunakan; model dan 
 | Validation | Zod schemas for environment, academic module, notification, task, and schedule query input. |
 | Authentication | Better Auth 1.7.29 with username and OAuth provider plugins; same user/session store for web and mobile. |
 | Password / rate limit | Built-in scrypt; database-backed limits, 5/minute for each email and username sign-in endpoint. |
-| Mobile OAuth | Public native client, authorization code + PKCE, `profile:read`, `tasks:read`, `schedule:read`, `academic:read`, `notifications:read`, and `notifications:write`, 10-minute JWT access and 30-day rotating refresh. |
+| Mobile OAuth | Public native client, authorization code + PKCE, `profile:read`, `tasks:read`, `schedule:read`, `academic:read`, `academic:write`, `notifications:read`, and `notifications:write`, 10-minute JWT access and 30-day rotating refresh. |
 | Demo | Explicit, matching server/public flags; fixture mode does not connect to PostgreSQL. |
 | Account creation | Self-service with ac.id email domains (subdomains included), mandatory verification, everyone starts as `student`; elevated roles by admin approval. NPM is self-declared at onboarding (not verified against a campus system). |
 | Official campus providers and data permissions | TBD (owner input needed); no external campus integration is implemented. |

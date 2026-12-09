@@ -128,3 +128,7 @@ Staging is the Vercel **Preview** environment backed by its own Neon branch (nev
 ## 11. Scheduled account purge
 
 Accounts marked for deletion are removed 30 days after the request. Until a scheduler is set up, the owner runs `npm run user:purge-deleted` (with the production `DIRECT_URL`, see section 3) at least weekly; `-- --dry-run` makes no changes. Run migration `20261209160000_account_deletion` before deploying this feature.
+
+## 12. Re-provision the mobile OAuth client after Phase 2
+
+Phase 2 added the OAuth scope `academic:write` (enrolling, QR check-in, consultation and final project actions from the app). After deploying, run `npm run auth:provision-mobile` (without `--check`) against the production database so the mobile client is allowed to request it, then `npm run auth:provision-mobile -- --check`. Users sign in again to grant the new scope.
