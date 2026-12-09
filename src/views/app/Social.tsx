@@ -1,4 +1,4 @@
-import { Share2, ShieldCheck } from "lucide-react";
+import { AtSign, Share2, ShieldCheck } from "lucide-react";
 import { PageHeader, EmptyState, SkeletonList, ErrorState, Badge } from "../../components/ui/display";
 import { useDemo, useViewState } from "../../lib/demo";
 import { socialLinks } from "../../lib/fixtures";
@@ -43,7 +43,7 @@ export default function Social() {
         </div>
         <p className="mb-3 text-caption text-muted">Begini bentuk baris tautan setelah ada akun yang terverifikasi. Baris ini tidak bisa diklik.</p>
         <div aria-hidden className="flex min-h-14 items-center gap-3 rounded-md border border-line bg-surface px-4 py-3">
-          <i className="bi bi-instagram text-[22px] text-primary" />
+          <AtSign aria-hidden className="size-[22px] text-primary" />
           <span className="min-w-0 flex-1">
             <span className="block text-label font-semibold">Instagram</span>
             <span className="block text-caption text-muted">@nama-akun-resmi</span>
