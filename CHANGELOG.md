@@ -7,6 +7,7 @@ The repository contains tags `v1.0.0`–`v1.9.0`, while only `v1.0.0` has a publ
 ## [Unreleased]
 
 ### Added
+- Phase 6 quality and security: enforced CSP, dependency audit gate and Dependabot, axe accessibility e2e with label-in-name fixes, client bundle budget and load-test tool, threat model, runbooks, incident response, backup and restore procedure, privacy retention policy (UU PDP) and updated privacy notice and terms, audit log retention job.
 - Phase 4 social and content: direct and class chat with polling and live stream, blocks, reports and moderator hide; media uploads with signed downloads and submission attachments; Jelajah catalog with join by code; chat retention job. New `chat` and `media` flags, OpenAPI Chat and Media tags, `RATE_LIMITED` error code.
 - Phase 3 role features: staff area for lecturers, assistants and admins; class, roster and announcement management; QR attendance screens with manual marks; lab assistants; assignments, submissions and grading; RPS, contract and guidance screens; admin user management, role approvals, audit viewer, academic calendar; CSV import with dry run; news CMS and moderation reports.
 - Phase 2 academic data model and API: semesters, class catalog, KRS enrollment, KHS grades with IPS/IPK, student card, finance records (read-only), rotating QR attendance, RPS, course contract, academic calendar, academic consultation and final project guidance. New `academic:write` scope; OpenAPI contract and data-isolation tests.

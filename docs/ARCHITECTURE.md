@@ -90,7 +90,7 @@ Chat and media are behind the `chat` and `media` flags; `media` also needs the S
 
 Copy `.env.example` to `.env.local` for local development. Both `CAMPUSOS_DEMO_MODE` and `NEXT_PUBLIC_CAMPUSOS_DEMO_MODE` must match. Set both to `true` for the fixture prototype; production may use the demo only when that mode is explicitly selected. Disable demo mode only after configuring a PostgreSQL pooled `DATABASE_URL`, direct `DIRECT_URL`, and a 32-character-or-longer `BETTER_AUTH_SECRET`. Production server mode also requires an HTTPS `BETTER_AUTH_URL`.
 
-The PostgreSQL migrations are committed, but have not been applied to a database in this environment because no Neon credentials were provided. `npm run db:migrate` deploys checked-in migrations. Seeding additionally requires `CAMPUSOS_ALLOW_SEED=true`, an existing synthetic student ID, and refuses Vercel Production. Local production deployment target, domain, backups, monitoring and data-retention policy remain TBD (owner input needed).
+The PostgreSQL migrations are committed, but have not been applied to a database in this environment because no Neon credentials were provided. `npm run db:migrate` deploys checked-in migrations. Seeding additionally requires `CAMPUSOS_ALLOW_SEED=true`, an existing synthetic student ID, and refuses Vercel Production. Retention, backup and incident procedures are in [PRIVACY_RETENTION.md](PRIVACY_RETENTION.md), [BACKUP_RESTORE.md](BACKUP_RESTORE.md), [RUNBOOKS.md](RUNBOOKS.md) and [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md); the threat model is [THREAT_MODEL.md](THREAT_MODEL.md). Production domain, monitoring accounts and a real restore drill still need the owner.
 
 ## Decision log
 
