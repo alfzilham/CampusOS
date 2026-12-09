@@ -50,6 +50,7 @@ model User {
   @@unique([email])
   @@unique([username])
   @@map("user")
+  mediaFiles MediaFile[]
 }
 
 model Session {
@@ -809,6 +810,7 @@ model Submission {
   gradedAt     DateTime?
   assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
   student      User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  attachments  MediaFile[]
 
   @@unique([assignmentId, studentId])
   @@index([studentId, submittedAt])
@@ -861,4 +863,23 @@ model Report {
   @@unique([reporterId, targetType, targetId])
   @@index([status, createdAt])
   @@map("report")
+}
+
+model MediaFile {
+  id           String      @id
+  ownerId      String
+  key          String      @unique
+  name         String
+  contentType  String
+  size         Int
+  purpose      String
+  submissionId String?
+  createdAt    DateTime    @default(now())
+  deletedAt    DateTime?
+  owner        User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  submission   Submission? @relation(fields: [submissionId], references: [id], onDelete: SetNull)
+
+  @@index([ownerId, createdAt])
+  @@index([submissionId])
+  @@map("media_file")
 }

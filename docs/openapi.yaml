@@ -15,6 +15,7 @@ tags:
   - name: Academic
   - name: Admin
   - name: News
+  - name: Media
   - name: Notifications
   - name: Tasks
   - name: Schedule
@@ -3042,6 +3043,118 @@ paths:
             application/json:
               schema: { type: object, additionalProperties: true }
 
+  /api/v1/media:
+    get:
+      tags: [Media]
+      summary: "List your uploaded files"
+      description: "Only your own files. Newest first. Deleted files are not listed."
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: purpose, in: query, schema: { type: string, enum: [general, message, submission] } }
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/Media" } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { description: The media feature is switched off; error code NOT_FOUND. }
+    post:
+      tags: [Media]
+      summary: "Upload a file"
+      description: "multipart/form-data with `file` and optional `purpose` (general, message or submission). Maximum 4 MiB; PDF, PNG, JPEG, WebP or plain text only, and the content must match the declared type. At most 10 uploads per minute and 50 stored files per account."
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:write]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                purpose: { type: string, enum: [general, message, submission], default: general }
+      responses:
+        "200":
+          description: Stored.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/Media" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { description: The media feature is switched off; error code NOT_FOUND. }
+        "409": { description: Storage quota reached; error code CONFLICT. }
+        "413": { description: File too large; error code PAYLOAD_TOO_LARGE. }
+        "429": { description: Upload rate limit reached; error code RATE_LIMITED. }
+        "503": { description: File storage is not configured; error code SERVICE_UNAVAILABLE. }
+
+  /api/v1/media/{mediaId}:
+    delete:
+      tags: [Media]
+      summary: "Delete one of your files"
+      description: "Files already attached to a submission cannot be deleted (409). Another person's file looks like a missing one (404)."
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:write]
+      parameters:
+        - { name: mediaId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Deleted. }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: File is attached to a submission; error code CONFLICT. }
+
+  /api/v1/media/{mediaId}/url:
+    get:
+      tags: [Media]
+      summary: "Get a short-lived download URL"
+      description: "Returns a signed URL valid for 5 minutes. Allowed for the owner, the lecturer of a class the file was submitted to, participants of a conversation the file was sent in, and an admin while the file has an open report. Everyone else gets 404. Files are never public."
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      parameters:
+        - { name: mediaId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required: [url, expiresAt, name, contentType, size]
+                        properties:
+                          url: { type: string }
+                          expiresAt: { type: string, format: date-time }
+                          name: { type: string }
+                          contentType: { type: string }
+                          size: { type: integer }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { description: File storage is not configured; error code SERVICE_UNAVAILABLE. }
+
 components:
   securitySchemes:
     CampusOSSession:
@@ -3253,8 +3366,9 @@ components:
           properties: { enrolled: { type: integer }, submitted: { type: integer }, graded: { type: integer } }
     Submission:
       type: object
-      required: [body, submittedAt, late, score, feedback, gradedAt]
+      required: [body, submittedAt, late, score, feedback, gradedAt, attachments]
       properties:
+        attachments: { type: array, items: { $ref: "#/components/schemas/Media" } }
         body: { type: string }
         submittedAt: { type: string, format: date-time }
         late: { type: boolean }
@@ -3267,6 +3381,7 @@ components:
       additionalProperties: false
       properties:
         body: { type: string, minLength: 1, maxLength: 10000 }
+        attachmentIds: { type: array, maxItems: 3, uniqueItems: true, items: { type: string }, description: "Ids of your own files uploaded with purpose `submission`. Replaces the earlier list." }
     GradeInput:
       type: object
       required: [score]
@@ -3960,6 +4075,17 @@ components:
         courseCode: { type: string }
         section: { type: string }
         sks: { type: integer, minimum: 0 }
+    Media:
+      type: object
+      required: [id, name, contentType, size, purpose, createdAt]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        contentType: { type: string, enum: [application/pdf, image/png, image/jpeg, image/webp, text/plain] }
+        size: { type: integer }
+        purpose: { type: string, enum: [general, message, submission] }
+        createdAt: { type: string, format: date-time }
+
   responses:
     InvalidRequest:
       description: Query or path input failed validation.

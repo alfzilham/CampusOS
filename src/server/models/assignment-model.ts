@@ -4,13 +4,16 @@ import { getPrisma } from "../db/prisma";
 import type { Prisma } from "../../generated/prisma/client";
 import { ASSIGNMENT_TASK_SOURCE } from "./task-materialize";
 import type { AssignmentDto, AssignmentPatch, SubmissionDto } from "./assignment-schema";
+import { toMediaDto } from "./media-model";
 import type { AssignmentRepository } from "../services/assignment-service";
 
 type AssignmentRow = { id: string; offeringId: string; title: string; instructions: string; category: string; points: number | null; dueAt: Date | null; allowLate: boolean; createdAt: Date };
 const toDto = (a: AssignmentRow): AssignmentDto => ({ id: a.id, offeringId: a.offeringId, title: a.title, instructions: a.instructions, category: a.category, points: a.points, dueAt: a.dueAt?.toISOString() ?? null, allowLate: a.allowLate, createdAt: a.createdAt.toISOString() });
 
-type SubmissionRow = { body: string; submittedAt: Date; late: boolean; score: Prisma.Decimal | null; feedback: string | null; gradedAt: Date | null };
-const toSubmission = (s: SubmissionRow): SubmissionDto => ({ body: s.body, submittedAt: s.submittedAt.toISOString(), late: s.late, score: s.score === null ? null : Number(s.score), feedback: s.feedback, gradedAt: s.gradedAt?.toISOString() ?? null });
+type AttachmentRow = { id: string; name: string; contentType: string; size: number; purpose: string; createdAt: Date };
+type SubmissionRow = { body: string; submittedAt: Date; late: boolean; score: Prisma.Decimal | null; feedback: string | null; gradedAt: Date | null; attachments?: AttachmentRow[] };
+const withAttachments = { attachments: { where: { deletedAt: null }, orderBy: { createdAt: "asc" as const } } };
+const toSubmission = (s: SubmissionRow): SubmissionDto => ({ body: s.body, submittedAt: s.submittedAt.toISOString(), late: s.late, score: s.score === null ? null : Number(s.score), feedback: s.feedback, gradedAt: s.gradedAt?.toISOString() ?? null, attachments: (s.attachments ?? []).map(toMediaDto) });
 
 export const assignmentRepository: AssignmentRepository = {
   async findOfferingOwner(offeringId) {
@@ -65,7 +68,7 @@ export const assignmentRepository: AssignmentRepository = {
     if (!row) return null;
     const [students, submissions] = await Promise.all([
       getPrisma().enrollment.findMany({ where: { offeringId: row.offeringId, status: "ENROLLED" }, orderBy: { student: { name: "asc" } }, select: { student: { select: { id: true, name: true, studentProfile: { select: { npm: true } } } } } }),
-      getPrisma().submission.findMany({ where: { assignmentId } }),
+      getPrisma().submission.findMany({ where: { assignmentId }, include: withAttachments }),
     ]);
     const byStudent = new Map(submissions.map((s) => [s.studentId, s]));
     return {
@@ -78,19 +81,29 @@ export const assignmentRepository: AssignmentRepository = {
     return row?.assignmentId ? { assignmentId: row.assignmentId, dueAt: row.dueAt, allowLate: row.allowLate } : null;
   },
   async findSubmission(assignmentId, studentId) {
-    const row = await getPrisma().submission.findUnique({ where: { assignmentId_studentId: { assignmentId, studentId } } });
+    const row = await getPrisma().submission.findUnique({ where: { assignmentId_studentId: { assignmentId, studentId } }, include: withAttachments });
     return row ? toSubmission(row) : null;
   },
-  async saveSubmission(assignmentId, studentId, body, late, at) {
+  async saveSubmission(assignmentId, studentId, body, late, at, attachmentIds) {
     return getPrisma().$transaction(async (tx) => {
       const existing = await tx.submission.findUnique({ where: { assignmentId_studentId: { assignmentId, studentId } } });
       if (existing?.gradedAt) return null;
       const row = existing
         ? await tx.submission.update({ where: { id: existing.id }, data: { body, late, submittedAt: at } })
         : await tx.submission.create({ data: { id: randomUUID(), assignmentId, studentId, body, late, submittedAt: at } });
+      // The attachment list replaces the previous one; files dropped from it stay in the student's library.
+      await tx.mediaFile.updateMany({ where: { submissionId: row.id, id: { notIn: attachmentIds } }, data: { submissionId: null } });
+      if (attachmentIds.length > 0) await tx.mediaFile.updateMany({ where: { id: { in: attachmentIds }, ownerId: studentId, deletedAt: null }, data: { submissionId: row.id } });
       await tx.task.updateMany({ where: { assignmentId, ownerId: studentId }, data: { status: "DONE" } });
-      return toSubmission(row);
+      const attachments = await tx.mediaFile.findMany({ where: { submissionId: row.id, deletedAt: null }, orderBy: { createdAt: "asc" } });
+      return toSubmission({ ...row, attachments });
     });
+  },
+  async attachmentsUsable(studentId, assignmentId, ids) {
+    const count = await getPrisma().mediaFile.count({
+      where: { id: { in: ids }, ownerId: studentId, deletedAt: null, purpose: "submission", OR: [{ submissionId: null }, { submission: { assignmentId, studentId } }] },
+    });
+    return count === ids.length;
   },
   async isEnrolled(studentId, offeringId) {
     return (await getPrisma().enrollment.count({ where: { studentId, offeringId, status: "ENROLLED" } })) > 0;
