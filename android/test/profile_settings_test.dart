@@ -1,3 +1,4 @@
+import "package:campusos/features/update/data/update_service.dart";
 import "package:campusos/core/providers.dart";
 import "package:campusos/core/theme/campus_theme.dart";
 import "package:campusos/features/home/data/home_repository.dart";
@@ -40,6 +41,11 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [
+          updateCheckProvider.overrideWith(
+            (ref) async => const UpdateResult(UpdateStatus.unavailable),
+          ),
+        ],
         child: MaterialApp(theme: CampusTheme.light(), home: const SettingsScreen()),
       ),
     );

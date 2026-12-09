@@ -1,6 +1,7 @@
 import "package:material_ui/material_ui.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../../update/presentation/update_card.dart";
 import "../data/appearance_controller.dart";
 
 class SettingsScreen extends ConsumerWidget {
@@ -57,6 +58,10 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
+          const SizedBox(height: 24),
+          Text("PEMBARUAN", style: Theme.of(context).textTheme.labelMedium),
+          const SizedBox(height: 8),
+          const UpdateCard(),
           const SizedBox(height: 24),
           Text("TENTANG", style: Theme.of(context).textTheme.labelMedium),
           const SizedBox(height: 8),
