@@ -531,7 +531,7 @@ paths:
     post:
       tags: [Identity]
       summary: Sign in to the browser session using a username or NIM
-      description: Better Auth username endpoint. Sign-up is disabled; accounts must be provisioned separately.
+      description: Better Auth username endpoint. Sign-in is refused until the account's email is verified (HTTP 403).
       requestBody:
         required: true
         content:
@@ -546,6 +546,109 @@ paths:
         "200": { description: Session established; Better Auth response format. }
         "401": { description: Invalid credentials; response does not identify which field failed. }
         "429": { description: Login rate limit reached. }
+
+  /api/v1/auth/sign-up/email:
+    post:
+      tags: [Identity]
+      summary: Register a student account (web only, behind the signup flag)
+      description: >-
+        Better Auth endpoint. Only addresses whose domain is, or is a subdomain of, ac.id are accepted (configurable).
+        The account is created as `student` and unverified; a verification email is sent and sign-in is refused until the
+        link is used. Requires a Turnstile token in the `x-captcha-response` header when bot protection is configured.
+        A duplicate address returns the same response shape as a new one (enumeration-safe). Returns 400 when sign-up is
+        disabled or the domain is not allowed. Mobile clients hand sign-up off to the system browser.
+      parameters:
+        - { name: x-captcha-response, in: header, required: false, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 100 }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 12, maxLength: 128 }
+                callbackURL: { type: string, description: Same-origin path opened after verification. }
+      responses:
+        "200": { description: Registration accepted; verify the email to sign in. }
+        "400": { description: Sign-up disabled or email domain not allowed. }
+        "403": { description: Captcha missing or failed. }
+        "429": { description: Rate limit reached. }
+
+  /api/v1/auth/verify-email:
+    get:
+      tags: [Identity]
+      summary: Verify an email address from the emailed link
+      parameters:
+        - { name: token, in: query, required: true, schema: { type: string } }
+        - { name: callbackURL, in: query, required: false, schema: { type: string } }
+      responses:
+        "200": { description: Email verified. }
+        "302": { description: Redirect to the callback URL. }
+        "400": { description: Token invalid or expired (valid for 1 hour). }
+
+  /api/v1/auth/send-verification-email:
+    post:
+      tags: [Identity]
+      summary: Resend the verification email
+      description: Always returns success for any address (enumeration-safe). Limited to 3 requests per minute.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+                callbackURL: { type: string }
+      responses:
+        "200": { description: Accepted. }
+        "429": { description: Rate limit reached. }
+
+  /api/v1/auth/request-password-reset:
+    post:
+      tags: [Identity]
+      summary: Request a password reset email
+      description: Always returns the same success response whether or not the address has an account. Requires a Turnstile token in `x-captcha-response` when configured. Links are valid for 1 hour and single use.
+      parameters:
+        - { name: x-captcha-response, in: header, required: false, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+                redirectTo: { type: string, description: Same-origin reset page that receives the token. }
+      responses:
+        "200": { description: Accepted. }
+        "403": { description: Captcha missing or failed. }
+        "429": { description: Rate limit reached. }
+
+  /api/v1/auth/reset-password:
+    post:
+      tags: [Identity]
+      summary: Set a new password using a reset token
+      description: Revokes all existing sessions for the account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [newPassword, token]
+              properties:
+                newPassword: { type: string, minLength: 12, maxLength: 128 }
+                token: { type: string }
+      responses:
+        "200": { description: Password changed. }
+        "400": { description: Token invalid or expired. }
+        "429": { description: Rate limit reached. }
 
   /api/v1/auth/sign-out:
     post:

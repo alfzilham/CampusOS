@@ -2,7 +2,18 @@
 
 CampusOS uses Better Auth with `BETTER_AUTH_URL` as its base URL. The trusted origin is derived from that URL, so set the public application URL correctly in each environment. Production requires an HTTPS URL. Browser cookies are HttpOnly and SameSite=Lax; Secure is enabled in production.
 
-Public email/password sign-up is disabled. Accounts are created by an administrator through the supported operations tooling; users authenticate with their provisioned email address or username.
+Self-service sign-up is available on the web only, behind the `signup` feature flag (see [Deployment](DEPLOYMENT.md)); production keeps it off until `CAMPUSOS_FLAGS` lists `signup`, Resend email is configured and a Turnstile secret exists. Operators can still provision accounts with the CLI, which creates verified accounts. Users authenticate with their email address or username.
+
+## Self-service sign-up
+
+- **Domain allow-list:** only addresses whose domain is, or is a subdomain of, an entry in `CAMPUSOS_ALLOWED_EMAIL_DOMAINS` (default `ac.id`) are accepted; `CAMPUSOS_EMAIL_DOMAIN_DENYLIST` blocks specific domains. The same check applies to email changes.
+- **Role:** everyone registers as `student`. A role in the request is ignored. Lecturer, assistant and admin roles are granted only by admin approval or a trusted operator.
+- **Verification:** sign-in is refused until the emailed link (valid 1 hour) is used. Resend is limited to 3 per minute.
+- **Password reset:** request and reset links are valid 1 hour; resetting revokes all sessions.
+- **Enumeration safety:** sign-up with an existing address and reset requests for unknown addresses return the same response as the success path, and email is sent after the response.
+- **Bot protection:** Cloudflare Turnstile (`TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`) is enforced on sign-up and password reset requests via the `x-captcha-response` header.
+- **Rate limits (per minute):** sign-up 5, reset request 3, reset 5, resend verification 3, change password 5, change email 3, plus the sign-in limits below.
+- **Mobile:** the Android app hands sign-up and recovery to the system browser; OAuth sign-in with PKCE is unchanged.
 
 ## Lifetimes
 

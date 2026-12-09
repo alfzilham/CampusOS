@@ -11,11 +11,12 @@ export interface FlagEnvironment {
   CAMPUSOS_FLAGS?: string;
   RESEND_API_KEY?: string;
   CAMPUSOS_EMAIL_FROM?: string;
+  TURNSTILE_SECRET_KEY?: string;
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
 }
 
-export type FlagState = { enabled: true } | { enabled: false; reason: "off" | "missing-email" | "missing-storage" };
+export type FlagState = { enabled: true } | { enabled: false; reason: "off" | "missing-email" | "missing-captcha" | "missing-storage" };
 
 function emailConfigured(env: FlagEnvironment): boolean {
   return Boolean(env.RESEND_API_KEY && env.CAMPUSOS_EMAIL_FROM) || env.NODE_ENV !== "production";
@@ -34,6 +35,7 @@ function listed(env: FlagEnvironment, flag: FeatureFlag): boolean {
 export function getFlagState(flag: FeatureFlag, env: FlagEnvironment = process.env as FlagEnvironment): FlagState {
   if (!listed(env, flag)) return { enabled: false, reason: "off" };
   if ((flag === "signup" || flag === "roleRequests") && !emailConfigured(env)) return { enabled: false, reason: "missing-email" };
+  if (flag === "signup" && env.NODE_ENV === "production" && !env.TURNSTILE_SECRET_KEY) return { enabled: false, reason: "missing-captcha" };
   if (flag === "media" && !storageConfigured(env)) return { enabled: false, reason: "missing-storage" };
   return { enabled: true };
 }

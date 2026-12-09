@@ -1,10 +1,27 @@
 import { oauthProvider } from "@better-auth/oauth-provider";
-import { jwt, username } from "better-auth/plugins";
+import { APIError, createAuthMiddleware } from "better-auth/api";
+import { captcha, jwt, username } from "better-auth/plugins";
+import { isAllowedCampusEmail, policyFromEnv } from "./email-domain-policy";
+import { isFlagEnabled } from "./feature-flags";
 import { getApiResource, type ServerEnv } from "./env-schema";
 import { API_RESOURCE_SCOPES, OAUTH_SUPPORTED_SCOPES } from "./oauth-scopes";
 
-export function createAuthOptions(env: ServerEnv) {
+interface MailUser { email: string; name: string }
+
+/** Delivery callbacks are injected so this module stays free of server-only imports and is easy to test. */
+export interface AuthDependencies {
+  sendVerificationEmail?: (data: { user: MailUser; url: string }) => Promise<void>;
+  sendResetPassword?: (data: { user: MailUser; url: string }) => Promise<void>;
+  /** Runs delivery after the response so timing does not reveal whether an account exists. */
+  runInBackground?: (task: Promise<unknown>) => void;
+}
+
+const BAD_DOMAIN_MESSAGE = "Gunakan alamat email kampus dengan domain ac.id.";
+
+export function createAuthOptions(env: ServerEnv, deps: AuthDependencies = {}) {
   const resource = getApiResource(env.BETTER_AUTH_URL);
+  const domainPolicy = policyFromEnv(env);
+  const signUpEnabled = isFlagEnabled("signup", env);
 
   return {
     appName: "CampusOS",
@@ -14,9 +31,36 @@ export function createAuthOptions(env: ServerEnv) {
     trustedOrigins: [new URL(env.BETTER_AUTH_URL).origin],
     emailAndPassword: {
       enabled: true,
-      disableSignUp: true,
+      disableSignUp: !signUpEnabled,
+      requireEmailVerification: true,
       minPasswordLength: 12,
       maxPasswordLength: 128,
+      resetPasswordTokenExpiresIn: 60 * 60,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: async ({ user, url }: { user: MailUser; url: string }) => {
+        await deps.sendResetPassword?.({ user, url });
+      },
+      // An existing address gets the same response as a new one; nothing is sent to avoid enumeration and spam.
+      onExistingUserSignUp: async () => {},
+    },
+    emailVerification: {
+      sendOnSignUp: true,
+      sendOnSignIn: true,
+      autoSignInAfterVerification: true,
+      expiresIn: 60 * 60,
+      sendVerificationEmail: async ({ user, url }: { user: MailUser; url: string }) => {
+        await deps.sendVerificationEmail?.({ user, url });
+      },
+    },
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== "/sign-up/email" && ctx.path !== "/change-email") return;
+        const body = ctx.body as { email?: unknown; newEmail?: unknown } | undefined;
+        const candidate = ctx.path === "/sign-up/email" ? body?.email : body?.newEmail;
+        if (typeof candidate !== "string" || !isAllowedCampusEmail(candidate, domainPolicy)) {
+          throw new APIError("BAD_REQUEST", { message: BAD_DOMAIN_MESSAGE });
+        }
+      }),
     },
     session: {
       expiresIn: 60 * 60 * 24 * 7,
@@ -40,6 +84,12 @@ export function createAuthOptions(env: ServerEnv) {
       customRules: {
         "/sign-in/email": { window: 60, max: 5 },
         "/sign-in/username": { window: 60, max: 5 },
+        "/sign-up/email": { window: 60, max: 5 },
+        "/request-password-reset": { window: 60, max: 3 },
+        "/reset-password": { window: 60, max: 5 },
+        "/send-verification-email": { window: 60, max: 3 },
+        "/change-password": { window: 60, max: 5 },
+        "/change-email": { window: 60, max: 3 },
       },
     },
     advanced: {
@@ -50,8 +100,12 @@ export function createAuthOptions(env: ServerEnv) {
         sameSite: "lax" as const,
         secure: env.NODE_ENV === "production",
       },
+      ...(deps.runInBackground ? { backgroundTasks: { handler: deps.runInBackground } } : {}),
     },
     plugins: [
+      ...(env.TURNSTILE_SECRET_KEY
+        ? [captcha({ provider: "cloudflare-turnstile" as const, secretKey: env.TURNSTILE_SECRET_KEY, endpoints: ["/sign-up/email", "/request-password-reset"] })]
+        : []),
       username({
         usernameValidator: (value) => /^[a-zA-Z0-9._-]{3,30}$/.test(value),
       }),

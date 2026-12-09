@@ -80,7 +80,7 @@ async function createUser() {
   const hashedPassword = await context.password.hash(password);
   const id = randomUUID();
   await prisma.$transaction(async (tx) => {
-    await tx.user.create({ data: { id, name, email, emailVerified: false, role, ...(username ? { username, displayUsername: username } : {}) } });
+    await tx.user.create({ data: { id, name, email, emailVerified: true, role, ...(username ? { username, displayUsername: username } : {}) } });
     await tx.account.create({ data: { id: randomUUID(), accountId: id, providerId: "credential", userId: id, password: hashedPassword } });
   });
   console.info(`Created user ${id}. Temporary password (show this once): ${password}`);
