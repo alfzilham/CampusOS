@@ -74,3 +74,13 @@ describe("templates", () => {
     expect(escapeHtml(`"'&<>`)).toBe("&quot;&#39;&amp;&lt;&gt;");
   });
 });
+
+import { changeEmailMessage } from "./templates";
+
+describe("change email template", () => {
+  it("escapes the new address and requires a safe link", () => {
+    const m = changeEmailMessage({ to: "a@b.ac.id", name: "A", newEmail: "<b>x</b>@c.ac.id", url: "https://campusos.example/confirm?t=1" });
+    expect(m.html).not.toContain("<b>x</b>");
+    expect(() => changeEmailMessage({ to: "a@b.ac.id", name: "A", newEmail: "x@c.ac.id", url: "http://evil.example/x" })).toThrow();
+  });
+});

@@ -3,7 +3,7 @@ import { after } from "next/server";
 import type { AuthDependencies } from "./auth-options";
 import { getEmailService } from "./services/email";
 import { EmailDeliveryError, type EmailMessage } from "./services/email/email-service";
-import { resetPasswordMessage, verifyEmailMessage } from "./services/email/templates";
+import { changeEmailMessage, resetPasswordMessage, verifyEmailMessage } from "./services/email/templates";
 
 async function deliver(message: () => EmailMessage) {
   try {
@@ -27,5 +27,6 @@ function runInBackground(task: Promise<unknown>) {
 export const authDependencies: AuthDependencies = {
   runInBackground,
   sendVerificationEmail: ({ user, url }) => deliver(() => verifyEmailMessage({ to: user.email, name: user.name, url })),
+  sendChangeEmailConfirmation: ({ user, newEmail, url }) => deliver(() => changeEmailMessage({ to: user.email, name: user.name, newEmail, url })),
   sendResetPassword: ({ user, url }) => deliver(() => resetPasswordMessage({ to: user.email, name: user.name, url })),
 };

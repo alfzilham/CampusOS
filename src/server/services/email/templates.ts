@@ -39,3 +39,9 @@ export function roleDecisionMessage(input: { to: string; name: string; role: str
   const { html, text } = layout(title, [`Halo ${input.name},`, detail]);
   return { to: input.to, subject: `CampusOS: ${title.toLowerCase()}`, html, text };
 }
+
+export function changeEmailMessage(input: { to: string; name: string; newEmail: string; url: string }): EmailMessage {
+  assertHttpsOrLocal(input.url);
+  const { html, text } = layout("Konfirmasi perubahan email", [`Halo ${input.name},`, `Kami menerima permintaan mengganti email akun CampusOS Anda menjadi ${input.newEmail}. Konfirmasi hanya jika Anda yang memintanya.`], { label: "Konfirmasi perubahan", url: input.url });
+  return { to: input.to, subject: "Konfirmasi perubahan email CampusOS", html, text };
+}
