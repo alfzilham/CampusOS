@@ -132,3 +132,14 @@ Accounts marked for deletion are removed 30 days after the request. Until a sche
 ## 12. Re-provision the mobile OAuth client after Phase 2
 
 Phase 2 added the OAuth scope `academic:write` (enrolling, QR check-in, consultation and final project actions from the app). After deploying, run `npm run auth:provision-mobile` (without `--check`) against the production database so the mobile client is allowed to request it, then `npm run auth:provision-mobile -- --check`. Users sign in again to grant the new scope.
+
+## 13. Loading academic data with CSV import
+
+Admins load data at **Impor CSV** (`/staff/impor`). Recommended order, one file per type, each checked with **Periksa (simulasi)** before **Impor sekarang**:
+
+1. `semesters` (code, dates, KRS window; `active=true` deactivates the others)
+2. `offerings` (classes with lecturer email, room, capacity and weekly meetings; lecturers must already have accounts with the lecturer role)
+3. `enrollments` (students are identified by NPM, so they must have completed onboarding)
+4. `grades` (`published=true` makes them visible to students) and `finance`
+
+Download each template from the same page. Files are UTF-8 with a header row, at most 2 MB and 2000 rows; a single bad row means nothing is saved and the screen lists every problem with its line number. Re-importing the same file is safe (classes, semesters, finance with a `reference`, and grades update in place). Imports are audit logged as `import.completed`. Letter grades are derived from scores on the 4.0 scale unless a `letter` is given.
