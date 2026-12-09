@@ -750,6 +750,80 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: KRS window closed; error code CONFLICT. }
 
+  /api/v1/academic/grades:
+    get:
+      tags: [Academic]
+      summary: Read the authenticated student's grades (KHS)
+      description: Only the caller's own published grades. IPS is per semester and IPK cumulative, weighted by SKS on a 4.0 scale; grades without points (for example T) are excluded. Students and assistants only.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      parameters:
+        - { name: semesterId, in: query, schema: { type: string, maxLength: 64 } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/Khs" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+
+  /api/v1/me/student-card:
+    get:
+      tags: [Academic]
+      summary: Read the digital student card
+      description: Built from the caller's profile and the active semester. 404 until onboarding is completed.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/StudentCard" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/me/finance:
+    get:
+      tags: [Academic]
+      summary: Read the authenticated student's finance records (read-only)
+      description: Billing records and the outstanding total (billed plus overdue, in IDR). CampusOS does not process payments.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: status, in: query, schema: { type: string, enum: [billed, paid, overdue, waived] } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/Finance" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+
+
   /api/v1/tasks:
     get:
       tags: [Tasks]
@@ -1278,6 +1352,66 @@ components:
             academic:read: Read shared academic data and records owned by the authenticated account
             academic:write: Perform academic actions for the authenticated account, such as enrolling and attendance check-in
   schemas:
+    Khs:
+      type: object
+      required: [semesters, ipk, totalSks]
+      properties:
+        semesters:
+          type: array
+          items:
+            type: object
+            required: [semesterId, semesterCode, semesterLabel, sks, ips, items]
+            properties:
+              semesterId: { type: string }
+              semesterCode: { type: string }
+              semesterLabel: { type: string }
+              sks: { type: integer }
+              ips: { type: [number, "null"] }
+              items:
+                type: array
+                items:
+                  type: object
+                  required: [enrollmentId, code, title, sks, score, letter, points]
+                  properties:
+                    enrollmentId: { type: string }
+                    code: { type: string }
+                    title: { type: string }
+                    sks: { type: integer }
+                    score: { type: [number, "null"] }
+                    letter: { type: [string, "null"] }
+                    points: { type: [number, "null"] }
+        ipk: { type: [number, "null"] }
+        totalSks: { type: integer }
+    StudentCard:
+      type: object
+      required: [name, npm, studyProgram, cohort, status, semesterLabel, validUntil]
+      properties:
+        name: { type: string }
+        npm: { type: string }
+        studyProgram: { type: string }
+        cohort: { type: integer }
+        status: { type: string, enum: [active, inactive], description: Active when enrolled in the active semester. }
+        semesterLabel: { type: [string, "null"] }
+        validUntil: { type: [string, "null"], format: date }
+    Finance:
+      type: object
+      required: [outstandingIdr, records]
+      properties:
+        outstandingIdr: { type: integer }
+        records:
+          type: array
+          items:
+            type: object
+            required: [id, description, amountIdr, status, dueOn, paidOn, reference, createdAt]
+            properties:
+              id: { type: string }
+              description: { type: string }
+              amountIdr: { type: integer }
+              status: { type: string, enum: [billed, paid, overdue, waived] }
+              dueOn: { type: [string, "null"], format: date }
+              paidOn: { type: [string, "null"], format: date }
+              reference: { type: [string, "null"] }
+              createdAt: { type: string, format: date-time }
     Semester:
       type: object
       required: [id, code, label, startsOn, endsOn, krsOpensAt, krsClosesAt, active]
