@@ -976,6 +976,176 @@ paths:
         "403": { description: Not a lecturer or admin. }
         "404": { $ref: "#/components/responses/NotFound" }
 
+  /api/v1/academic/offerings/{offeringId}/rps:
+    get:
+      tags: [Academic]
+      summary: Read a class's RPS (semester learning plan)
+      description: Visible to students enrolled in the class, the class lecturer and admins; anyone else gets 404. `data` is null until the lecturer publishes one.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      parameters:
+        - { name: offeringId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { oneOf: [ { $ref: "#/components/schemas/Rps" }, { type: "null" } ] }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/academic/offerings/{offeringId}/contract:
+    get:
+      tags: [Academic]
+      summary: Read a class's course contract
+      description: Same visibility as the RPS. `data` is null until published.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      parameters:
+        - { name: offeringId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { oneOf: [ { $ref: "#/components/schemas/CourseContract" }, { type: "null" } ] }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/academic/calendar:
+    get:
+      tags: [Academic]
+      summary: Read the academic calendar
+      description: Shared by all authenticated users. Events overlapping the optional `from`/`to` dates (YYYY-MM-DD), at most 500.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: semesterId, in: query, schema: { type: string, maxLength: 64 } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/CalendarEvent" } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+
+  /api/v1/lecturer/offerings/{offeringId}/rps:
+    put:
+      tags: [Academic]
+      summary: Create or replace a class's RPS (class lecturer or admin, web session only)
+      description: Other lecturers get 404; students and assistants 403. Weeks must be unique (1 to 20).
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: offeringId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RpsInput" }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/Rps" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "403": { description: Not a lecturer or admin. }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/lecturer/offerings/{offeringId}/contract:
+    put:
+      tags: [Academic]
+      summary: Create or replace a class's course contract (class lecturer or admin, web session only)
+      description: Grading weights must add up to 100.
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: offeringId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CourseContractInput" }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/CourseContract" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "403": { description: Not a lecturer or admin. }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/admin/calendar-events:
+    post:
+      tags: [Academic]
+      summary: Add an academic calendar event (admin, web session only)
+      security:
+        - CampusOSSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CalendarEventInput" }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/CalendarEvent" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "403": { description: Not an admin. }
+
+  /api/v1/admin/calendar-events/{eventId}:
+    delete:
+      tags: [Academic]
+      summary: Delete an academic calendar event (admin, web session only)
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: eventId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: "Deleted; data is { id, deleted: true }." }
+        "403": { description: Not an admin. }
+        "404": { $ref: "#/components/responses/NotFound" }
+
   /api/v1/tasks:
     get:
       tags: [Tasks]
@@ -1504,6 +1674,81 @@ components:
             academic:read: Read shared academic data and records owned by the authenticated account
             academic:write: Perform academic actions for the authenticated account, such as enrolling and attendance check-in
   schemas:
+    RpsInput:
+      type: object
+      required: [objectives, weeks]
+      additionalProperties: false
+      properties:
+        objectives: { type: string, minLength: 10, maxLength: 5000 }
+        weeks:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            type: object
+            required: [week, topic]
+            additionalProperties: false
+            properties:
+              week: { type: integer, minimum: 1, maximum: 20 }
+              topic: { type: string, minLength: 2, maxLength: 200 }
+              method: { type: string, maxLength: 100 }
+              assessment: { type: string, maxLength: 200 }
+        references: { type: array, maxItems: 20, items: { type: string, maxLength: 300 }, default: [] }
+    Rps:
+      allOf:
+        - $ref: "#/components/schemas/RpsInput"
+        - type: object
+          required: [offeringId, updatedAt]
+          properties:
+            offeringId: { type: string }
+            updatedAt: { type: string, format: date-time }
+    CourseContractInput:
+      type: object
+      required: [body, grading]
+      additionalProperties: false
+      properties:
+        body: { type: string, minLength: 10, maxLength: 10000 }
+        grading:
+          type: array
+          minItems: 1
+          maxItems: 15
+          description: Weights must add up to 100.
+          items:
+            type: object
+            required: [component, weightPercent]
+            additionalProperties: false
+            properties:
+              component: { type: string, minLength: 2, maxLength: 100 }
+              weightPercent: { type: integer, minimum: 1, maximum: 100 }
+        minAttendancePercent: { type: integer, minimum: 0, maximum: 100, default: 75 }
+    CourseContract:
+      allOf:
+        - $ref: "#/components/schemas/CourseContractInput"
+        - type: object
+          required: [offeringId, updatedAt]
+          properties:
+            offeringId: { type: string }
+            updatedAt: { type: string, format: date-time }
+    CalendarEventInput:
+      type: object
+      required: [title, startsOn]
+      additionalProperties: false
+      properties:
+        title: { type: string, minLength: 2, maxLength: 200 }
+        kind: { type: string, enum: [academic, holiday, exam, krs, other], default: academic }
+        startsOn: { type: string, format: date }
+        endsOn: { type: string, format: date }
+        semesterId: { type: string }
+    CalendarEvent:
+      type: object
+      required: [id, semesterId, title, kind, startsOn, endsOn]
+      properties:
+        id: { type: string }
+        semesterId: { type: [string, "null"] }
+        title: { type: string }
+        kind: { type: string, enum: [academic, holiday, exam, krs, other] }
+        startsOn: { type: string, format: date }
+        endsOn: { type: [string, "null"], format: date }
     AttendanceSession:
       type: object
       required: [id, offeringId, meetingNumber, opensAt, closesAt, closedAt]
