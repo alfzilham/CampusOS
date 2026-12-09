@@ -14,6 +14,7 @@ const ALL_ROLES = APP_ROLES;
 
 const PERMISSION_ROLES = {
   "self:read": ALL_ROLES,
+  "enrollment:self": ["student", "assistant"],
   "class:manage": ["lecturer", "admin"],
   "attendance:run": ["lecturer", "assistant"],
   "grade:write": ["lecturer"],

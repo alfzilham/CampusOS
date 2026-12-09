@@ -4,7 +4,8 @@ export const API_RESOURCE_SCOPE_DESCRIPTIONS = {
   "schedule:read": "Read schedule data owned by the authenticated account",
   "notifications:read": "Read notifications owned by the authenticated account",
   "notifications:write": "Update read state on notifications owned by the authenticated account",
-  "academic:read": "Read shared academic module metadata for the authenticated account",
+  "academic:read": "Read shared academic data and records owned by the authenticated account",
+  "academic:write": "Perform academic actions for the authenticated account, such as enrolling and attendance check-in",
 } as const;
 
 export const API_RESOURCE_SCOPES = Object.keys(API_RESOURCE_SCOPE_DESCRIPTIONS) as (keyof typeof API_RESOURCE_SCOPE_DESCRIPTIONS)[];

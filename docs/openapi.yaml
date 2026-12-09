@@ -24,6 +24,7 @@ x-campusos-api-scopes:
   - notifications:read
   - notifications:write
   - academic:read
+  - academic:write
 paths:
   /api/health:
     get:
@@ -595,6 +596,160 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: Already decided; error code CONFLICT. }
 
+  /api/v1/academic/semesters:
+    get:
+      tags: [Academic]
+      summary: List semesters (active first)
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      responses:
+        "200":
+          description: Semesters, newest first, at most 50.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/Semester" } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+
+  /api/v1/academic/offerings:
+    get:
+      tags: [Academic]
+      summary: Browse the class catalog
+      description: Shared catalog of non-archived classes (offerings) for a semester. Join codes are never returned. Not owner-scoped; any authenticated role can read it.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: semesterId, in: query, schema: { type: string, maxLength: 64 } }
+        - { name: q, in: query, schema: { type: string, maxLength: 100 }, description: Case-insensitive search in code and title. }
+      responses:
+        "200":
+          description: Class offerings with pagination.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/ClassOffering" } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+
+  /api/v1/academic/offerings/{offeringId}:
+    get:
+      tags: [Academic]
+      summary: Read one class offering
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      parameters:
+        - { name: offeringId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: The offering.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/ClassOffering" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/academic/enrollments:
+    get:
+      tags: [Academic]
+      summary: Read the authenticated student's KRS
+      description: Only the caller's own active enrollments. Defaults to the active semester. Students and assistants only.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      parameters:
+        - { name: semesterId, in: query, schema: { type: string, maxLength: 64 } }
+      responses:
+        "200":
+          description: KRS with total SKS.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/Krs" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+    post:
+      tags: [Academic]
+      summary: Enroll in a class (KRS) by id or join code
+      description: >-
+        Send exactly one of `offeringId` or `joinCode`. Rules: the semester KRS window must be open, the class not
+        archived or full, the student not already enrolled in that class or another section of the same course, and at
+        most 24 SKS per semester (all violations return 409 CONFLICT with a Indonesian message). An unknown id or code returns 404.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  required: [offeringId]
+                  additionalProperties: false
+                  properties: { offeringId: { type: string } }
+                - type: object
+                  required: [joinCode]
+                  additionalProperties: false
+                  properties: { joinCode: { type: string, minLength: 4, maxLength: 32 } }
+      responses:
+        "200":
+          description: The enrollment.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/Enrollment" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: KRS rule violated; error code CONFLICT. }
+
+  /api/v1/academic/enrollments/{enrollmentId}:
+    delete:
+      tags: [Academic]
+      summary: Drop an enrollment while KRS is open
+      description: Another student's enrollment returns 404, indistinguishable from a missing one.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:write]
+      parameters:
+        - { name: enrollmentId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: "Dropped; data is { id, status: dropped }." }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: KRS window closed; error code CONFLICT. }
+
   /api/v1/tasks:
     get:
       tags: [Tasks]
@@ -953,7 +1108,7 @@ paths:
         - { name: state, in: query, required: true, schema: { type: string } }
         - { name: code_challenge, in: query, required: true, schema: { type: string } }
         - { name: code_challenge_method, in: query, required: true, schema: { const: S256 } }
-        - { name: scope, in: query, required: true, schema: { type: string, example: "openid profile offline_access profile:read tasks:read schedule:read notifications:read notifications:write academic:read" } }
+        - { name: scope, in: query, required: true, schema: { type: string, example: "openid profile offline_access profile:read tasks:read schedule:read notifications:read notifications:write academic:read academic:write" } }
         - { name: resource, in: query, required: true, schema: { type: string, format: uri, example: "https://campusos.example.edu/api/v1" } }
       responses:
         "302": { description: Redirect to the CampusOS sign-in/consent page or the registered client callback. }
@@ -1120,8 +1275,62 @@ components:
             schedule:read: Read schedule data owned by the authenticated account
             notifications:read: Read notifications owned by the authenticated account
             notifications:write: Update read state on notifications owned by the authenticated account
-            academic:read: Read shared academic module metadata for the authenticated account
+            academic:read: Read shared academic data and records owned by the authenticated account
+            academic:write: Perform academic actions for the authenticated account, such as enrolling and attendance check-in
   schemas:
+    Semester:
+      type: object
+      required: [id, code, label, startsOn, endsOn, krsOpensAt, krsClosesAt, active]
+      properties:
+        id: { type: string }
+        code: { type: string, example: "2026-1" }
+        label: { type: string }
+        startsOn: { type: string, format: date }
+        endsOn: { type: string, format: date }
+        krsOpensAt: { type: string, format: date-time }
+        krsClosesAt: { type: string, format: date-time }
+        active: { type: boolean }
+    ClassMeeting:
+      type: object
+      required: [weekday, startMinute, endMinute, room, kind]
+      properties:
+        weekday: { type: integer, minimum: 1, maximum: 7, description: "ISO weekday, 1 = Monday. Times are Asia/Jakarta." }
+        startMinute: { type: integer, minimum: 0, maximum: 1439, description: Minutes after midnight. }
+        endMinute: { type: integer, minimum: 1, maximum: 1440 }
+        room: { type: [string, "null"] }
+        kind: { type: string, enum: [kuliah, praktikum] }
+    ClassOffering:
+      type: object
+      required: [id, semesterId, code, title, section, sks, lecturerName, room, capacity, enrolledCount, archived, meetings]
+      properties:
+        id: { type: string }
+        semesterId: { type: string }
+        code: { type: string }
+        title: { type: string }
+        section: { type: string }
+        sks: { type: integer, minimum: 1, maximum: 12 }
+        lecturerName: { type: [string, "null"] }
+        room: { type: [string, "null"] }
+        capacity: { type: [integer, "null"] }
+        enrolledCount: { type: integer }
+        archived: { type: boolean }
+        meetings: { type: array, items: { $ref: "#/components/schemas/ClassMeeting" } }
+    Enrollment:
+      type: object
+      required: [id, status, enrolledAt, offering]
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [enrolled, dropped] }
+        enrolledAt: { type: string, format: date-time }
+        offering: { $ref: "#/components/schemas/ClassOffering" }
+    Krs:
+      type: object
+      required: [semesterId, totalSks, maxSks, enrollments]
+      properties:
+        semesterId: { type: [string, "null"] }
+        totalSks: { type: integer }
+        maxSks: { type: integer, example: 24 }
+        enrollments: { type: array, items: { $ref: "#/components/schemas/Enrollment" } }
     RoleRequest:
       type: object
       required: [id, requestedRole, reason, status, createdAt, decidedAt, decisionNote]

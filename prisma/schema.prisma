@@ -33,6 +33,8 @@ model User {
   courses                 Course[]
   studentProfile          StudentProfile?
   roleRequests            RoleRequest[]
+  taughtOfferings         ClassOffering[]         @relation("OfferingLecturer")
+  enrollments             Enrollment[]
 
   @@unique([email])
   @@unique([username])
@@ -445,4 +447,79 @@ model RoleRequest {
   @@index([status, createdAt])
   @@index([userId, createdAt])
   @@map("role_request")
+}
+
+model Semester {
+  id         String          @id
+  code       String          @unique
+  label      String
+  startsOn   DateTime        @db.Date
+  endsOn     DateTime        @db.Date
+  krsOpensAt DateTime
+  krsClosesAt DateTime
+  active     Boolean         @default(false)
+  createdAt  DateTime        @default(now())
+  offerings  ClassOffering[]
+
+  @@index([active])
+  @@map("semester")
+}
+
+model ClassOffering {
+  id          String         @id
+  semesterId  String
+  code        String
+  title       String
+  section     String         @default("A")
+  sks         Int
+  lecturerId  String?
+  room        String?
+  joinCode    String         @unique
+  capacity    Int?
+  archived    Boolean        @default(false)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  semester    Semester       @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+  lecturer    User?          @relation("OfferingLecturer", fields: [lecturerId], references: [id], onDelete: SetNull)
+  meetings    ClassMeeting[]
+  enrollments Enrollment[]
+
+  @@unique([semesterId, code, section])
+  @@index([semesterId, archived])
+  @@index([lecturerId])
+  @@map("class_offering")
+}
+
+model ClassMeeting {
+  id          String        @id
+  offeringId  String
+  weekday     Int
+  startMinute Int
+  endMinute   Int
+  room        String?
+  kind        ScheduleKind  @default(KULIAH)
+  offering    ClassOffering @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+
+  @@index([offeringId])
+  @@map("class_meeting")
+}
+
+enum EnrollmentStatus {
+  ENROLLED
+  DROPPED
+}
+
+model Enrollment {
+  id         String           @id
+  offeringId String
+  studentId  String
+  status     EnrollmentStatus @default(ENROLLED)
+  createdAt  DateTime         @default(now())
+  droppedAt  DateTime?
+  offering   ClassOffering    @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+  student    User             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([offeringId, studentId])
+  @@index([studentId, status])
+  @@map("enrollment")
 }
