@@ -58,7 +58,7 @@ describe("privacy-safe API request logging", () => {
     for (const route of routes) {
       const source = readFileSync(route, "utf8");
       expect(source, `${route} must use the shared logger`).toContain("withApiLogging");
-      const methods = source.split("\n").filter((line) => /^export const (GET|POST|PATCH|DELETE)\s*=/.test(line));
+      const methods = source.split("\n").filter((line) => /^export const (GET|POST|PUT|PATCH|DELETE)\s*=/.test(line));
       expect(methods.length, `${route} must export its HTTP methods`).toBeGreaterThan(0);
       for (const method of methods) expect(method, `${route} must wrap ${method}`).toContain("= withApiLogging(");
     }
