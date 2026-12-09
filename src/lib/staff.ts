@@ -33,6 +33,7 @@ export interface StaffNavItem { to: string; label: string; roles: StaffRole[] }
 export const staffNav: StaffNavItem[] = [
   { to: "/staff", label: "Ringkasan", roles: ["lecturer", "admin", "assistant"] },
   { to: "/staff/kelas", label: "Kelas", roles: ["lecturer", "admin"] },
+  { to: "/staff/bimbingan", label: "Bimbingan", roles: ["lecturer"] },
   { to: "/staff/asisten", label: "Kelas asisten", roles: ["assistant"] },
   { to: "/staff/asisten/jadwal", label: "Jadwal asisten", roles: ["assistant"] },
   { to: "/staff/akun", label: "Akun saya", roles: ["lecturer", "admin", "assistant"] },

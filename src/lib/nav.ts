@@ -41,6 +41,7 @@ export const groups: NavGroup[] = [
     { to: "/app/jadwal/semester", label: "Jadwal semester", icon: CalendarRange, description: "Daftar mata kuliah per semester" },
     { to: "/app/rps", label: "RPS", icon: ScrollText, description: "Rencana Pembelajaran Semester" },
     { to: "/app/kontrak-kuliah", label: "Kontrak kuliah", icon: FileSignature, description: "Kontrak perkuliahan per mata kuliah" },
+    { to: "/app/bimbingan", label: "Bimbingan", icon: ClipboardCheck, description: "Konsultasi dosen PA dan tugas akhir" },
     { to: "/app/akademik", label: "MyAcademic", icon: LayoutGrid, description: "Pintasan layanan akademik" },
   ] },
   { id: "asisten", label: "Asisten lab", assistantOnly: true, items: [
