@@ -19,3 +19,7 @@ uv.lock
 
 # Backups
 *.bak
+
+# Playwright
+test-results/
+playwright-report/
