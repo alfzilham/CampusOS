@@ -82,7 +82,7 @@ test("Chat: start a direct chat, exchange messages live, report, moderate, block
 
   // Class group exists for both and carries the lecturer.
   await alicePage.goto("/app/obrolan");
-  await expect(alicePage.getByRole("list", { name: "Daftar percakapan" }).getByText(/Grup kelas/)).toBeVisible();
+  await expect(alicePage.getByRole("list", { name: "Daftar percakapan" }).getByText(/Grup kelas/).first()).toBeVisible();
 
   // Report Alice's message from Bayu's side; an admin hides it from the moderation queue.
   await bayuPage.getByRole("button", { name: new RegExp(`Laporkan pesan dari Alice Pratama ${tag}`) }).click();
