@@ -4,7 +4,6 @@ import { Button } from "../../components/ui/Button";
 import { TermList } from "../../components/academic/TermList";
 import { useDemo } from "../../lib/demo";
 import { rpsRows, type DocRow } from "../../lib/fixtures";
-import { FeatureGate } from "../../components/FeatureGate";
 import { StudentClassDocs } from "../../components/academic/StudentClassDocs";
 
 function RpsContent() {
@@ -46,5 +45,5 @@ function RpsContent() {
 }
 
 export default function Rps() {
-  return <FeatureGate feature="rps"><RpsContent /></FeatureGate>;
+  return <RpsContent />;
 }

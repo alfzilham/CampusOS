@@ -24,18 +24,6 @@ export const demoOnlyFeatures = {
     unavailable: "Sumber berita resmi belum terhubung.",
     width: "max-w-[1100px]",
   },
-  rps: {
-    title: "RPS",
-    description: "Rencana Pembelajaran Semester.",
-    unavailable: "Katalog RPS belum terhubung ke layanan kampus.",
-    width: "max-w-[1100px]",
-  },
-  contract: {
-    title: "Kontrak kuliah",
-    description: "Informasi kontrak mata kuliah.",
-    unavailable: "Data kontrak kuliah belum terhubung ke layanan kampus.",
-    width: "max-w-[1100px]",
-  },
   explore: {
     title: "Jelajah",
     description: "Katalog kelas dan sumber belajar.",

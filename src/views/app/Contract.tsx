@@ -6,7 +6,6 @@ import { Dialog } from "../../components/ui/overlay";
 import { TermList } from "../../components/academic/TermList";
 import { contractRows, type DocRow } from "../../lib/fixtures";
 import { useDemo } from "../../lib/demo";
-import { FeatureGate } from "../../components/FeatureGate";
 import { StudentClassDocs } from "../../components/academic/StudentClassDocs";
 
 // Only course metadata was visible in the reference (REF20); contract fields stay as placeholders.
@@ -63,5 +62,5 @@ function ContractContent() {
 }
 
 export default function Contract() {
-  return <FeatureGate feature="contract"><ContractContent /></FeatureGate>;
+  return <ContractContent />;
 }

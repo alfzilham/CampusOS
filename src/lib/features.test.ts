@@ -16,7 +16,7 @@ describe("demo-only feature gates", () => {
 
   it("covers the modules without server APIs", () => {
     expect(Object.keys(demoOnlyFeatures)).toEqual(expect.arrayContaining([
-      "attendance", "assistantAttendance", "assistantSchedule", "news", "rps", "contract", "explore", "chat", "media",
+      "attendance", "assistantAttendance", "assistantSchedule", "news", "explore", "chat", "media",
     ]));
   });
 });
