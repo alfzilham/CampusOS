@@ -17,7 +17,11 @@ interface Options<Actor, Q, B, R> {
   mutation?: boolean;
   query?: ZodType<Q>;
   body?: ZodType<B>;
-  run(ctx: { actor: Actor; query: Q; body: B; params: Record<string, string>; request: Request }): Promise<R | Paged<R>>;
+  /** Read the body as plain text (for CSV uploads) up to this many bytes instead of parsing JSON. */
+  text?: { maxBytes: number };
+  /** When true, `run` returns a ready `Response` (for downloads). */
+  rawResponse?: boolean;
+  run(ctx: { actor: Actor; query: Q; body: B; params: Record<string, string>; request: Request; text: string }): Promise<R | Paged<R>>;
   /** When set the result must be `{ items, total }` and pagination metadata is added using the parsed `page` and `limit`. */
   paginated?: boolean;
 }
@@ -39,6 +43,8 @@ export function createHandler<Actor, Q = undefined, B = undefined, R = unknown>(
         if (!parsed.success) return jsonError(new AppError("INVALID_REQUEST", 400, "Query parameters are invalid."));
         query = parsed.data;
       }
+      let text = "";
+      if (options.text) text = await readLimitedText(request, options.text.maxBytes);
       let body = undefined as B;
       if (options.body) {
         const parsed = options.body.safeParse(await parseJsonBody(request));
@@ -46,7 +52,8 @@ export function createHandler<Actor, Q = undefined, B = undefined, R = unknown>(
         body = parsed.data;
       }
 
-      const result = await options.run({ actor, query, body, params, request });
+      const result = await options.run({ actor, query, body, params, request, text });
+      if (options.rawResponse) return result as unknown as Response;
       if (options.paginated) {
         const { items, total } = result as Paged<R>;
         const { page, limit } = query as unknown as { page: number; limit: number };
@@ -59,6 +66,30 @@ export function createHandler<Actor, Q = undefined, B = undefined, R = unknown>(
       return internalError();
     }
   };
+}
+
+async function readLimitedText(request: Request, maxBytes: number): Promise<string> {
+  const length = request.headers.get("content-length");
+  if (length && /^\d+$/.test(length) && Number(length) > maxBytes) throw new AppError("PAYLOAD_TOO_LARGE", 413, "File terlalu besar.");
+  if (!request.body) throw new AppError("INVALID_REQUEST", 400, "Isi file kosong.");
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) { void reader.cancel().catch(() => undefined); throw new AppError("PAYLOAD_TOO_LARGE", 413, "File terlalu besar."); }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
 }
 
 /** Next.js route adapter for dynamic segments: `export const GET = withApiLogging(path, "GET", routeWith(handler, "id"))`. */

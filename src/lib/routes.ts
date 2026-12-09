@@ -31,6 +31,7 @@ export const routeMeta: [pattern: string, handle: RouteHandle][] = [
   ["/staff/pengguna", h("Pengguna")],
   ["/staff/persetujuan", h("Persetujuan peran")],
   ["/staff/tugas-akhir", h("Tugas akhir")],
+  ["/staff/impor", h("Impor CSV")],
   ["/staff/kalender", h("Kalender akademik")],
   ["/staff/audit", h("Log audit")],
   ["/app/bimbingan", h("Bimbingan akademik", { label: "Lainnya", to: "/app/lainnya" })],
