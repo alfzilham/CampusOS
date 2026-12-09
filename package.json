@@ -24,7 +24,9 @@
     "user:set-password": "tsx scripts/user-admin.ts set-password",
     "user:set-role": "tsx scripts/user-admin.ts set-role",
     "user:purge-deleted": "tsx scripts/purge-deleted-accounts.ts",
-    "chat:purge-old": "tsx scripts/purge-old-messages.ts"
+    "chat:purge-old": "tsx scripts/purge-old-messages.ts",
+    "perf:budget": "tsx scripts/check-bundle-budget.ts",
+    "perf:load": "node scripts/load-test.mjs"
   },
   "dependencies": {
     "@better-auth/oauth-provider": "^1.7.29",
