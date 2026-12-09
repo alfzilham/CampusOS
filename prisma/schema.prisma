@@ -486,6 +486,8 @@ model ClassOffering {
   meetings    ClassMeeting[]
   enrollments Enrollment[]
   attendanceSessions AttendanceSession[]
+  rps                Rps?
+  contract           CourseContract?
 
   @@unique([semesterId, code, section])
   @@index([semesterId, archived])
@@ -613,4 +615,54 @@ model AttendanceRecord {
   @@unique([sessionId, studentId])
   @@index([studentId, markedAt])
   @@map("attendance_record")
+}
+
+model Rps {
+  id          String        @id
+  offeringId  String        @unique
+  objectives  String        @db.Text
+  weeks       Json
+  references  Json          @default("[]")
+  updatedById String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  offering    ClassOffering @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+
+  @@map("rps")
+}
+
+model CourseContract {
+  id                   String        @id
+  offeringId           String        @unique
+  body                 String        @db.Text
+  grading              Json
+  minAttendancePercent Int           @default(75)
+  updatedById          String?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  offering             ClassOffering @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+
+  @@map("course_contract")
+}
+
+enum CalendarKind {
+  ACADEMIC
+  HOLIDAY
+  EXAM
+  KRS
+  OTHER
+}
+
+model CalendarEvent {
+  id          String       @id
+  semesterId  String?
+  title       String
+  kind        CalendarKind @default(ACADEMIC)
+  startsOn    DateTime     @db.Date
+  endsOn      DateTime?    @db.Date
+  createdById String?
+  createdAt   DateTime     @default(now())
+
+  @@index([startsOn])
+  @@map("calendar_event")
 }

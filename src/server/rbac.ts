@@ -23,6 +23,7 @@ const PERMISSION_ROLES = {
   "role:approve": ["admin"],
   "import:run": ["admin"],
   "news:manage": ["admin"],
+  "calendar:manage": ["admin"],
   "moderation:manage": ["admin"],
   "audit:read": ["admin"],
 } as const satisfies Record<string, readonly AppRole[]>;
