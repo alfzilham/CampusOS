@@ -37,6 +37,8 @@ export const staffNav: StaffNavItem[] = [
   { to: "/staff/pengguna", label: "Pengguna", roles: ["admin"] },
   { to: "/staff/persetujuan", label: "Persetujuan peran", roles: ["admin"] },
   { to: "/staff/tugas-akhir", label: "Tugas akhir", roles: ["admin"] },
+  { to: "/staff/berita", label: "Berita", roles: ["admin"] },
+  { to: "/staff/laporan", label: "Laporan konten", roles: ["admin"] },
   { to: "/staff/impor", label: "Impor CSV", roles: ["admin"] },
   { to: "/staff/kalender", label: "Kalender akademik", roles: ["admin"] },
   { to: "/staff/audit", label: "Log audit", roles: ["admin"] },

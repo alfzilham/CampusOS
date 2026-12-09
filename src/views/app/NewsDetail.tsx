@@ -6,15 +6,13 @@ import { useDemo, useViewState } from "../../lib/demo";
 import { news } from "../../lib/fixtures";
 import { longDate } from "../../lib/format";
 import { useRetry } from "../../components/more/useRetry";
-import { FeatureGate } from "../../components/FeatureGate";
+import { ServerNewsDetail } from "../../components/news/ServerNews";
 
 function NewsDetailContent() {
   const { id } = useParams();
-  const { demoMode } = useDemo();
   const view = useViewState();
   const retry = useRetry();
   const n = news.find((x) => x.id === id);
-  if (!demoMode) return <EmptyState icon={<Newspaper />} title="Berita belum tersedia">API berita belum tersedia untuk akun server.</EmptyState>;
   if (view === "loading") return <SkeletonList rows={3} label="Memuat berita" />;
   if (view === "error") return <ErrorState title="Berita belum dapat dimuat" onRetry={retry} />;
   if (!n)
@@ -37,5 +35,7 @@ function NewsDetailContent() {
 }
 
 export default function NewsDetail() {
-  return <FeatureGate feature="news"><NewsDetailContent /></FeatureGate>;
+  const { id = "" } = useParams();
+  const { demoMode } = useDemo();
+  return demoMode ? <NewsDetailContent /> : <ServerNewsDetail slug={id} />;
 }

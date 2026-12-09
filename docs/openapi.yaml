@@ -14,6 +14,7 @@ tags:
   - name: Classes
   - name: Academic
   - name: Admin
+  - name: News
   - name: Notifications
   - name: Tasks
   - name: Schedule
@@ -2235,6 +2236,310 @@ paths:
         "401": { $ref: "#/components/responses/Unauthenticated" }
         "403": { description: Not an admin. }
 
+  /api/v1/news:
+    get:
+      tags: [News]
+      summary: "List published news"
+      description: "Newest first. Drafts are never returned."
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: category, in: query, schema: { type: string, enum: [kampus, akademik, kemahasiswaan, beasiswa, lainnya] } }
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/NewsSummary" } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+
+  /api/v1/news/{slug}:
+    get:
+      tags: [News]
+      summary: "Read a published article"
+      description: "Plain text body; render it as text, never as HTML. A draft or unknown slug returns 404."
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/NewsArticle" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/reports:
+    post:
+      tags: [News]
+      summary: "Report content to the moderators"
+      description: "Target types: news, user, message, media (message and media are accepted but not yet resolvable until chat and media ship). Reporting the same item twice is a harmless no-op (`duplicate: true`). At most 20 open reports per person."
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReportCreate" }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: object, required: [id, duplicate], properties: { id: { type: [string, "null"] }, duplicate: { type: boolean } } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Rule violated; error code CONFLICT. }
+
+  /api/v1/admin/news:
+    get:
+      tags: [Admin]
+      summary: "List all news including drafts"
+      description: "Admin only, web session only."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: status, in: query, schema: { type: string, enum: [draft, published] } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/AdminNews" } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+    post:
+      tags: [Admin]
+      summary: "Create a draft article"
+      description: "Admin only, web session only. The slug is derived from the title and made unique."
+      security:
+        - CampusOSSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewsCreate" }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/AdminNews" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+
+  /api/v1/admin/news/{newsId}:
+    get:
+      tags: [Admin]
+      summary: "Read an article for editing"
+      description: "Admin only, web session only."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: newsId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/AdminNews" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [Admin]
+      summary: "Edit an article"
+      description: "Admin only, web session only."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: newsId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewsPatch" }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/AdminNews" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [Admin]
+      summary: "Delete an article"
+      description: "Admin only, web session only."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: newsId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: "Deleted; data is { id, deleted: true }." }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/admin/news/{newsId}/publish:
+    post:
+      tags: [Admin]
+      summary: "Publish an article"
+      description: "Admin only, web session only. Idempotent for an already published article; publishing sets the publication time."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: newsId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/AdminNews" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/admin/news/{newsId}/unpublish:
+    post:
+      tags: [Admin]
+      summary: "Return an article to draft"
+      description: "Admin only, web session only."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: newsId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/AdminNews" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/admin/reports:
+    get:
+      tags: [Admin]
+      summary: "List moderation reports"
+      description: "Admin only, web session only. Oldest first."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: status, in: query, schema: { type: string, enum: [open, resolved, dismissed] } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/ContentReport" } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+
+  /api/v1/admin/reports/{reportId}/resolve:
+    post:
+      tags: [Admin]
+      summary: "Resolve or dismiss a report"
+      description: "Admin only, web session only. `takedown` unpublishes the reported news (news only for now). Already-handled reports return 409. Audit logged."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: reportId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReportResolve" }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: object, required: [id, status], properties: { id: { type: string }, status: { type: string, enum: [resolved, dismissed] } } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Rule violated; error code CONFLICT. }
+
   /api/v1/tasks:
     get:
       tags: [Tasks]
@@ -2763,6 +3068,77 @@ components:
             academic:read: Read shared academic data and records owned by the authenticated account
             academic:write: Perform academic actions for the authenticated account, such as enrolling and attendance check-in
   schemas:
+    NewsSummary:
+      type: object
+      required: [id, slug, title, summary, category, publishedAt]
+      properties:
+        id: { type: string }
+        slug: { type: string }
+        title: { type: string }
+        summary: { type: string }
+        category: { type: string, enum: [kampus, akademik, kemahasiswaan, beasiswa, lainnya] }
+        publishedAt: { type: [string, "null"], format: date-time }
+    NewsArticle:
+      allOf:
+        - $ref: "#/components/schemas/NewsSummary"
+        - type: object
+          required: [body]
+          properties: { body: { type: string, description: Plain text; paragraphs separated by blank lines. } }
+    AdminNews:
+      allOf:
+        - $ref: "#/components/schemas/NewsArticle"
+        - type: object
+          required: [status, updatedAt]
+          properties: { status: { type: string, enum: [draft, published] }, updatedAt: { type: string, format: date-time } }
+    NewsCreate:
+      type: object
+      required: [title, summary, body, category]
+      additionalProperties: false
+      properties:
+        title: { type: string, minLength: 5, maxLength: 150 }
+        summary: { type: string, minLength: 10, maxLength: 300 }
+        body: { type: string, minLength: 20, maxLength: 20000 }
+        category: { type: string, enum: [kampus, akademik, kemahasiswaan, beasiswa, lainnya] }
+    NewsPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title: { type: string, minLength: 5, maxLength: 150 }
+        summary: { type: string, minLength: 10, maxLength: 300 }
+        body: { type: string, minLength: 20, maxLength: 20000 }
+        category: { type: string, enum: [kampus, akademik, kemahasiswaan, beasiswa, lainnya] }
+    ReportCreate:
+      type: object
+      required: [targetType, targetId, reason]
+      additionalProperties: false
+      properties:
+        targetType: { type: string, enum: [news, user, message, media] }
+        targetId: { type: string }
+        reason: { type: string, enum: [spam, abuse, inappropriate, misinformation, other] }
+        details: { type: string, maxLength: 1000 }
+    ReportResolve:
+      type: object
+      required: [action]
+      additionalProperties: false
+      properties:
+        action: { type: string, enum: [dismiss, resolve, takedown] }
+        note: { type: string, maxLength: 1000 }
+    ContentReport:
+      type: object
+      required: [id, targetType, targetId, reason, details, status, createdAt, resolvedAt, resolutionNote, reporter, targetLabel]
+      properties:
+        id: { type: string }
+        targetType: { type: string }
+        targetId: { type: string }
+        reason: { type: string }
+        details: { type: [string, "null"] }
+        status: { type: string, enum: [open, resolved, dismissed] }
+        createdAt: { type: string, format: date-time }
+        resolvedAt: { type: [string, "null"], format: date-time }
+        resolutionNote: { type: [string, "null"] }
+        reporter: { type: object, required: [id, name], properties: { id: { type: string }, name: { type: string } } }
+        targetLabel: { type: [string, "null"] }
     ImportResult:
       type: object
       required: [type, dryRun, committed, rows, created, updated, errorCount, errors]
