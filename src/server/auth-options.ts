@@ -12,6 +12,7 @@ interface MailUser { email: string; name: string }
 export interface AuthDependencies {
   sendVerificationEmail?: (data: { user: MailUser; url: string }) => Promise<void>;
   sendResetPassword?: (data: { user: MailUser; url: string }) => Promise<void>;
+  sendChangeEmailConfirmation?: (data: { user: MailUser; newEmail: string; url: string }) => Promise<void>;
   /** Runs delivery after the response so timing does not reveal whether an account exists. */
   runInBackground?: (task: Promise<unknown>) => void;
 }
@@ -67,6 +68,12 @@ export function createAuthOptions(env: ServerEnv, deps: AuthDependencies = {}) {
       updateAge: 60 * 60 * 24,
     },
     user: {
+      changeEmail: {
+        enabled: true,
+        sendChangeEmailConfirmation: async ({ user, newEmail, url }: { user: MailUser; newEmail: string; url: string }) => {
+          await deps.sendChangeEmailConfirmation?.({ user, newEmail, url });
+        },
+      },
       additionalFields: {
         role: {
           type: "string" as const,

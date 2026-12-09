@@ -7,6 +7,7 @@ import { useDemo, useViewState } from "../../lib/demo";
 import { useRetry } from "../../components/more/useRetry";
 import { SignOutButton } from "../../components/more/rows";
 import { authClient } from "../../lib/auth-client";
+import { DataSection, EmailSection, SessionsSection } from "../../components/account/AccountSecurity";
 
 const sources = [
   { id: "sim", name: "SIM Kuliah", icon: School, use: "jadwal, absensi, RPS dan kontrak kuliah" },
@@ -113,6 +114,10 @@ export default function Account() {
           <Button type="submit" disabled={passwordBusy}>{passwordBusy ? "Menyimpan…" : "Ubah kata sandi"}</Button>
         </form>
       </section>}
+
+      {!demoMode && <EmailSection />}
+      {!demoMode && <SessionsSection />}
+      {!demoMode && <DataSection />}
 
       <section aria-labelledby="sesi" className="border-t border-line pt-6">
         <h2 id="sesi" className="mb-3 text-h2 font-bold">Sesi</h2>

@@ -1,0 +1,75 @@
+import { describe, expect, it, vi } from "vitest";
+import { cancelAccountDeletion, DELETION_GRACE_DAYS, exportAccountData, getDeletionStatus, purgeDate, purgeDeletedAccounts, requestAccountDeletion, type AccountDependencies, type AccountRepository } from "./account-service";
+
+const actor = { id: "u1", role: "student" as const };
+const now = new Date("2026-12-09T00:00:00.000Z");
+
+function deps(overrides: Partial<AccountRepository> = {}): AccountDependencies & { repository: AccountRepository } {
+  const repository: AccountRepository = {
+    gatherExport: vi.fn().mockResolvedValue({ account: { id: "u1" }, profile: null, notificationPreferences: {}, tasks: [], notifications: [], schedule: { terms: [], courses: [], events: [] } }),
+    getDeletionRequestedAt: vi.fn().mockResolvedValue(null),
+    setDeletionRequestedAt: vi.fn().mockResolvedValue(undefined),
+    revokeAllSessions: vi.fn().mockResolvedValue(undefined),
+    findExpiredDeletionIds: vi.fn().mockResolvedValue([]),
+    deleteUsers: vi.fn().mockResolvedValue(0),
+    ...overrides,
+  };
+  return { repository, audit: vi.fn().mockResolvedValue(undefined), now: () => now };
+}
+
+describe("account export", () => {
+  it("exports only the actor's data and audits it", async () => {
+    const d = deps();
+    const result = await exportAccountData(actor, d);
+    expect(d.repository.gatherExport).toHaveBeenCalledWith("u1");
+    expect(result.generatedAt).toBe(now.toISOString());
+    expect(d.audit).toHaveBeenCalledWith(expect.objectContaining({ action: "account.export", targetId: "u1" }));
+  });
+
+  it("reports a missing account", async () => {
+    await expect(exportAccountData(actor, deps({ gatherExport: vi.fn().mockResolvedValue(null) }))).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe("account deletion", () => {
+  it("refuses without a verified password and changes nothing", async () => {
+    const d = deps();
+    await expect(requestAccountDeletion(actor, { passwordVerified: false }, d)).rejects.toMatchObject({ status: 403 });
+    expect(d.repository.setDeletionRequestedAt).not.toHaveBeenCalled();
+    expect(d.repository.revokeAllSessions).not.toHaveBeenCalled();
+  });
+
+  it("schedules the purge 30 days out, ends sessions and audits", async () => {
+    const d = deps();
+    const status = await requestAccountDeletion(actor, { passwordVerified: true }, d);
+    expect(d.repository.setDeletionRequestedAt).toHaveBeenCalledWith("u1", now);
+    expect(d.repository.revokeAllSessions).toHaveBeenCalledWith("u1");
+    expect(status).toEqual({ pending: true, requestedAt: now.toISOString(), purgeAfter: purgeDate(now).toISOString() });
+    expect(purgeDate(now).toISOString()).toBe("2027-01-08T00:00:00.000Z");
+    expect(d.audit).toHaveBeenCalledWith(expect.objectContaining({ action: "account.deletion_requested" }));
+  });
+
+  it("does not extend the grace period when requested twice", async () => {
+    const first = new Date("2026-12-01T00:00:00.000Z");
+    const d = deps({ getDeletionRequestedAt: vi.fn().mockResolvedValue(first) });
+    const status = await requestAccountDeletion(actor, { passwordVerified: true }, d);
+    expect(d.repository.setDeletionRequestedAt).not.toHaveBeenCalled();
+    expect(status.requestedAt).toBe(first.toISOString());
+  });
+
+  it("can be cancelled during the grace period", async () => {
+    const d = deps({ getDeletionRequestedAt: vi.fn().mockResolvedValue(now) });
+    expect(await getDeletionStatus(actor, d)).toMatchObject({ pending: true });
+    expect(await cancelAccountDeletion(actor, d)).toEqual({ pending: false, requestedAt: null, purgeAfter: null });
+    expect(d.repository.setDeletionRequestedAt).toHaveBeenCalledWith("u1", null);
+  });
+
+  it("purges only accounts past the grace period", async () => {
+    const d = deps({ findExpiredDeletionIds: vi.fn().mockResolvedValue(["a", "b"]), deleteUsers: vi.fn().mockResolvedValue(2) });
+    await expect(purgeDeletedAccounts(now, d)).resolves.toBe(2);
+    const cutoff = (d.repository.findExpiredDeletionIds as ReturnType<typeof vi.fn>).mock.calls[0][0] as Date;
+    expect(now.getTime() - cutoff.getTime()).toBe(DELETION_GRACE_DAYS * 86400000);
+    expect(d.audit).toHaveBeenCalledTimes(2);
+    expect(await purgeDeletedAccounts(now, deps())).toBe(0);
+  });
+});

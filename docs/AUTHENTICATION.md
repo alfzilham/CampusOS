@@ -39,3 +39,13 @@ npm run user:set-role -- --user-id <user-id> --role assistant
 Supported roles are `student`, `assistant`, `lecturer` and `admin`. Elevated roles are granted only by trusted operators here (the admin approval flow arrives in Phase 1); the web UI for lecturer and admin lands in Phase 3. The create and password reset commands generate a strong temporary password and print it once to the terminal. Deliver that password through a trusted private channel; never paste it into tickets, source control, or chat. The user can then sign in and change it in **Kelola akun → Ubah kata sandi**. A password change asks for the current password and ends other sessions.
 
 CampusOS has no configured email provider, so it cannot send password reset links. Password recovery is operator-assisted with `user:set-password`; operators should share the generated temporary password out of band and ask the user to change it immediately. These commands are local operational scripts and do not add administrative HTTP endpoints. Run them only in an environment configured for the intended database.
+
+## Account management
+
+Signed-in users manage their account at **Kelola akun** (`/app/akun`):
+
+- **Change password:** needs the current password and ends other sessions.
+- **Change email:** only campus-domain addresses; a confirmation link goes to the current address first.
+- **Active sessions:** list devices and end any session or all other sessions (Better Auth `listSessions`, `revokeSession`, `revokeOtherSessions`).
+- **Data export:** `GET /api/v1/me/export` downloads the account's data as JSON and is audit-logged.
+- **Account deletion:** `POST /api/v1/me/deletion` with the current password ends all sessions and schedules permanent deletion after 30 days; `DELETE /api/v1/me/deletion` cancels. Owners (or a scheduled job) run `npm run user:purge-deleted` to permanently delete expired accounts; `-- --dry-run` lists nothing and deletes nothing. Audit entries keep only the pseudonymous user id.
