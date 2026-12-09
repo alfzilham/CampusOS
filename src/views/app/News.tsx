@@ -5,15 +5,15 @@ import { useDemo, useViewState } from "../../lib/demo";
 import { news } from "../../lib/fixtures";
 import { plainDate } from "../../lib/format";
 import { useRetry } from "../../components/more/useRetry";
-import { FeatureGate } from "../../components/FeatureGate";
+import { ServerNewsList } from "../../components/news/ServerNews";
 
 const header = <PageHeader title="Berita" description="Berita kampus dan kabar pendidikan untuk mahasiswa." />;
 
 function NewsContent() {
   const view = useViewState();
   const retry = useRetry();
-  const { markSynced, demoMode } = useDemo();
-  if (!demoMode) return <div className="mx-auto max-w-[1100px]">{header}<EmptyState icon={<Newspaper />} title="Berita belum tersedia">Sumber berita kampus dan API berita belum tersedia untuk akun server.</EmptyState></div>;
+  const { markSynced } = useDemo();
+
   if (view === "loading") return <div className="mx-auto max-w-[1100px]">{header}<SkeletonList rows={3} label="Memuat berita" /></div>;
   if (view === "error") return <div className="mx-auto max-w-[1100px]">{header}<ErrorState title="Berita belum dapat dimuat" onRetry={retry} /></div>;
 
@@ -65,5 +65,6 @@ function NewsContent() {
 }
 
 export default function News() {
-  return <FeatureGate feature="news"><NewsContent /></FeatureGate>;
+  const { demoMode } = useDemo();
+  return demoMode ? <NewsContent /> : <ServerNewsList />;
 }

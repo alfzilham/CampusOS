@@ -18,12 +18,6 @@ export const demoOnlyFeatures = {
     unavailable: "Jadwal asisten belum terhubung ke layanan kampus.",
     width: "max-w-[1100px]",
   },
-  news: {
-    title: "Berita",
-    description: "Berita kampus dan kabar pendidikan.",
-    unavailable: "Sumber berita resmi belum terhubung.",
-    width: "max-w-[1100px]",
-  },
   explore: {
     title: "Jelajah",
     description: "Katalog kelas dan sumber belajar.",
