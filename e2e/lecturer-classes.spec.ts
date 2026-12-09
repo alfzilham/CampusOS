@@ -26,7 +26,7 @@ test("a lecturer manages the class in the staff UI: join code, capacity, roster 
   await expect(page).toHaveURL(/\/staff$/);
 
   await page.getByRole("link", { name: "Kelas" }).first().click();
-  await page.getByRole("link", { name: /Kelas IF/ }).click();
+  await page.getByRole("link", { name: /Kelas IF.*1/ }).click();
   await expect(page.getByRole("tab", { name: /Peserta/ })).toBeVisible();
 
   const before = await page.getByLabel("Kode gabung").textContent();
