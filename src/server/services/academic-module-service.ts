@@ -1,6 +1,7 @@
 import { AppError } from "./app-error";
 import type { AcademicModuleDto, AcademicModuleListQuery } from "../models/academic-module-schema";
 import type { AcademicModulePage } from "../models/academic-module-model";
+import { isAppRole } from "../rbac";
 
 export interface AcademicModuleActor { id: string; role: string }
 export interface AcademicModuleRepository {
@@ -9,7 +10,7 @@ export interface AcademicModuleRepository {
 }
 
 function assertRole(actor: AcademicModuleActor) {
-  if (actor.role !== "student" && actor.role !== "assistant") {
+  if (!isAppRole(actor.role)) {
     throw new AppError("FORBIDDEN", 403, "You do not have permission to view academic modules.");
   }
 }

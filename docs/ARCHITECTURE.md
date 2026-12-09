@@ -31,7 +31,7 @@ Server modules that touch secrets, auth or Prisma import `server-only`. Prisma i
 
 ## Authentication and authorization
 
-Better Auth 1.7.29 is the shared identity/session layer. Public registration is disabled. Email or username (the existing login form labels this as email/NIM) can identify a provisioned account. Password hashing uses Better Auth's built-in scrypt implementation; login attempts are rate-limited in the database. Role is reloaded from the database for each protected resource request; only `student` and `assistant` are accepted.
+Better Auth 1.7.29 is the shared identity/session layer. Public registration is disabled. Email or username (the existing login form labels this as email/NIM) can identify a provisioned account. Password hashing uses Better Auth's built-in scrypt implementation; login attempts are rate-limited in the database. Role is reloaded from the database for each protected resource request; the accepted roles are `student`, `assistant`, `lecturer` and `admin`. Permissions are defined centrally in `src/server/rbac.ts` and enforced in services with `requirePermission`; elevated roles are granted only by an admin or a trusted operator, never self-selected. Privileged actions are recorded in the `audit_log` table through `src/server/services/audit-service.ts`, which redacts credentials and personal identifiers and purges events older than 24 months.
 
 Web uses an HttpOnly, SameSite=Lax session cookie, Secure in production. Better Auth validates trusted origins for its mutation endpoints. Cookie-authenticated notification mutations also require an `Origin` matching the configured application origin; no other resource write endpoints are implemented.
 

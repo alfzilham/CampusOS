@@ -2,6 +2,7 @@ import { AppError } from "./app-error";
 import type { AppRole } from "../models/user-model";
 import type { ScheduleCourseQuery, ScheduleEventQuery } from "../models/schedule-schema";
 import type { ScheduleCourseDto, ScheduleEventDto, SchedulePage, ScheduleTermDto } from "../models/schedule-model";
+import { isAppRole } from "../rbac";
 
 export interface ScheduleActor { id: string; role: AppRole }
 export interface ScheduleRepository {
@@ -11,7 +12,7 @@ export interface ScheduleRepository {
 }
 
 function assertScheduleRole(actor: ScheduleActor) {
-  if (actor.role !== "student" && actor.role !== "assistant") {
+  if (!isAppRole(actor.role)) {
     throw new AppError("FORBIDDEN", 403, "You do not have permission to view this schedule.");
   }
 }

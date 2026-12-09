@@ -64,7 +64,7 @@ describe("notification service", () => {
       markAllOwnedNotificationsRead: vi.fn(),
     };
 
-    await expect(listNotificationsForActor({ id: "admin-1", role: "admin" }, query, repository))
+    await expect(listNotificationsForActor({ id: "ghost-1", role: "ghost" as never }, query, repository))
       .rejects.toMatchObject({ code: "FORBIDDEN", status: 403 });
     expect(repository.listOwnedNotifications).not.toHaveBeenCalled();
   });

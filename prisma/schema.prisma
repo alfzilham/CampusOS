@@ -390,3 +390,20 @@ model ScheduleEvent {
   @@index([ownerId, startsAt])
   @@index([courseId, startsAt])
 }
+
+model AuditLog {
+  id         String   @id
+  actorId    String?
+  actorRole  String?
+  action     String
+  targetType String?
+  targetId   String?
+  metadata   Json     @default("{}")
+  requestId  String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+  @@map("audit_log")
+}

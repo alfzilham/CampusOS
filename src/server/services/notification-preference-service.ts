@@ -1,5 +1,6 @@
 import { AppError } from "./app-error";
 import type { NotificationPreferences, NotificationPreferencesPatch } from "../models/notification-preference-schema";
+import { isAppRole } from "../rbac";
 
 export interface NotificationPreferenceActor { id: string; role: string }
 export interface NotificationPreferenceRepository {
@@ -9,7 +10,7 @@ export interface NotificationPreferenceRepository {
 }
 
 function assertRole(actor: NotificationPreferenceActor) {
-  if (actor.role !== "student" && actor.role !== "assistant") {
+  if (!isAppRole(actor.role)) {
     throw new AppError("FORBIDDEN", 403, "You do not have permission to access notification preferences.");
   }
 }
