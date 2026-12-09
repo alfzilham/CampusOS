@@ -16,6 +16,7 @@ tags:
   - name: Admin
   - name: News
   - name: Media
+  - name: Chat
   - name: Notifications
   - name: Tasks
   - name: Schedule
@@ -2514,7 +2515,7 @@ paths:
     post:
       tags: [Admin]
       summary: "Resolve or dismiss a report"
-      description: "Admin only, web session only. `takedown` unpublishes the reported news (news only for now). Already-handled reports return 409. Audit logged."
+      description: "Admin only, web session only. `takedown` unpublishes reported news, hides a reported chat message or removes a reported file; other report types return 400. Already-handled reports return 409. Audit logged."
       security:
         - CampusOSSession: []
       parameters:
@@ -3154,6 +3155,286 @@ paths:
         "401": { $ref: "#/components/responses/Unauthenticated" }
         "404": { $ref: "#/components/responses/NotFound" }
         "503": { description: File storage is not configured; error code SERVICE_UNAVAILABLE. }
+
+  /api/v1/chat/conversations:
+    get:
+      tags: [Chat]
+      summary: "List your conversations"
+      description: "Your direct chats plus one group per class you are enrolled in, teach or assist in. Class groups appear on first use with nothing unread. People you blocked are left out."
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/Conversation" } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Chat is for students, assistants and lecturers only. }
+        "404": { description: The chat feature is switched off, or the conversation or person does not exist or is not yours; error code NOT_FOUND. }
+    post:
+      tags: [Chat]
+      summary: "Open (or reuse) a direct chat"
+      description: "Only with someone who shares an active class with you. Unknown, disabled, admin and unrelated people all return 404. 403 when either of you blocked the other."
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              additionalProperties: false
+              properties:
+                userId: { type: string }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: object, required: [id], properties: { id: { type: string } } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Chat is for students, assistants and lecturers only. }
+        "404": { description: The chat feature is switched off, or the conversation or person does not exist or is not yours; error code NOT_FOUND. }
+
+  /api/v1/chat/people:
+    get:
+      tags: [Chat]
+      summary: "Find people you can message"
+      description: "People who share an active class with you, matched by name. Excludes yourself, disabled accounts and blocked people."
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/ChatPerson" } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Chat is for students, assistants and lecturers only. }
+        "404": { description: The chat feature is switched off, or the conversation or person does not exist or is not yours; error code NOT_FOUND. }
+
+  /api/v1/chat/conversations/{conversationId}/messages:
+    get:
+      tags: [Chat]
+      summary: "Read messages"
+      description: "Oldest first. Without a cursor you get the latest `limit` messages. `after` returns newer messages (use it to poll); `before` returns older ones. Hidden messages have `body: null` and `hidden: true`. Messages from people you blocked are left out."
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      parameters:
+        - { name: conversationId, in: path, required: true, schema: { type: string } }
+        - { name: after, in: query, description: "Sequence number; return messages after it.", schema: { type: integer, minimum: 0 } }
+        - { name: before, in: query, description: "Sequence number; return messages before it.", schema: { type: integer, minimum: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/ChatMessage" } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Chat is for students, assistants and lecturers only. }
+        "404": { description: The chat feature is switched off, or the conversation or person does not exist or is not yours; error code NOT_FOUND. }
+    post:
+      tags: [Chat]
+      summary: "Send a message"
+      description: "Plain text up to 2000 characters, optionally with one of your own unused files uploaded with purpose `message`. Limits: 15 messages per minute and no identical message twice within 30 seconds (429, error code RATE_LIMITED). In direct chats, 403 when the other person is blocked, blocking you or disabled."
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:write]
+      parameters:
+        - { name: conversationId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              additionalProperties: false
+              properties:
+                body: { type: string, minLength: 1, maxLength: 2000 }
+                attachmentId: { type: string }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/ChatMessage" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Chat is for students, assistants and lecturers only. }
+        "404": { description: The chat feature is switched off, or the conversation or person does not exist or is not yours; error code NOT_FOUND. }
+        "429": { description: Sending too fast or repeating a message; error code RATE_LIMITED. }
+
+  /api/v1/chat/conversations/{conversationId}/read:
+    post:
+      tags: [Chat]
+      summary: "Mark a conversation as read"
+      description: "Moves your read marker to `upToSeq` (default: the newest message). It never moves backwards."
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:write]
+      parameters:
+        - { name: conversationId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                upToSeq: { type: integer, minimum: 0 }
+      responses:
+        "200": { description: Marked. }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Chat is for students, assistants and lecturers only. }
+        "404": { description: The chat feature is switched off, or the conversation or person does not exist or is not yours; error code NOT_FOUND. }
+
+  /api/v1/chat/conversations/{conversationId}/stream:
+    get:
+      tags: [Chat]
+      summary: "Live message stream (Server-Sent Events)"
+      description: "Web session only; bearer tokens cannot use it. Events: `message` (a ChatMessage), `hidden` and `restored` (`{ id }`). Delivery is best effort and a stream ends after about a minute, so clients must keep polling `messages?after=` as the source of truth."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: conversationId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: An `text/event-stream`.
+          content:
+            text/event-stream:
+              schema: { type: string }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/chat/blocks:
+    get:
+      tags: [Chat]
+      summary: "List people you blocked"
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/ChatPerson" } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Chat is for students, assistants and lecturers only. }
+        "404": { description: The chat feature is switched off, or the conversation or person does not exist or is not yours; error code NOT_FOUND. }
+    post:
+      tags: [Chat]
+      summary: "Block someone"
+      description: "Idempotent. They cannot open a chat with you or message you, and their messages disappear for you, including in class groups."
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              additionalProperties: false
+              properties:
+                userId: { type: string }
+      responses:
+        "200": { description: Blocked. }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Chat is for students, assistants and lecturers only. }
+        "404": { description: The chat feature is switched off, or the conversation or person does not exist or is not yours; error code NOT_FOUND. }
+
+  /api/v1/chat/blocks/{userId}:
+    delete:
+      tags: [Chat]
+      summary: "Unblock someone"
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:write]
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Unblocked (also when they were not blocked). }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Chat is for students, assistants and lecturers only. }
+        "404": { description: The chat feature is switched off, or the conversation or person does not exist or is not yours; error code NOT_FOUND. }
+
+  /api/v1/admin/messages/{messageId}/hide:
+    post:
+      tags: [Admin]
+      summary: "Hide a chat message"
+      description: "Admin only, web session only. The text is kept for review but no longer served. Audited."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: messageId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Hidden. }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Admins only. }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/admin/messages/{messageId}/restore:
+    post:
+      tags: [Admin]
+      summary: "Restore a hidden chat message"
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: messageId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Restored. }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Admins only. }
+        "404": { $ref: "#/components/responses/NotFound" }
 
 components:
   securitySchemes:
@@ -4084,6 +4365,49 @@ components:
         contentType: { type: string, enum: [application/pdf, image/png, image/jpeg, image/webp, text/plain] }
         size: { type: integer }
         purpose: { type: string, enum: [general, message, submission] }
+        createdAt: { type: string, format: date-time }
+    ChatPerson:
+      type: object
+      required: [id, name, role]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        role: { type: string, enum: [student, assistant, lecturer] }
+    Conversation:
+      type: object
+      required: [id, kind, title, subtitle, offeringId, peer, last, unread, lastMessageAt]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [direct, class] }
+        title: { type: string, description: "Class code and title for groups, the other person's name for direct chats." }
+        subtitle: { type: [string, "null"] }
+        offeringId: { type: [string, "null"] }
+        peer: { oneOf: [ { $ref: "#/components/schemas/ChatPerson" }, { type: "null" } ] }
+        last:
+          oneOf:
+            - type: object
+              required: [body, senderName, createdAt]
+              properties:
+                body: { type: string }
+                senderName: { type: string }
+                createdAt: { type: string, format: date-time }
+            - type: "null"
+        unread: { type: integer }
+        lastMessageAt: { type: [string, "null"], format: date-time }
+    ChatMessage:
+      type: object
+      required: [id, seq, conversationId, sender, body, hidden, attachment, createdAt]
+      properties:
+        id: { type: string }
+        seq: { type: integer, description: "Increasing across the whole system; use it as the polling cursor." }
+        conversationId: { type: string }
+        sender:
+          type: object
+          required: [id, name]
+          properties: { id: { type: string }, name: { type: string } }
+        body: { type: [string, "null"], description: "Null when a moderator hid the message. Plain text; never render as HTML." }
+        hidden: { type: boolean }
+        attachment: { oneOf: [ { $ref: "#/components/schemas/Media" }, { type: "null" } ] }
         createdAt: { type: string, format: date-time }
 
   responses:
