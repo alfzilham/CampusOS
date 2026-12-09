@@ -4,6 +4,7 @@ import { getPrisma } from "../db/prisma";
 import type { Prisma } from "../../generated/prisma/client";
 import type { AdminNewsDto, NewsCategory, NewsDto, NewsSummaryDto, ReportDto } from "./content-schema";
 import type { ContentRepository } from "../services/content-service";
+import { canReadMessage } from "./chat-access";
 
 type NewsRow = { id: string; slug: string; title: string; summary: string; body: string; category: string; status: "DRAFT" | "PUBLISHED"; publishedAt: Date | null; updatedAt: Date };
 const toSummary = (n: NewsRow): NewsSummaryDto => ({ id: n.id, slug: n.slug, title: n.title, summary: n.summary, category: n.category as NewsCategory, publishedAt: n.publishedAt?.toISOString() ?? null });
@@ -61,7 +62,7 @@ export const contentRepository: ContentRepository = {
     return (await getPrisma().news.deleteMany({ where: { id } })).count === 1;
   },
 
-  async targetLabel(type, id) {
+  async targetLabel(type, id, reporterId) {
     if (type === "news") {
       const n = await getPrisma().news.findFirst({ where: { id, status: "PUBLISHED" }, select: { title: true } });
       return { exists: Boolean(n), label: n?.title ?? null };
@@ -70,8 +71,17 @@ export const contentRepository: ContentRepository = {
       const u = await getPrisma().user.findUnique({ where: { id }, select: { name: true } });
       return { exists: Boolean(u), label: u?.name ?? null };
     }
-    // Chat messages and media are added with their features (Phase 4); until then these types are accepted without a lookup.
-    return { exists: true, label: null };
+    if (type === "message") {
+      // Only people who can read a message may report it; everyone else sees "not found".
+      if (!(await canReadMessage(reporterId, id))) return { exists: false, label: null };
+      const m = await getPrisma().message.findUnique({ where: { id }, select: { body: true, sender: { select: { id: true, name: true } } } });
+      return { exists: Boolean(m), label: m ? `${m.sender.name}: ${m.body.slice(0, 80)}` : null, ownerId: m?.sender.id };
+    }
+    const media = await getPrisma().mediaFile.findFirst({ where: { id, deletedAt: null }, select: { name: true, ownerId: true, messages: { select: { id: true } }, submissionId: true } });
+    if (!media) return { exists: false, label: null };
+    // Reporters must be able to open the file: the owner never reports their own file, others need message or class access.
+    const readable = media.ownerId !== reporterId && (await Promise.all(media.messages.map((m) => canReadMessage(reporterId, m.id)))).some(Boolean);
+    return readable ? { exists: true, label: media.name, ownerId: media.ownerId } : { exists: false, label: null };
   },
   async countOpenReports(reporterId) {
     return getPrisma().report.count({ where: { reporterId, status: "OPEN" } });
@@ -93,11 +103,19 @@ export const contentRepository: ContentRepository = {
     ]);
     const newsIds = rows.filter((r) => r.targetType === "news").map((r) => r.targetId);
     const userIds = rows.filter((r) => r.targetType === "user").map((r) => r.targetId);
-    const [news, users] = await Promise.all([
+    const messageIds = rows.filter((r) => r.targetType === "message").map((r) => r.targetId);
+    const mediaIds = rows.filter((r) => r.targetType === "media").map((r) => r.targetId);
+    const [news, users, messages, files] = await Promise.all([
       newsIds.length ? getPrisma().news.findMany({ where: { id: { in: newsIds } }, select: { id: true, title: true } }) : [],
       userIds.length ? getPrisma().user.findMany({ where: { id: { in: userIds } }, select: { id: true, name: true } }) : [],
+      messageIds.length ? getPrisma().message.findMany({ where: { id: { in: messageIds } }, select: { id: true, body: true, hiddenAt: true, sender: { select: { name: true } } } }) : [],
+      mediaIds.length ? getPrisma().mediaFile.findMany({ where: { id: { in: mediaIds } }, select: { id: true, name: true, owner: { select: { name: true } } } }) : [],
     ]);
-    const labels = new Map<string, string>([...news.map((n) => [n.id, n.title] as const), ...users.map((u) => [u.id, u.name] as const)]);
+    const labels = new Map<string, string>([
+      ...news.map((n) => [n.id, n.title] as const), ...users.map((u) => [u.id, u.name] as const),
+      ...messages.map((m) => [m.id, `${m.sender.name}: ${m.body.slice(0, 200)}${m.hiddenAt ? " (disembunyikan)" : ""}`] as const),
+      ...files.map((f) => [f.id, `${f.name} (oleh ${f.owner.name})`] as const),
+    ]);
     return {
       total,
       items: rows.map((r): ReportDto => ({

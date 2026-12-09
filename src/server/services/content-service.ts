@@ -19,7 +19,8 @@ export interface ContentRepository {
   setPublished(id: string, published: boolean, at: Date): Promise<void>;
   remove(id: string): Promise<boolean>;
 
-  targetLabel(type: string, id: string): Promise<{ exists: boolean; label: string | null }>;
+  /** `ownerId` is the author of a message or file, so people cannot report their own content. */
+  targetLabel(type: string, id: string, reporterId: string): Promise<{ exists: boolean; label: string | null; ownerId?: string }>;
   countOpenReports(reporterId: string): Promise<number>;
   createReport(reporterId: string, input: ReportCreate): Promise<{ id: string } | null>;
   listReports(query: ReportQuery): Promise<{ items: ReportDto[]; total: number }>;
@@ -27,7 +28,14 @@ export interface ContentRepository {
   resolveReport(id: string, status: "RESOLVED" | "DISMISSED", resolvedById: string, note: string | null, at: Date): Promise<boolean>;
 }
 
-export interface ContentDependencies { repository: ContentRepository; audit(event: AuditEventInput): Promise<void>; now?: () => Date }
+export interface ContentDependencies {
+  repository: ContentRepository;
+  audit(event: AuditEventInput): Promise<void>;
+  /** Takedown hooks for content owned by other features (chat messages, media files). */
+  hideMessage?(actor: ContentActor, messageId: string): Promise<void>;
+  removeMedia?(actor: ContentActor, mediaId: string): Promise<void>;
+  now?: () => Date;
+}
 
 const clock = (d: ContentDependencies) => d.now?.() ?? new Date();
 
@@ -98,8 +106,9 @@ export async function deleteNews(actor: ContentActor, id: string, deps: ContentD
 
 // ---- Reports
 export async function fileReport(actor: ContentActor, input: ReportCreate, deps: ContentDependencies) {
-  const target = await deps.repository.targetLabel(input.targetType, input.targetId);
+  const target = await deps.repository.targetLabel(input.targetType, input.targetId, actor.id);
   if (!target.exists) throw new AppError("NOT_FOUND", 404, "Konten yang dilaporkan tidak ditemukan.");
+  if (target.ownerId === actor.id) throw new AppError("INVALID_REQUEST", 400, "Anda tidak dapat melaporkan konten Anda sendiri.");
   if (input.targetType === "user" && input.targetId === actor.id) throw new AppError("INVALID_REQUEST", 400, "Anda tidak dapat melaporkan diri sendiri.");
   if ((await deps.repository.countOpenReports(actor.id)) >= MAX_OPEN_REPORTS_PER_USER) throw new AppError("CONFLICT", 409, "Terlalu banyak laporan yang belum ditangani.");
   const created = await deps.repository.createReport(actor.id, input);
@@ -118,9 +127,16 @@ export async function resolveReport(actor: ContentActor, id: string, input: Repo
   if (!report) throw new AppError("NOT_FOUND", 404, "Laporan tidak ditemukan.");
   if (report.status !== "open") throw new AppError("CONFLICT", 409, "Laporan sudah ditangani.");
   if (input.action === "takedown") {
-    if (report.targetType !== "news") throw new AppError("INVALID_REQUEST", 400, "Penurunan konten hanya tersedia untuk berita saat ini.");
-    await deps.repository.setPublished(report.targetId, false, clock(deps));
-    await deps.audit({ actor, action: "news.unpublished", targetType: "news", targetId: report.targetId, metadata: { reportId: id } });
+    if (report.targetType === "news") {
+      await deps.repository.setPublished(report.targetId, false, clock(deps));
+      await deps.audit({ actor, action: "news.unpublished", targetType: "news", targetId: report.targetId, metadata: { reportId: id } });
+    } else if (report.targetType === "message" && deps.hideMessage) {
+      await deps.hideMessage(actor, report.targetId);
+    } else if (report.targetType === "media" && deps.removeMedia) {
+      await deps.removeMedia(actor, report.targetId);
+    } else {
+      throw new AppError("INVALID_REQUEST", 400, "Penurunan konten tidak tersedia untuk jenis laporan ini.");
+    }
   }
   const status = input.action === "dismiss" ? "DISMISSED" : "RESOLVED";
   if (!(await deps.repository.resolveReport(id, status, actor.id, input.note ?? null, clock(deps)))) throw new AppError("CONFLICT", 409, "Laporan sudah ditangani.");
