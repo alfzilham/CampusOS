@@ -824,6 +824,158 @@ paths:
         "403": { $ref: "#/components/responses/InsufficientScope" }
 
 
+  /api/v1/academic/attendance:
+    get:
+      tags: [Academic]
+      summary: Read the authenticated student's attendance summary
+      description: Per class (active semester, or one `offeringId`): sessions held, counts by status, percentage present and per-session records. Sessions without a record count as absent. Owner-scoped; students and assistants only.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:read]
+      parameters:
+        - { name: offeringId, in: query, schema: { type: string, maxLength: 64 } }
+      responses:
+        "200":
+          description: One summary per enrolled class.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/AttendanceSummary" } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/InsufficientScope" }
+
+  /api/v1/academic/attendance/check-in:
+    post:
+      tags: [Academic]
+      summary: Check in to a class session by scanning the lecturer's QR code
+      description: >-
+        The QR code encodes a token that rotates every 30 seconds (the current and previous window are accepted). The
+        student must be enrolled and the session open. Invalid, forged, expired or unknown tokens all return the same 400.
+        Repeating a check-in is safe and returns `alreadyChecked: true`.
+      security:
+        - CampusOSSession: []
+        - OAuthBearer: [academic:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              additionalProperties: false
+              properties:
+                token: { type: string, minLength: 10, maxLength: 300 }
+      responses:
+        "200":
+          description: Checked in.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required: [sessionId, offeringId, status, alreadyChecked, markedAt]
+                        properties:
+                          sessionId: { type: string }
+                          offeringId: { type: string }
+                          status: { type: string, enum: [present] }
+                          alreadyChecked: { type: boolean }
+                          markedAt: { type: string, format: date-time }
+        "400": { description: QR code invalid or expired. }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not enrolled in this class, or insufficient scope. }
+        "409": { description: Session is not open; error code CONFLICT. }
+
+  /api/v1/lecturer/offerings/{offeringId}/attendance-sessions:
+    post:
+      tags: [Academic]
+      summary: Open an attendance session for a meeting (lecturer or admin, web session only)
+      description: A lecturer can only open sessions for classes they teach (other classes return 404); admins can open any. One session per meeting number.
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: offeringId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [meetingNumber]
+              additionalProperties: false
+              properties:
+                meetingNumber: { type: integer, minimum: 1, maximum: 40 }
+                durationMinutes: { type: integer, minimum: 5, maximum: 240, default: 30 }
+                opensAt: { type: string, format: date-time, description: Defaults to now. }
+      responses:
+        "200":
+          description: The session.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/AttendanceSession" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not a lecturer or admin. }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: A session already exists for this meeting number. }
+
+  /api/v1/lecturer/attendance-sessions/{sessionId}/qr:
+    get:
+      tags: [Academic]
+      summary: Read the current rotating QR token (lecturer or admin, web session only)
+      description: Poll about every 15 seconds and render `token` as a QR code. Never cached.
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Current token and when it stops being the newest.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required: [sessionId, token, expiresAt]
+                        properties:
+                          sessionId: { type: string }
+                          token: { type: string }
+                          expiresAt: { type: string, format: date-time }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not a lecturer or admin. }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Session closed. }
+
+  /api/v1/lecturer/attendance-sessions/{sessionId}/close:
+    post:
+      tags: [Academic]
+      summary: Close an attendance session (lecturer or admin, web session only)
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: "Closed; data is { id, closed: true }. Safe to repeat." }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not a lecturer or admin. }
+        "404": { $ref: "#/components/responses/NotFound" }
+
   /api/v1/tasks:
     get:
       tags: [Tasks]
@@ -1352,6 +1504,40 @@ components:
             academic:read: Read shared academic data and records owned by the authenticated account
             academic:write: Perform academic actions for the authenticated account, such as enrolling and attendance check-in
   schemas:
+    AttendanceSession:
+      type: object
+      required: [id, offeringId, meetingNumber, opensAt, closesAt, closedAt]
+      properties:
+        id: { type: string }
+        offeringId: { type: string }
+        meetingNumber: { type: integer }
+        opensAt: { type: string, format: date-time }
+        closesAt: { type: string, format: date-time }
+        closedAt: { type: [string, "null"], format: date-time }
+    AttendanceSummary:
+      type: object
+      required: [offering, sessionsHeld, present, permitted, sick, absent, percentage, records]
+      properties:
+        offering:
+          type: object
+          required: [id, code, title]
+          properties: { id: { type: string }, code: { type: string }, title: { type: string } }
+        sessionsHeld: { type: integer }
+        present: { type: integer }
+        permitted: { type: integer }
+        sick: { type: integer }
+        absent: { type: integer }
+        percentage: { type: [number, "null"], description: "Present over sessions held, one decimal." }
+        records:
+          type: array
+          items:
+            type: object
+            required: [sessionId, meetingNumber, date, status]
+            properties:
+              sessionId: { type: string }
+              meetingNumber: { type: integer }
+              date: { type: string, format: date }
+              status: { type: string, enum: [present, permitted, sick, absent] }
     Khs:
       type: object
       required: [semesters, ipk, totalSks]
