@@ -91,7 +91,8 @@ function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
     <Menu
       label="Menu akun"
       trigger={
-        <button type="button" aria-label={`Menu akun, ${user.displayName}`} className="inline-flex min-h-11 items-center gap-2 rounded-md px-1.5 hover:bg-subtle">
+        <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-md px-1.5 hover:bg-subtle">
+          <span className="sr-only">Menu akun, {user.displayName}</span>
           <Avatar initials={user.initials} size="sm" />
           <ChevronDown aria-hidden className="hidden size-4 text-muted lg:block" />
         </button>
