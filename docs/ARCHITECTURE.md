@@ -74,7 +74,17 @@ Lecturers, assistants and admins work in `/staff` (own guard, `src/layouts/Staff
 
 Rules worth knowing: another lecturer's class, session or assignment is a 404; admins cannot change themselves or other admins and `admin` is granted only by the operator CLI; assignments materialize a `Task` per enrolled student (late joiners included) so the existing task API is unchanged; announcements, assignments and grades create in-app notifications; every privileged change is audit logged and readable at `/staff/audit`.
 
-News is plain text only (no HTML rendering). Reports can target `news` and `user` today; `message` and `media` are accepted for Phase 4. CSV import supports `semesters`, `offerings`, `enrollments`, `finance` and `grades` with a mandatory dry run; see [DEPLOYMENT.md](DEPLOYMENT.md) for the runbook.
+News is plain text only (no HTML rendering). Reports can target `news`, `user`, `message` and `media`. CSV import supports `semesters`, `offerings`, `enrollments`, `finance` and `grades` with a mandatory dry run; see [DEPLOYMENT.md](DEPLOYMENT.md) for the runbook.
+
+## Social and content (Phase 4)
+
+**Pesan (chat).** Tables `conversation`, `conversation_member`, `message`, `user_block`. Direct chats are keyed by the sorted user pair and can only be opened between people who share an active class (student, assistant or lecturer); every class also has one group that exists lazily and is readable only by enrolled students, the lecturer and assigned assistants, so access ends the moment someone leaves the class. Admins cannot read chats; they see message text only through a report and can hide it (`message.hidden` audit event). Messages are plain text (2000 characters) with an optional attachment. Every message gets a global increasing `seq`; clients poll `GET .../messages?after=<seq>`, and `GET .../stream` (Server-Sent Events, web session only) lowers latency through an in-process transport. Because serverless instances do not share memory, polling is the source of truth and the transport can later be swapped (Redis, Ably) behind `RealtimeTransport`. Abuse controls: 15 messages per minute and per user, no identical message twice within 30 seconds, blocks in both directions (a blocked person's messages vanish for the blocker, including in groups), neutral 404 for anything you cannot see. Retention is 12 months (`npm run chat:purge-old`).
+
+**Media.** Files go through `POST /api/v1/media` (multipart, 4 MiB because of the Vercel body limit; PDF, PNG, JPEG, WebP, plain text; content must match the declared type by magic bytes) into the private Supabase bucket via `StorageService`. Limits: 10 uploads per minute and 50 files per account. Files are never public: `GET /api/v1/media/{id}/url` returns a 5-minute signed URL after an access check (owner, lecturer of a class the file was submitted to, participants of the conversation it was sent in, or an admin while the file has an open report). Non-owner reads are audit logged. There is no antivirus scan on serverless; the strict allowlist, magic-byte check, attachment-only delivery from the storage origin and moderator takedown are the mitigations.
+
+**Jelajah.** The catalog is the shared offering list for the active semester with search; enrolling still goes through the KRS rules (window, 24 SKS cap, capacity) either by offering or by join code. External sources (Kelas Merdeka, SPADA) remain out of scope until the owner approves a source.
+
+Chat and media are behind the `chat` and `media` flags; `media` also needs the Supabase variables.
 
 ## Configuration, database and demo
 
