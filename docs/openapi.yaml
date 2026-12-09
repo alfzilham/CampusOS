@@ -351,7 +351,7 @@ paths:
     get:
       tags: [Identity]
       summary: Return the authenticated student's onboarding profile
-      description: Returns `data: null` until onboarding is completed. Only `student` and `assistant` accounts have a profile; other roles receive 403.
+      description: "Returns `data: null` until onboarding is completed. Only `student` and `assistant` accounts have a profile; other roles receive 403."
       security:
         - CampusOSSession: []
         - OAuthBearer: [profile:read]
@@ -828,7 +828,7 @@ paths:
     get:
       tags: [Academic]
       summary: Read the authenticated student's attendance summary
-      description: Per class (active semester, or one `offeringId`): sessions held, counts by status, percentage present and per-session records. Sessions without a record count as absent. Owner-scoped; students and assistants only.
+      description: "Per class (active semester, or one `offeringId`): sessions held, counts by status, percentage present and per-session records. Sessions without a record count as absent. Owner-scoped; students and assistants only."
       security:
         - CampusOSSession: []
         - OAuthBearer: [academic:read]
