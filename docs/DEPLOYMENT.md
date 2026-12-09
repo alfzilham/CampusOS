@@ -143,3 +143,15 @@ Admins load data at **Impor CSV** (`/staff/impor`). Recommended order, one file 
 4. `grades` (`published=true` makes them visible to students) and `finance`
 
 Download each template from the same page. Files are UTF-8 with a header row, at most 2 MB and 2000 rows; a single bad row means nothing is saved and the screen lists every problem with its line number. Re-importing the same file is safe (classes, semesters, finance with a `reference`, and grades update in place). Imports are audit logged as `import.completed`. Letter grades are derived from scores on the 4.0 scale unless a `letter` is given.
+
+## 14. Enabling media and chat
+
+1. Create a **private** Supabase Storage bucket (default name `campusos-files`) and set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `CAMPUSOS_STORAGE_BUCKET` in Vercel (server-side only, never `NEXT_PUBLIC_`). Without them the `media` flag stays off even if listed.
+2. Deploy migrations `20261212100000_media` and `20261212120000_chat` (in that order; additive) to Preview first, then Production (see section 3).
+3. Add `media` and `chat` to `CAMPUSOS_FLAGS`. Switch each on in Preview and send a test message and upload before Production.
+4. Smoke check: upload a PNG at **Media**, open a direct chat from two accounts that share a class, and confirm a stranger gets 404 for the conversation.
+
+## 15. Scheduled chat retention
+
+Messages older than 12 months (and their attachment files) are deleted by `npm run chat:purge-old` (`-- --dry-run` reports the count only). Run it weekly with the production `DIRECT_URL`, `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` set so files are removed from storage too; without storage variables the files are only marked deleted. Account deletion cascades to a person's messages, blocks and file records; their stored files are removed by the same job once their messages age out, so operators should also clear the bucket prefix `media/<userId>/` when honoring an erasure request immediately.
+

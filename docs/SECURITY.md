@@ -9,3 +9,15 @@ The web app sends HSTS, `X-Content-Type-Options: nosniff`, a strict referrer pol
 ## CORS
 
 Browser API requests use the same origin as the CampusOS web app. The API does not send `Access-Control-Allow-Origin` and does not allow wildcard origins. The Android client uses native HTTP requests, which do not use browser CORS checks, so it needs no CORS exception. If a future browser client must use another origin, approve that exact origin and add a narrow route-specific policy; never use `*`.
+
+## Abuse controls for chat and media (Phase 4)
+
+| Threat | Control |
+|---|---|
+| Spam and floods | 15 messages per minute and per account, identical messages rejected for 30 seconds, 10 uploads per minute, 50 files per account, report limit of 20 open reports per person |
+| Harassment | Per-person blocks (both directions), report from any message, admin hide/restore with audit trail, accounts can be disabled |
+| Unauthorized reads | Conversations and files return 404 unless the caller is a member, class participant, owner, submission lecturer or (for files) an admin with an open report; staff and stream endpoints are web-session only |
+| Hostile uploads | 4 MiB limit, type allowlist, magic-byte check, sanitized names, server-generated storage keys, private bucket, signed URLs valid 5 minutes, no inline rendering from the app origin |
+| Content injection | Messages, news and file names are plain text rendered by React, never as HTML |
+| Data retention | Messages deleted after 12 months, deleted accounts purged after 30 days, audit log kept 24 months |
+
