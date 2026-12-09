@@ -7,6 +7,7 @@ The repository contains tags `v1.0.0`–`v1.9.0`, while only `v1.0.0` has a publ
 ## [Unreleased]
 
 ### Added
+- Phase 0 foundations: four-role RBAC with a service-level permission guard and audit log, EmailService (Resend), storage (Supabase) and realtime (SSE) adapters, scrubbed error reporting, server feature flags, and staging and migration policy docs.
 - Global search uses account-owned classes, tasks and schedule events in server mode while demo mode continues to search fictional fixtures.
 - Android help screen provides offline FAQs, documentation links, and a clearly local feedback simulation.
 - Android account management explains disconnected integrations, secure session storage, appearance preference reset, and logout.
