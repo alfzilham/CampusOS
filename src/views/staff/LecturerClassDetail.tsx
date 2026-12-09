@@ -6,12 +6,13 @@ import { Async, DAYS, hhmm } from "../../components/staff/StaffUi";
 import { PageHeader, Tabs } from "../../components/ui/display";
 import type { LecturerOffering } from "./LecturerClasses";
 import { AnnouncementsTab } from "./class/AnnouncementsTab";
+import { AssignmentsTab } from "./class/AssignmentsTab";
 import { AssistantsTab } from "./class/AssistantsTab";
 import { AttendanceTab } from "./class/AttendanceTab";
 import { OverviewTab } from "./class/OverviewTab";
 import { RosterTab } from "./class/RosterTab";
 
-type Tab = "ringkasan" | "peserta" | "absensi" | "asisten" | "pengumuman";
+type Tab = "ringkasan" | "peserta" | "absensi" | "tugas" | "asisten" | "pengumuman";
 
 export default function LecturerClassDetail() {
   const { offeringId = "" } = useParams<{ offeringId: string }>();
@@ -29,10 +30,11 @@ export default function LecturerClassDetail() {
               title={`${data.code} · ${data.title}`}
               description={`${data.semesterLabel} · Kelas ${data.section} · ${data.sks} SKS${data.meetings.length ? " · " + data.meetings.map((m) => `${DAYS[m.weekday]} ${hhmm(m.startMinute)}–${hhmm(m.endMinute)}`).join(", ") : ""}`}
             />
-            <Tabs<Tab> label="Bagian kelas" value={tab} onChange={setTab} tabs={[{ value: "ringkasan", label: "Ringkasan" }, { value: "peserta", label: "Peserta", count: data.enrolledCount }, { value: "absensi", label: "Absensi" }, { value: "asisten", label: "Asisten" }, { value: "pengumuman", label: "Pengumuman" }]}>
+            <Tabs<Tab> label="Bagian kelas" value={tab} onChange={setTab} tabs={[{ value: "ringkasan", label: "Ringkasan" }, { value: "peserta", label: "Peserta", count: data.enrolledCount }, { value: "absensi", label: "Absensi" }, { value: "tugas", label: "Tugas" }, { value: "asisten", label: "Asisten" }, { value: "pengumuman", label: "Pengumuman" }]}>
               {tab === "ringkasan" && <OverviewTab key={data.id} offering={data} onChanged={reload} />}
               {tab === "peserta" && <RosterTab offeringId={data.id} onChanged={reload} />}
               {tab === "absensi" && <AttendanceTab offeringId={data.id} />}
+              {tab === "tugas" && <AssignmentsTab offeringId={data.id} />}
               {tab === "asisten" && <AssistantsTab offeringId={data.id} />}
               {tab === "pengumuman" && <AnnouncementsTab offeringId={data.id} />}
             </Tabs>
