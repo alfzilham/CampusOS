@@ -49,7 +49,7 @@ export const groups: NavGroup[] = [
     { to: serverMode ? "/staff/asisten/jadwal" : "/app/asisten-lab/jadwal", label: "Jadwal asisten", icon: CalendarDays, description: "Pertemuan praktikum yang Anda dampingi" },
   ] },
   { id: "jelajah", label: "Kelas & komunikasi", items: [
-    { to: "/app/jelajah", label: "Jelajah", icon: Compass, description: "Contoh kelas Kelas Merdeka dan SPADA" },
+    { to: "/app/jelajah", label: "Jelajah", icon: Compass, description: "Katalog kelas dan gabung dengan kode kelas" },
     { to: "/app/obrolan", label: "Obrolan", icon: MessagesSquare, description: "Pesan dengan teman sekelas" },
     { to: "/app/berita", label: "Berita", icon: Newspaper, description: "Berita kampus dan kabar pendidikan" },
     { to: "/app/alat-belajar", label: "Alat belajar", icon: Sparkles, description: "Pratinjau alat belajar berbasis AI" },
