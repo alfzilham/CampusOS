@@ -13,7 +13,7 @@ test.describe("staff shell", () => {
     await page.getByRole("button", { name: "Masuk" }).click();
     await expect(page).toHaveURL(/\/staff$/);
     await expect(page.getByRole("navigation", { name: "Menu staf" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Akun saya" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Menu staf" }).getByRole("link", { name: "Akun saya" })).toBeVisible();
 
     const studentContext = await browser.newContext({ baseURL: "http://localhost:3000" });
     const student = uniqueEmail("mhs");
