@@ -4,7 +4,7 @@ Authentication, session, and rate-limit settings are documented in [AUTHENTICATI
 
 ## Response headers and CSP
 
-The web app sends HSTS, `X-Content-Type-Options: nosniff`, a strict referrer policy, a restrictive Permissions Policy, and both `X-Frame-Options: DENY` and `frame-ancestors 'none'` on every route. The Content Security Policy is currently sent as `Content-Security-Policy-Report-Only` while browser violations are observed. Review violations before changing it to an enforced `Content-Security-Policy` header; the only third-party origin allowed is `https://challenges.cloudflare.com` (Turnstile script, frame and verification requests, used on sign-up and password reset pages).
+The web app sends HSTS, `X-Content-Type-Options: nosniff`, a strict referrer policy, a restrictive Permissions Policy, and both `X-Frame-Options: DENY` and `frame-ancestors 'none'` on every route. The Content Security Policy is enforced (`Content-Security-Policy`, since Phase 6; e2e fails on any browser violation on the main pages). `script-src` still allows `'unsafe-inline'` because Next.js emits inline bootstrap scripts; moving to nonces is a tracked hardening item. `upgrade-insecure-requests` is added in production only. The only third-party origin allowed is `https://challenges.cloudflare.com` (Turnstile script, frame and verification requests, used on sign-up and password reset pages).
 
 ## CORS
 
@@ -21,3 +21,7 @@ Browser API requests use the same origin as the CampusOS web app. The API does n
 | Content injection | Messages, news and file names are plain text rendered by React, never as HTML |
 | Data retention | Messages deleted after 12 months, deleted accounts purged after 30 days, audit log kept 24 months |
 
+
+## Dependencies
+
+CI runs `npm audit --omit=dev --audit-level=high` and fails on high or critical advisories in production dependencies. Dependabot (`.github/dependabot.yml`) opens weekly update PRs for npm and GitHub Actions; security updates are reviewed and merged within 7 days for high severity, 30 days otherwise.

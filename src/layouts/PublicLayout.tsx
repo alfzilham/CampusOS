@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "@/lib/router";
 import Lenis from "lenis";
-import { Menu as MenuIcon } from "lucide-react";
+import { ExternalLink, Menu as MenuIcon } from "lucide-react";
 import { Brand } from "../components/Brand";
 import { ButtonLink, IconButton } from "../components/ui/Button";
 import { Dialog } from "../components/ui/overlay";
@@ -113,7 +113,7 @@ export function PublicLayout() {
             {socialLinks.length > 0 && (
               <ul className="mt-3 flex gap-1">
                 {socialLinks.map((s) => (
-                  <li key={s.platform}><a href={s.href} aria-label={s.platform} className="inline-flex size-11 items-center justify-center rounded-md hover:bg-subtle"><i aria-hidden className={`bi bi-${s.icon} text-[20px]`} /></a></li>
+                  <li key={s.platform}><a href={s.href} aria-label={s.platform} className="inline-flex size-11 items-center justify-center rounded-md hover:bg-subtle"><ExternalLink aria-hidden className="size-5" /></a></li>
                 ))}
               </ul>
             )}
