@@ -9,7 +9,7 @@ const dto = (s: { id: string; offeringId: string; meetingNumber: number; opensAt
   id: s.id, offeringId: s.offeringId, meetingNumber: s.meetingNumber, opensAt: s.opensAt.toISOString(), closesAt: s.closesAt.toISOString(), closedAt: s.closedAt?.toISOString() ?? null,
 });
 
-export const attendanceRepository: AttendanceRepository = {
+const base: Omit<AttendanceRepository, "isAssignedAssistant" | "listSessions" | "sessionRoster" | "upsertMark"> = {
   async findOfferingOwner(offeringId) {
     return getPrisma().classOffering.findUnique({ where: { id: offeringId }, select: { id: true, lecturerId: true } });
   },
@@ -65,3 +65,44 @@ export const attendanceRepository: AttendanceRepository = {
     });
   },
 };
+
+const rosterSelect = { id: true, name: true, studentProfile: { select: { npm: true } } } as const;
+
+export const attendanceStaffRepository = {
+  async isAssignedAssistant(offeringId: string, userId: string) {
+    return (await getPrisma().labAssignment.count({ where: { offeringId, assistantId: userId } })) > 0;
+  },
+  async listSessions(offeringId: string) {
+    const [sessions, enrolled] = await Promise.all([
+      getPrisma().attendanceSession.findMany({ where: { offeringId }, orderBy: { meetingNumber: "asc" }, select: { ...sessionSelect, _count: { select: { records: { where: { status: "PRESENT" as const } } } } } }),
+      getPrisma().enrollment.count({ where: { offeringId, status: "ENROLLED" } }),
+    ]);
+    return sessions.map(({ _count, ...s }) => ({ ...dto(s), enrolled, present: _count.records }));
+  },
+  async sessionRoster(sessionId: string, offeringId: string) {
+    const [students, records] = await Promise.all([
+      getPrisma().enrollment.findMany({ where: { offeringId, status: "ENROLLED" }, orderBy: { student: { name: "asc" } }, select: { student: { select: rosterSelect } } }),
+      getPrisma().attendanceRecord.findMany({ where: { sessionId }, select: { studentId: true, status: true, method: true, markedAt: true } }),
+    ]);
+    const byStudent = new Map(records.map((r) => [r.studentId, r]));
+    return students.map(({ student }) => {
+      const r = byStudent.get(student.id);
+      return {
+        student: { id: student.id, name: student.name, npm: student.studentProfile?.npm ?? null },
+        status: r ? (r.status.toLowerCase() as "present" | "permitted" | "sick" | "absent") : null,
+        method: r ? (r.method === "QR" ? ("qr" as const) : ("manual" as const)) : null,
+        markedAt: r?.markedAt.toISOString() ?? null,
+      };
+    });
+  },
+  async upsertMark(sessionId: string, studentId: string, status: "present" | "permitted" | "sick" | "absent", markedById: string, at: Date) {
+    const value = status.toUpperCase() as "PRESENT" | "PERMITTED" | "SICK" | "ABSENT";
+    await getPrisma().attendanceRecord.upsert({
+      where: { sessionId_studentId: { sessionId, studentId } },
+      create: { id: randomUUID(), sessionId, studentId, status: value, method: "MANUAL", markedAt: at, markedById },
+      update: { status: value, method: "MANUAL", markedAt: at, markedById },
+    });
+  },
+};
+
+export const attendanceRepository: AttendanceRepository = { ...base, ...attendanceStaffRepository };

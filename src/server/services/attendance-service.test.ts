@@ -16,6 +16,7 @@ function deps(over: Partial<AttendanceRepository> = {}): AttendanceDependencies 
     isEnrolled: vi.fn().mockResolvedValue(true),
     recordPresent: vi.fn().mockResolvedValue({ created: true, markedAt: now }),
     summarize: vi.fn().mockResolvedValue([]),
+    isAssignedAssistant: vi.fn().mockResolvedValue(false), listSessions: vi.fn().mockResolvedValue([]), sessionRoster: vi.fn().mockResolvedValue([]), upsertMark: vi.fn().mockResolvedValue(undefined),
     ...over,
   };
   return { repository, audit: vi.fn().mockResolvedValue(undefined), now: () => now, newId: () => "sess1" };
@@ -33,7 +34,7 @@ describe("staff session management", () => {
   it("hides other lecturers' classes and denies students and assistants", async () => {
     await expect(createAttendanceSession({ id: "l2", role: "lecturer" }, "o1", { meetingNumber: 1, durationMinutes: 30 }, deps())).rejects.toMatchObject({ status: 404 });
     await expect(createAttendanceSession(student, "o1", { meetingNumber: 1, durationMinutes: 30 }, deps())).rejects.toMatchObject({ status: 403 });
-    await expect(createAttendanceSession({ id: "a1", role: "assistant" }, "o1", { meetingNumber: 1, durationMinutes: 30 }, deps())).rejects.toMatchObject({ status: 403 });
+    await expect(createAttendanceSession({ id: "a1", role: "assistant" }, "o1", { meetingNumber: 1, durationMinutes: 30 }, deps())).rejects.toMatchObject({ status: 404 });
     await expect(createAttendanceSession({ id: "ad", role: "admin" }, "o1", { meetingNumber: 1, durationMinutes: 30 }, deps())).resolves.toBeDefined();
   });
 
@@ -93,5 +94,42 @@ describe("own attendance", () => {
     expect(d.repository.summarize).toHaveBeenCalledWith("s1", "o1", now);
     expect(attendancePercentage(0, 0)).toBeNull();
     expect(attendancePercentage(8, 6)).toBe(75);
+  });
+});
+
+import { getAttendanceSession, listAttendanceSessions, markAttendance } from "./attendance-service";
+
+describe("assistant access and manual marks", () => {
+  const assistant = { id: "a1", role: "assistant" as const };
+
+  it("lets an assigned assistant run attendance, and hides the class from other assistants", async () => {
+    const assigned = deps({ isAssignedAssistant: vi.fn().mockResolvedValue(true) });
+    await expect(createAttendanceSession(assistant, "o1", { meetingNumber: 1, durationMinutes: 30 }, assigned)).resolves.toBeDefined();
+    expect(assigned.repository.isAssignedAssistant).toHaveBeenCalledWith("o1", "a1");
+    await expect(getQrToken(assistant, "sess1", assigned)).resolves.toBeDefined();
+    await expect(getQrToken(assistant, "sess1", deps())).rejects.toMatchObject({ status: 404 });
+    await expect(listAttendanceSessions(assistant, "o1", deps())).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("never lets a student into staff attendance", async () => {
+    await expect(listAttendanceSessions(student, "o1", deps())).rejects.toMatchObject({ status: 403 });
+    await expect(markAttendance(student, "sess1", "s1", "present", deps())).rejects.toMatchObject({ status: 403 });
+  });
+
+  it("returns the session roster without exposing the QR secret", async () => {
+    const d = deps({ sessionRoster: vi.fn().mockResolvedValue([{ student: { id: "s1", name: "Budi", npm: "123456" }, status: null, method: null, markedAt: null }]) });
+    const detail = await getAttendanceSession(lecturer, "sess1", d);
+    expect(detail.entries).toHaveLength(1);
+    expect(JSON.stringify(detail)).not.toContain(session.qrSecret);
+    expect(detail.session).not.toHaveProperty("lecturerId");
+  });
+
+  it("records manual marks only for enrolled students and audits them", async () => {
+    const d = deps();
+    await expect(markAttendance(lecturer, "sess1", "s1", "sick", d)).resolves.toMatchObject({ status: "sick" });
+    expect(d.repository.upsertMark).toHaveBeenCalledWith("sess1", "s1", "sick", "l1", now);
+    expect(d.audit).toHaveBeenCalledWith(expect.objectContaining({ action: "attendance.marked", metadata: { studentId: "s1", status: "sick" } }));
+    await expect(markAttendance(lecturer, "sess1", "s9", "present", deps({ isEnrolled: vi.fn().mockResolvedValue(false) }))).rejects.toMatchObject({ status: 404 });
+    await expect(markAttendance({ id: "l2", role: "lecturer" }, "sess1", "s1", "present", deps())).rejects.toMatchObject({ status: 404 });
   });
 });

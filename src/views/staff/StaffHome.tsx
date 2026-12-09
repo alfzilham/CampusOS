@@ -11,7 +11,7 @@ export default function StaffHome() {
   const shortcuts = staffNav.filter((item) => item.to !== "/staff" && item.roles.includes(me.role));
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={`Halo, ${me.name}`} description={me.role === "admin" ? "Kelola pengguna, data akademik, berita, dan audit." : "Kelola kelas, absensi, penilaian, dan bimbingan Anda."} />
+      <PageHeader title={`Halo, ${me.name}`} description={me.role === "admin" ? "Kelola pengguna, data akademik, berita, dan audit." : me.role === "assistant" ? "Kelola absensi praktikum dan lihat jadwal asisten Anda." : "Kelola kelas, absensi, penilaian, dan bimbingan Anda."} />
       <ul className="grid gap-3 sm:grid-cols-2">
         {shortcuts.map((item) => (
           <li key={item.to}>

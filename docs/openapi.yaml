@@ -894,6 +894,28 @@ paths:
         "409": { description: Session is not open; error code CONFLICT. }
 
   /api/v1/lecturer/offerings/{offeringId}/attendance-sessions:
+    get:
+      tags: [Academic]
+      summary: List attendance sessions for a class
+      description: "Class lecturer, an assistant assigned to the class, or an admin; anyone else gets 404. Web session only."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: offeringId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Sessions with enrolled and present counts.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/AttendanceSessionSummary" } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
     post:
       tags: [Academic]
       summary: Open an attendance session for a meeting (lecturer or admin, web session only)
@@ -1670,6 +1692,162 @@ paths:
         "401": { $ref: "#/components/responses/Unauthenticated" }
         "404": { $ref: "#/components/responses/NotFound" }
 
+  /api/v1/lecturer/attendance-sessions/{sessionId}:
+    get:
+      tags: [Academic]
+      summary: "Read a session with every enrolled student's status"
+      description: "Class lecturer, an assistant assigned to the class, or an admin; anyone else gets 404. Web session only. Students without a record have status null."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/AttendanceSessionDetail" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/lecturer/attendance-sessions/{sessionId}/records/{studentId}:
+    put:
+      tags: [Academic]
+      summary: "Mark a student's attendance manually"
+      description: "Class lecturer, an assistant assigned to the class, or an admin; anyone else gets 404. Web session only. The student must be enrolled (404 otherwise). Recorded as method manual with the marker's id and audit logged."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string } }
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AttendanceMark" }
+      responses:
+        "200": { description: "Marked; data is { sessionId, studentId, status }." }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/lecturer/offerings/{offeringId}/assistants:
+    get:
+      tags: [Academic]
+      summary: "List lab assistants assigned to a class"
+      description: "Class lecturer or admin. Web session only."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: offeringId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/Assistant" } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+    post:
+      tags: [Academic]
+      summary: "Assign a lab assistant by NPM"
+      description: "The user must currently have the assistant role (granted by admin approval); 404 otherwise, 409 if already assigned."
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: offeringId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RosterAdd" }
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/Assistant" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Rule violated; error code CONFLICT. }
+
+  /api/v1/lecturer/offerings/{offeringId}/assistants/{assistantId}:
+    delete:
+      tags: [Academic]
+      summary: "Remove a lab assistant from a class"
+      security:
+        - CampusOSSession: []
+      parameters:
+        - { name: offeringId, in: path, required: true, schema: { type: string } }
+        - { name: assistantId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: "Removed; data is { assistantId, removed: true }." }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/assistant/offerings:
+    get:
+      tags: [Academic]
+      summary: "List the classes you assist (assistants only)"
+      description: "Web session only; assistants see only their own assignments."
+      security:
+        - CampusOSSession: []
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/AssistedOffering" } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+
+  /api/v1/assistant/schedule:
+    get:
+      tags: [Academic]
+      summary: "Your weekly lab schedule (assistants only)"
+      description: "Meetings of assigned classes sorted by weekday and time."
+      security:
+        - CampusOSSession: []
+      responses:
+        "200":
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessEnvelope"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/ScheduleSlot" } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { description: Not allowed for this role. }
+
   /api/v1/tasks:
     get:
       tags: [Tasks]
@@ -2198,6 +2376,65 @@ components:
             academic:read: Read shared academic data and records owned by the authenticated account
             academic:write: Perform academic actions for the authenticated account, such as enrolling and attendance check-in
   schemas:
+    AttendanceSessionSummary:
+      allOf:
+        - $ref: "#/components/schemas/AttendanceSession"
+        - type: object
+          required: [enrolled, present]
+          properties: { enrolled: { type: integer }, present: { type: integer } }
+    AttendanceSessionDetail:
+      type: object
+      required: [session, entries]
+      properties:
+        session: { $ref: "#/components/schemas/AttendanceSession" }
+        entries:
+          type: array
+          items:
+            type: object
+            required: [student, status, method, markedAt]
+            properties:
+              student:
+                type: object
+                required: [id, name, npm]
+                properties: { id: { type: string }, name: { type: string }, npm: { type: [string, "null"] } }
+              status: { type: [string, "null"], enum: [present, permitted, sick, absent, null] }
+              method: { type: [string, "null"], enum: [qr, manual, null] }
+              markedAt: { type: [string, "null"], format: date-time }
+    AttendanceMark:
+      type: object
+      required: [status]
+      additionalProperties: false
+      properties:
+        status: { type: string, enum: [present, permitted, sick, absent] }
+    Assistant:
+      type: object
+      required: [id, name, npm, assignedAt]
+      properties: { id: { type: string }, name: { type: string }, npm: { type: [string, "null"] }, assignedAt: { type: string, format: date-time } }
+    AssistedOffering:
+      type: object
+      required: [id, code, title, section, semesterLabel, room, enrolledCount, meetings]
+      properties:
+        id: { type: string }
+        code: { type: string }
+        title: { type: string }
+        section: { type: string }
+        semesterLabel: { type: string }
+        room: { type: [string, "null"] }
+        enrolledCount: { type: integer }
+        meetings: { type: array, items: { $ref: "#/components/schemas/ClassMeeting" } }
+    ScheduleSlot:
+      type: object
+      required: [offeringId, code, title, section, weekday, startMinute, endMinute, room, kind]
+      properties:
+        offeringId: { type: string }
+        code: { type: string }
+        title: { type: string }
+        section: { type: string }
+        weekday: { type: integer }
+        startMinute: { type: integer }
+        endMinute: { type: integer }
+        room: { type: [string, "null"] }
+        kind: { type: string, enum: [kuliah, praktikum] }
     LecturerOffering:
       type: object
       required: [id, semesterId, semesterLabel, code, title, section, sks, room, capacity, enrolledCount, archived, lecturerName, joinCode, meetings]

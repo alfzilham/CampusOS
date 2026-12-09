@@ -1,4 +1,4 @@
-import type { AttendanceQuery, AttendanceSummaryDto, CheckInResultDto, CreateSessionBody, SessionDto } from "../models/attendance-schema";
+import type { AttendanceQuery, AttendanceStatusDto, AttendanceSummaryDto, CheckInResultDto, CreateSessionBody, SessionDetailDto, SessionDto, SessionEntryDto, SessionSummaryDto } from "../models/attendance-schema";
 import { requirePermission, type AppRole } from "../rbac";
 import { AppError } from "./app-error";
 import { createQrToken, newSessionSecret, parseQrToken, verifyQrToken } from "./attendance-token";
@@ -16,6 +16,10 @@ export interface AttendanceRepository {
   isEnrolled(studentId: string, offeringId: string): Promise<boolean>;
   recordPresent(sessionId: string, studentId: string, at: Date): Promise<{ created: boolean; markedAt: Date }>;
   summarize(studentId: string, offeringId: string | null, now: Date): Promise<AttendanceSummaryDto[]>;
+  isAssignedAssistant(offeringId: string, userId: string): Promise<boolean>;
+  listSessions(offeringId: string): Promise<SessionSummaryDto[]>;
+  sessionRoster(sessionId: string, offeringId: string): Promise<SessionEntryDto[]>;
+  upsertMark(sessionId: string, studentId: string, status: AttendanceStatusDto, markedById: string, at: Date): Promise<void>;
 }
 
 export interface AttendanceDependencies {
@@ -27,20 +31,48 @@ export interface AttendanceDependencies {
 
 const clock = (d: AttendanceDependencies) => d.now?.() ?? new Date();
 
-/** Lecturers manage only their own classes; admins manage any. */
+/**
+ * Who may run attendance for a class: its lecturer, an assistant assigned to it, or an admin.
+ * Anyone else gets a 404 so the class (or session) is indistinguishable from a missing one.
+ */
+async function mayRun(actor: AttendanceActor, offeringId: string, lecturerId: string | null, deps: AttendanceDependencies) {
+  if (actor.role === "admin") return true;
+  if (actor.role === "lecturer") return lecturerId === actor.id;
+  return deps.repository.isAssignedAssistant(offeringId, actor.id);
+}
+
 async function authorizeStaff(actor: AttendanceActor, offeringId: string, deps: AttendanceDependencies) {
-  requirePermission(actor, "class:manage");
+  requirePermission(actor, "attendance:run");
   const offering = await deps.repository.findOfferingOwner(offeringId);
-  if (!offering) throw new AppError("NOT_FOUND", 404, "Class not found.");
-  if (actor.role !== "admin" && offering.lecturerId !== actor.id) throw new AppError("NOT_FOUND", 404, "Class not found.");
+  if (!offering || !(await mayRun(actor, offeringId, offering.lecturerId, deps))) throw new AppError("NOT_FOUND", 404, "Class not found.");
 }
 
 async function authorizeSession(actor: AttendanceActor, sessionId: string, deps: AttendanceDependencies) {
-  requirePermission(actor, "class:manage");
+  requirePermission(actor, "attendance:run");
   const session = await deps.repository.findSession(sessionId);
-  // A session of someone else's class is indistinguishable from a missing one.
-  if (!session || (actor.role !== "admin" && session.lecturerId !== actor.id)) throw new AppError("NOT_FOUND", 404, "Attendance session not found.");
+  if (!session || !(await mayRun(actor, session.offeringId, session.lecturerId, deps))) throw new AppError("NOT_FOUND", 404, "Attendance session not found.");
   return session;
+}
+
+export async function listAttendanceSessions(actor: AttendanceActor, offeringId: string, deps: AttendanceDependencies): Promise<SessionSummaryDto[]> {
+  await authorizeStaff(actor, offeringId, deps);
+  return deps.repository.listSessions(offeringId);
+}
+
+export async function getAttendanceSession(actor: AttendanceActor, sessionId: string, deps: AttendanceDependencies): Promise<SessionDetailDto> {
+  const session = await authorizeSession(actor, sessionId, deps);
+  const { qrSecret: _secret, lecturerId: _lecturer, ...dto } = session;
+  void _secret; void _lecturer;
+  return { session: dto, entries: await deps.repository.sessionRoster(session.id, session.offeringId) };
+}
+
+/** Manual correction (excused, sick, absent or present) for an enrolled student; recorded with the staff member who made it. */
+export async function markAttendance(actor: AttendanceActor, sessionId: string, studentId: string, status: AttendanceStatusDto, deps: AttendanceDependencies) {
+  const session = await authorizeSession(actor, sessionId, deps);
+  if (!(await deps.repository.isEnrolled(studentId, session.offeringId))) throw new AppError("NOT_FOUND", 404, "Student is not enrolled in this class.");
+  await deps.repository.upsertMark(session.id, studentId, status, actor.id, clock(deps));
+  await deps.audit({ actor, action: "attendance.marked", targetType: "attendance_session", targetId: session.id, metadata: { studentId, status } });
+  return { sessionId: session.id, studentId, status };
 }
 
 export async function createAttendanceSession(actor: AttendanceActor, offeringId: string, body: CreateSessionBody, deps: AttendanceDependencies): Promise<SessionDto> {

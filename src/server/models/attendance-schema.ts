@@ -24,4 +24,19 @@ export interface AttendanceSummaryDto {
   records: { sessionId: string; meetingNumber: number; date: string; status: "present" | "permitted" | "sick" | "absent" }[];
 }
 
+export const markBodySchema = z.object({ status: z.enum(["present", "permitted", "sick", "absent"]) }).strict();
+export type MarkBody = z.infer<typeof markBodySchema>;
+export type AttendanceStatusDto = MarkBody["status"];
+
+export interface SessionSummaryDto extends SessionDto { enrolled: number; present: number }
+
+export interface SessionEntryDto {
+  student: { id: string; name: string; npm: string | null };
+  status: AttendanceStatusDto | null;
+  method: "qr" | "manual" | null;
+  markedAt: string | null;
+}
+
+export interface SessionDetailDto { session: SessionDto; entries: SessionEntryDto[] }
+
 export interface CheckInResultDto { sessionId: string; offeringId: string; status: "present"; alreadyChecked: boolean; markedAt: string }

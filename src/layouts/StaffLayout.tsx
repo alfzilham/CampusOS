@@ -6,7 +6,7 @@ import { staffNav, useStaffSession, type StaffRole } from "../lib/staff";
 import { Brand } from "../components/Brand";
 import { Button } from "../components/ui/Button";
 
-const ROLE_LABEL: Record<StaffRole, string> = { lecturer: "Dosen", admin: "Admin" };
+const ROLE_LABEL: Record<StaffRole, string> = { lecturer: "Dosen", admin: "Admin", assistant: "Asisten lab" };
 
 /** Guard and chrome for /staff. The server is the authority; this only avoids showing screens to the wrong role. */
 export function StaffLayout({ children }: { children: ReactNode }) {

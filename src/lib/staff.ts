@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { api } from "./staff-api";
 
-export type StaffRole = "lecturer" | "admin";
+export type StaffRole = "lecturer" | "admin" | "assistant";
 export interface StaffMe { id: string; name: string; email: string; role: "student" | "assistant" | "lecturer" | "admin" }
 
 export type StaffSession =
@@ -19,7 +19,7 @@ export function useStaffSession(): StaffSession {
     api<StaffMe>("/api/v1/me")
       .then(({ data }) => {
         if (!live) return;
-        setSession(data.role === "lecturer" || data.role === "admin" ? { status: "ready", me: data as StaffMe & { role: StaffRole } } : { status: "wrong-role", me: data });
+        setSession(data.role === "student" ? { status: "wrong-role", me: data } : { status: "ready", me: data as StaffMe & { role: StaffRole } });
       })
       .catch(() => { if (live) setSession({ status: "anonymous" }); });
     return () => { live = false; };
@@ -31,9 +31,11 @@ export interface StaffNavItem { to: string; label: string; roles: StaffRole[] }
 
 /** Only pages that exist are listed; each staff PR adds its entries. */
 export const staffNav: StaffNavItem[] = [
-  { to: "/staff", label: "Ringkasan", roles: ["lecturer", "admin"] },
+  { to: "/staff", label: "Ringkasan", roles: ["lecturer", "admin", "assistant"] },
   { to: "/staff/kelas", label: "Kelas", roles: ["lecturer", "admin"] },
-  { to: "/staff/akun", label: "Akun saya", roles: ["lecturer", "admin"] },
+  { to: "/staff/asisten", label: "Kelas asisten", roles: ["assistant"] },
+  { to: "/staff/asisten/jadwal", label: "Jadwal asisten", roles: ["assistant"] },
+  { to: "/staff/akun", label: "Akun saya", roles: ["lecturer", "admin", "assistant"] },
 ];
 
 export function homeFor(role: StaffMe["role"]): string {
