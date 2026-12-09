@@ -23,6 +23,9 @@ export function createAuthOptions(env: ServerEnv, deps: AuthDependencies = {}) {
   const resource = getApiResource(env.BETTER_AUTH_URL);
   const domainPolicy = policyFromEnv(env);
   const signUpEnabled = isFlagEnabled("signup", env);
+  // End-to-end runs hit the same endpoints many times from one address; the env schema forbids this in production.
+  const limitScale = env.CAMPUSOS_E2E ? 100 : 1;
+  const limit = (max: number) => ({ window: 60, max: max * limitScale });
 
   return {
     appName: "CampusOS",
@@ -87,16 +90,16 @@ export function createAuthOptions(env: ServerEnv, deps: AuthDependencies = {}) {
       enabled: true,
       storage: "database" as const,
       window: 60,
-      max: 100,
+      max: 100 * limitScale,
       customRules: {
-        "/sign-in/email": { window: 60, max: 5 },
-        "/sign-in/username": { window: 60, max: 5 },
-        "/sign-up/email": { window: 60, max: 5 },
-        "/request-password-reset": { window: 60, max: 3 },
-        "/reset-password": { window: 60, max: 5 },
-        "/send-verification-email": { window: 60, max: 3 },
-        "/change-password": { window: 60, max: 5 },
-        "/change-email": { window: 60, max: 3 },
+        "/sign-in/email": limit(5),
+        "/sign-in/username": limit(5),
+        "/sign-up/email": limit(5),
+        "/request-password-reset": limit(3),
+        "/reset-password": limit(5),
+        "/send-verification-email": limit(3),
+        "/change-password": limit(5),
+        "/change-email": limit(3),
       },
     },
     advanced: {

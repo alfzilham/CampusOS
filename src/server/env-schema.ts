@@ -22,12 +22,18 @@ export const serverEnvSchema = z.object({
   CAMPUSOS_EMAIL_DOMAIN_DENYLIST: z.string().optional(),
   TURNSTILE_SECRET_KEY: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
+  CAMPUSOS_E2E: booleanString,
+  CAMPUSOS_EMAIL_SINK_FILE: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
   CAMPUSOS_FLAGS: z.string().optional(),
   SENTRY_DSN: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional()),
   SENTRY_ENVIRONMENT: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).max(64).optional()),
 }).superRefine((env, context) => {
   if (env.CAMPUSOS_DEMO_MODE !== env.NEXT_PUBLIC_CAMPUSOS_DEMO_MODE) {
     context.addIssue({ code: "custom", path: ["NEXT_PUBLIC_CAMPUSOS_DEMO_MODE"], message: "The server and browser demo flags must match." });
+  }
+
+  if (env.CAMPUSOS_E2E && env.NODE_ENV === "production") {
+    context.addIssue({ code: "custom", path: ["CAMPUSOS_E2E"], message: "CAMPUSOS_E2E must not be enabled in production." });
   }
 
   if (env.CAMPUSOS_DEMO_MODE && env.NODE_ENV === "production") {
