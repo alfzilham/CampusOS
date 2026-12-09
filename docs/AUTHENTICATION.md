@@ -53,3 +53,7 @@ Signed-in users manage their account at **Kelola akun** (`/app/akun`):
 ## Role requests and approval
 
 Elevated roles are never self-selected. A student files a request for `assistant` or `lecturer` at **Kelola akun → Ajukan peran** (`POST /api/v1/me/role-requests`, behind the `roleRequests` flag; one pending request per account). An admin reviews `GET /api/v1/admin/role-requests` and decides with `POST /api/v1/admin/role-requests/{id}/decision`. Approval updates the role in the same transaction, is audit-logged (`role_request.created|approved|rejected`) and emails the requester. Admins cannot decide their own request, and `admin` cannot be requested: it is granted only by a trusted operator with `npm run user:set-role`. These endpoints are web-session only; the admin review screen arrives with the Phase 3 admin UI, so until then admins use the API directly.
+
+## Admin account management
+
+Admins manage accounts at `/staff/pengguna`: change a role (student, assistant, lecturer), disable or enable an account (disabling ends every session and blocks sign-in), assign a student's academic advisor, and invite people without a campus email. An invited account is created verified with no usable password; the person is emailed a link to `/lupa-kata-sandi` and chooses their own password. Admins cannot change themselves or other admins, and `admin` is never assignable in the UI or API; use `npm run user:set-role -- --role admin`.

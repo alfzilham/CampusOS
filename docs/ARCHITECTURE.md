@@ -62,6 +62,20 @@ Authorization model for these endpoints:
 
 Legacy tables `academic_term`, `course` and `schedule_event` (owner-scoped copies behind `/api/v1/classes` and `/api/v1/schedule/*`) are unchanged and are reconciled with the shared model in Phase 3, when staff data entry and CSV import exist.
 
+## Role features and the staff area (Phase 3)
+
+Lecturers, assistants and admins work in `/staff` (own guard, `src/layouts/StaffLayout.tsx`, nav registry in `src/lib/staff.ts`); students and assistants also keep the `/app` shell. All staff endpoints use the pseudo-scope `staff:web`, which no access token carries, so they require a web session; services re-check role and assignment, and a disabled account (`user.disabledAt`) is treated as signed out everywhere.
+
+| Role | Can do | Where |
+|---|---|---|
+| Lecturer | Own classes: settings and join code, roster by NPM, announcements, QR attendance with manual marks, assistants, assignments and grading, RPS and contract editors; academic advising and final project supervision | `/staff/kelas`, `/staff/bimbingan` |
+| Assistant | Only assigned classes: run attendance, weekly lab schedule | `/staff/asisten` |
+| Admin | Users (role, disable, invite, advisor), role approvals, final project supervisors, academic calendar, CSV import, news CMS, moderation reports, audit log | `/staff/pengguna` and siblings |
+
+Rules worth knowing: another lecturer's class, session or assignment is a 404; admins cannot change themselves or other admins and `admin` is granted only by the operator CLI; assignments materialize a `Task` per enrolled student (late joiners included) so the existing task API is unchanged; announcements, assignments and grades create in-app notifications; every privileged change is audit logged and readable at `/staff/audit`.
+
+News is plain text only (no HTML rendering). Reports can target `news` and `user` today; `message` and `media` are accepted for Phase 4. CSV import supports `semesters`, `offerings`, `enrollments`, `finance` and `grades` with a mandatory dry run; see [DEPLOYMENT.md](DEPLOYMENT.md) for the runbook.
+
 ## Configuration, database and demo
 
 Copy `.env.example` to `.env.local` for local development. Both `CAMPUSOS_DEMO_MODE` and `NEXT_PUBLIC_CAMPUSOS_DEMO_MODE` must match. Set both to `true` for the fixture prototype; production may use the demo only when that mode is explicitly selected. Disable demo mode only after configuring a PostgreSQL pooled `DATABASE_URL`, direct `DIRECT_URL`, and a 32-character-or-longer `BETTER_AUTH_SECRET`. Production server mode also requires an HTTPS `BETTER_AUTH_URL`.

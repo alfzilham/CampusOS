@@ -7,6 +7,7 @@ The repository contains tags `v1.0.0`–`v1.9.0`, while only `v1.0.0` has a publ
 ## [Unreleased]
 
 ### Added
+- Phase 3 role features: staff area for lecturers, assistants and admins; class, roster and announcement management; QR attendance screens with manual marks; lab assistants; assignments, submissions and grading; RPS, contract and guidance screens; admin user management, role approvals, audit viewer, academic calendar; CSV import with dry run; news CMS and moderation reports.
 - Phase 2 academic data model and API: semesters, class catalog, KRS enrollment, KHS grades with IPS/IPK, student card, finance records (read-only), rotating QR attendance, RPS, course contract, academic calendar, academic consultation and final project guidance. New `academic:write` scope; OpenAPI contract and data-isolation tests.
 - Phase 1 accounts: ac.id self-service sign-up with email verification, forgot/reset password, Turnstile, onboarding profile (NPM, study program, cohort), change email, active sessions, data export, account deletion with a 30-day grace period, and admin-approved role requests. Playwright e2e covers the flows.
 - Phase 0 foundations: four-role RBAC with a service-level permission guard and audit log, EmailService (Resend), storage (Supabase) and realtime (SSE) adapters, scrubbed error reporting, server feature flags, and staging and migration policy docs.
