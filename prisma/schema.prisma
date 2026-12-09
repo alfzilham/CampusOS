@@ -36,6 +36,7 @@ model User {
   taughtOfferings         ClassOffering[]         @relation("OfferingLecturer")
   enrollments             Enrollment[]
   financeRecords          FinanceRecord[]
+  attendanceRecords       AttendanceRecord[]
 
   @@unique([email])
   @@unique([username])
@@ -484,6 +485,7 @@ model ClassOffering {
   lecturer    User?          @relation("OfferingLecturer", fields: [lecturerId], references: [id], onDelete: SetNull)
   meetings    ClassMeeting[]
   enrollments Enrollment[]
+  attendanceSessions AttendanceSession[]
 
   @@unique([semesterId, code, section])
   @@index([semesterId, archived])
@@ -565,4 +567,50 @@ model FinanceRecord {
   @@index([studentId, createdAt])
   @@index([studentId, status])
   @@map("finance_record")
+}
+
+enum AttendanceStatus {
+  PRESENT
+  PERMITTED
+  SICK
+  ABSENT
+}
+
+enum AttendanceMethod {
+  QR
+  MANUAL
+}
+
+model AttendanceSession {
+  id            String             @id
+  offeringId    String
+  meetingNumber Int
+  opensAt       DateTime
+  closesAt      DateTime
+  closedAt      DateTime?
+  qrSecret      String
+  createdById   String
+  createdAt     DateTime           @default(now())
+  offering      ClassOffering      @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+  records       AttendanceRecord[]
+
+  @@unique([offeringId, meetingNumber])
+  @@index([offeringId, opensAt])
+  @@map("attendance_session")
+}
+
+model AttendanceRecord {
+  id         String             @id
+  sessionId  String
+  studentId  String
+  status     AttendanceStatus
+  method     AttendanceMethod
+  markedAt   DateTime           @default(now())
+  markedById String?
+  session    AttendanceSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  student    User               @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, studentId])
+  @@index([studentId, markedAt])
+  @@map("attendance_record")
 }
