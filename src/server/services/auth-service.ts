@@ -15,7 +15,6 @@ function createResourceClient() {
 
 export async function getAuthenticatedProfile(request: Request, requiredScopes: readonly string[] = []) {
   const env = getServerEnv();
-  if (env.CAMPUSOS_DEMO_MODE) return null;
 
   const authorization = request.headers.get("authorization");
   let userId: string | undefined;

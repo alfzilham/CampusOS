@@ -7,8 +7,6 @@ import { serverEnvSchema } from "./env-schema";
 function makeAuth(extra: Record<string, string> = {}) {
   const env = serverEnvSchema.parse({
     NODE_ENV: "development",
-    CAMPUSOS_DEMO_MODE: "false",
-    NEXT_PUBLIC_CAMPUSOS_DEMO_MODE: "false",
     DATABASE_URL: "postgresql://x:y@localhost:5432/z",
     DIRECT_URL: "postgresql://x:y@localhost:5432/z",
     BETTER_AUTH_SECRET: "test-only-auth-secret-with-at-least-32-characters",
@@ -34,7 +32,7 @@ const body = (email: string, extra: object = {}) => ({ name: "Budi", email, pass
 describe("self-service sign-up policy", () => {
   it("is disabled in production until the signup flag, email and captcha are configured", () => {
     const env = serverEnvSchema.parse({
-      NODE_ENV: "production", CAMPUSOS_DEMO_MODE: "false", NEXT_PUBLIC_CAMPUSOS_DEMO_MODE: "false",
+      NODE_ENV: "production",
       DATABASE_URL: "postgresql://x:y@localhost:5432/z", DIRECT_URL: "postgresql://x:y@localhost:5432/z",
       BETTER_AUTH_SECRET: "test-only-auth-secret-with-at-least-32-characters", BETTER_AUTH_URL: "https://campusos.example.edu",
       CAMPUSOS_FLAGS: "signup", RESEND_API_KEY: "k", CAMPUSOS_EMAIL_FROM: "a@b.id",

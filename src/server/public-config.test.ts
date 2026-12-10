@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 import { serverEnvSchema } from "./env-schema";
 import { buildPublicConfig } from "./public-config";
 
-const base = {
-  CAMPUSOS_DEMO_MODE: "false", NEXT_PUBLIC_CAMPUSOS_DEMO_MODE: "false",
+const base = { 
   DATABASE_URL: "postgresql://x:y@localhost:5432/z", DIRECT_URL: "postgresql://x:y@localhost:5432/z",
   BETTER_AUTH_SECRET: "test-only-auth-secret-with-at-least-32-characters",
 };
@@ -21,8 +20,4 @@ describe("public config", () => {
     expect(JSON.stringify(buildPublicConfig(env))).not.toMatch(/super-secret|rk/);
   });
 
-  it("is off in demo mode", () => {
-    const demo = serverEnvSchema.parse({ NODE_ENV: "development", CAMPUSOS_DEMO_MODE: "true", NEXT_PUBLIC_CAMPUSOS_DEMO_MODE: "true" });
-    expect(buildPublicConfig(demo).signupEnabled).toBe(false);
-  });
 });

@@ -19,7 +19,6 @@ export function getAuth() {
   if (authInstance) return authInstance;
 
   const env = getServerEnv();
-  if (env.CAMPUSOS_DEMO_MODE) throw new Error("Authentication APIs are disabled while CampusOS demo mode is enabled.");
 
   authInstance = createAuth(env);
 

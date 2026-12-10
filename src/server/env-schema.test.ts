@@ -2,36 +2,23 @@ import { describe, expect, it } from "vitest";
 import { serverEnvSchema } from "./env-schema";
 
 describe("serverEnvSchema", () => {
-  it("accepts explicitly matched demo flags without database credentials in development", () => {
-    const result = serverEnvSchema.safeParse({
-      NODE_ENV: "development",
-      CAMPUSOS_DEMO_MODE: "true",
-      NEXT_PUBLIC_CAMPUSOS_DEMO_MODE: "true",
+  it("refuses the removed demo mode with a clear message", () => {
+    const result = serverEnvSchema.safeParse({ NODE_ENV: "development", CAMPUSOS_DEMO_MODE: "true",
+      DATABASE_URL: "postgresql://user:pass@example.neon.tech/campusos?sslmode=require",
+      DIRECT_URL: "postgresql://user:pass@example.neon.tech/campusos?sslmode=require",
+      BETTER_AUTH_SECRET: "a-secure-test-secret-with-more-than-32-characters",
     });
-
-    expect(result.success).toBe(true);
-  });
-
-  it("rejects demo mode in production", () => {
-    const result = serverEnvSchema.safeParse({
-      NODE_ENV: "production",
-      CAMPUSOS_DEMO_MODE: "true",
-      NEXT_PUBLIC_CAMPUSOS_DEMO_MODE: "true",
-    });
-
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues).toContainEqual(expect.objectContaining({
-        path: ["CAMPUSOS_DEMO_MODE"],
-        message: "CAMPUSOS_DEMO_MODE must be false in production.",
-      }));
+      expect(result.error.issues).toContainEqual(expect.objectContaining({ path: ["CAMPUSOS_DEMO_MODE"], message: expect.stringContaining("removed in v2.0.0") }));
     }
   });
 
-  it("accepts the blank optional seed user placeholder from .env.example", () => {
+  it("accepts the blank optional placeholders from .env.example", () => {
     const result = serverEnvSchema.safeParse({
-      CAMPUSOS_DEMO_MODE: "true",
-      NEXT_PUBLIC_CAMPUSOS_DEMO_MODE: "true",
+      DATABASE_URL: "postgresql://user:pass@example.neon.tech/campusos?sslmode=require",
+      DIRECT_URL: "postgresql://user:pass@example.neon.tech/campusos?sslmode=require",
+      BETTER_AUTH_SECRET: "a-secure-test-secret-with-more-than-32-characters",
       CAMPUSOS_SEED_USER_ID: "",
       CAMPUSOS_MOBILE_REDIRECT_URI: "",
     });
@@ -39,20 +26,8 @@ describe("serverEnvSchema", () => {
     expect(result.success).toBe(true);
   });
 
-  it("rejects mismatched browser and server demo flags", () => {
-    const result = serverEnvSchema.safeParse({
-      CAMPUSOS_DEMO_MODE: "true",
-      NEXT_PUBLIC_CAMPUSOS_DEMO_MODE: "false",
-    });
-
-    expect(result.success).toBe(false);
-  });
-
-  it("requires runtime and direct database URLs plus an auth secret outside demo mode", () => {
-    const result = serverEnvSchema.safeParse({
-      CAMPUSOS_DEMO_MODE: "false",
-      NEXT_PUBLIC_CAMPUSOS_DEMO_MODE: "false",
-    });
+  it("requires runtime and direct database URLs plus an auth secret always", () => {
+    const result = serverEnvSchema.safeParse({});
 
     expect(result.success).toBe(false);
     if (!result.success) {
@@ -64,11 +39,9 @@ describe("serverEnvSchema", () => {
     }
   });
 
-  it("requires HTTPS for production server mode", () => {
+  it("requires HTTPS in production", () => {
     const result = serverEnvSchema.safeParse({
       NODE_ENV: "production",
-      CAMPUSOS_DEMO_MODE: "false",
-      NEXT_PUBLIC_CAMPUSOS_DEMO_MODE: "false",
       DATABASE_URL: "postgresql://user:pass@example.neon.tech/campusos?sslmode=require",
       DIRECT_URL: "postgresql://user:pass@example.neon.tech/campusos?sslmode=require",
       BETTER_AUTH_SECRET: "a-secure-test-secret-with-more-than-32-characters",

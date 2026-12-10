@@ -4,8 +4,8 @@ const booleanString = z.enum(["true", "false"]).default("false").transform((valu
 
 export const serverEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  /** Removed in v2.0.0. Kept only to refuse `true` with a clear message. */
   CAMPUSOS_DEMO_MODE: booleanString,
-  NEXT_PUBLIC_CAMPUSOS_DEMO_MODE: booleanString,
   DATABASE_URL: z.string().url().optional(),
   DIRECT_URL: z.string().url().optional(),
   BETTER_AUTH_SECRET: z.string().min(32).optional(),
@@ -28,32 +28,28 @@ export const serverEnvSchema = z.object({
   SENTRY_DSN: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional()),
   SENTRY_ENVIRONMENT: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).max(64).optional()),
 }).superRefine((env, context) => {
-  if (env.CAMPUSOS_DEMO_MODE !== env.NEXT_PUBLIC_CAMPUSOS_DEMO_MODE) {
-    context.addIssue({ code: "custom", path: ["NEXT_PUBLIC_CAMPUSOS_DEMO_MODE"], message: "The server and browser demo flags must match." });
-  }
-
   if (env.CAMPUSOS_E2E && env.NODE_ENV === "production") {
     context.addIssue({ code: "custom", path: ["CAMPUSOS_E2E"], message: "CAMPUSOS_E2E must not be enabled in production." });
   }
 
-  if (env.CAMPUSOS_DEMO_MODE && env.NODE_ENV === "production") {
-    context.addIssue({ code: "custom", path: ["CAMPUSOS_DEMO_MODE"], message: "CAMPUSOS_DEMO_MODE must be false in production." });
+  if (env.CAMPUSOS_DEMO_MODE) {
+    context.addIssue({ code: "custom", path: ["CAMPUSOS_DEMO_MODE"], message: "Demo mode was removed in v2.0.0; delete CAMPUSOS_DEMO_MODE and configure the database instead." });
   }
 
-  if (!env.CAMPUSOS_DEMO_MODE && !env.DATABASE_URL) {
-    context.addIssue({ code: "custom", path: ["DATABASE_URL"], message: "DATABASE_URL is required when demo mode is disabled." });
+  if (!env.DATABASE_URL) {
+    context.addIssue({ code: "custom", path: ["DATABASE_URL"], message: "DATABASE_URL is required." });
   }
 
-  if (!env.CAMPUSOS_DEMO_MODE && !env.DIRECT_URL) {
-    context.addIssue({ code: "custom", path: ["DIRECT_URL"], message: "DIRECT_URL is required when demo mode is disabled." });
+  if (!env.DIRECT_URL) {
+    context.addIssue({ code: "custom", path: ["DIRECT_URL"], message: "DIRECT_URL is required." });
   }
 
-  if (!env.CAMPUSOS_DEMO_MODE && !env.BETTER_AUTH_SECRET) {
-    context.addIssue({ code: "custom", path: ["BETTER_AUTH_SECRET"], message: "BETTER_AUTH_SECRET is required when demo mode is disabled." });
+  if (!env.BETTER_AUTH_SECRET) {
+    context.addIssue({ code: "custom", path: ["BETTER_AUTH_SECRET"], message: "BETTER_AUTH_SECRET is required." });
   }
 
-  if (!env.CAMPUSOS_DEMO_MODE && env.NODE_ENV === "production" && new URL(env.BETTER_AUTH_URL).protocol !== "https:") {
-    context.addIssue({ code: "custom", path: ["BETTER_AUTH_URL"], message: "BETTER_AUTH_URL must use HTTPS in production server mode." });
+  if (env.NODE_ENV === "production" && new URL(env.BETTER_AUTH_URL).protocol !== "https:") {
+    context.addIssue({ code: "custom", path: ["BETTER_AUTH_URL"], message: "BETTER_AUTH_URL must use HTTPS in production." });
   }
 });
 
