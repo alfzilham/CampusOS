@@ -60,7 +60,7 @@ Authorization model for these endpoints:
 
 `tests/openapi-contract.test.ts` and `e2e/academic-api.spec.ts` (two students, two lecturers, an admin against Postgres) are the Phase 2 gates for contract and data isolation.
 
-Legacy tables `academic_term`, `course` and `schedule_event` (owner-scoped copies behind `/api/v1/classes` and `/api/v1/schedule/*`) are unchanged and are reconciled with the shared model in Phase 3, when staff data entry and CSV import exist.
+Since Phase 7 the class and schedule endpoints (`/api/v1/classes`, `/api/v1/schedule/*`) read the shared model: classes the person is enrolled in, teaches or assists in, with weekly meetings expanded over the semester in Asia/Jakarta time (`src/server/models/participation.ts`, `meeting-occurrences.ts`). The response shapes are unchanged for the mobile app; ids are now offering and semester ids. The legacy per-user tables `academic_term`, `course` and `schedule_event` are no longer read; they stay in the database until the owner confirms they can be dropped.
 
 ## Role features and the staff area (Phase 3)
 
