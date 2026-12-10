@@ -86,7 +86,7 @@ export function ServerNotificationPreferences() {
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-caption text-muted">Preferensi ini tersimpan di akun Anda. Pengiriman notifikasi belum tersedia di prototipe.</p>
+      <p className="text-caption text-muted">Preferensi ini tersimpan di akun Anda. Saat ini notifikasi tampil di aplikasi; email dan notifikasi push belum dikirim.</p>
       {error && <Alert tone="error" title="Perubahan belum tersimpan">{error}</Alert>}
       <section aria-labelledby="set-email-server" className="rounded-lg border border-line bg-surface px-4 py-3 md:px-5">
         <h2 id="set-email-server" className="pt-1 text-h3 font-bold">Notifikasi email</h2>

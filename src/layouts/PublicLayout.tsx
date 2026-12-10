@@ -90,7 +90,7 @@ export function PublicLayout() {
           <div>
             <Brand />
             <p className="mt-3 max-w-[42ch] text-label text-muted">
-              Prototipe independen ruang akademik untuk mahasiswa Universitas Syiah Kuala. Bukan aplikasi resmi kampus, EdLink atau Google Classroom. Semua data adalah data contoh.
+              Ruang akademik independen untuk mahasiswa Universitas Syiah Kuala. Bukan aplikasi resmi kampus, EdLink atau Google Classroom.
             </p>
           </div>
           <nav aria-label="Tautan produk">
