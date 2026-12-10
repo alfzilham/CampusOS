@@ -1,21 +1,24 @@
-// H01 Beranda (WIREFRAME §3): today's schedule and nearest tasks above the fold; shortcuts, classes,
+// Beranda: today's schedule and nearest tasks above the fold; shortcuts, classes,
 // MyAcademic and news below (mobile) or in the side column (desktop).
 import { Link } from "@/lib/router";
 import {
-  CalendarDays, CalendarX2, ClipboardCheck, ClipboardList, Clock, FileSignature, FileText,
+  CalendarDays, ClipboardCheck, ClipboardList, Clock, FileSignature, FileText,
   GraduationCap, MapPin, Newspaper, ScrollText,
 } from "lucide-react";
-import { useDemo, useViewState } from "../../lib/demo";
-import { academicModules, attendanceWindows, courseById, courses, events, news, terms } from "../../lib/fixtures";
-import { useTasks, type StoredTask } from "../../components/tasks/taskStore";
+import { useDemo } from "../../lib/demo";
+import type { StoredTask } from "../../lib/types";
+import { MODULE_REDIRECTS } from "../../lib/academic";
+import { useApi } from "../../lib/staff-api";
 import { ApiRequestError, apiGetAllPages } from "../../lib/api";
 import { fetchOwnedClasses, fetchOwnedTerms, type ApiClassRecord, type ApiClassTerm } from "../../lib/classes-data";
 import { fetchOwnedTasks } from "../../lib/tasks-data";
 import { moduleIcon } from "../../components/academic/moduleIcons";
-import { DEMO_NOW, greeting, longDate, relative, sameDay, shortDate, time } from "../../lib/format";
-import { Badge, Card, DemoTag, EmptyState, ErrorState, SectionHeader, Skeleton, SyncNote } from "../../components/ui/display";
+import { greeting, longDate, relative, sameDay, shortDate, time } from "../../lib/format";
+import { Badge, Card, EmptyState, ErrorState, SectionHeader, Skeleton } from "../../components/ui/display";
 import { ButtonLink } from "../../components/ui/Button";
 import { useEffect, useState } from "react";
+
+interface NewsSummary { id: string; slug: string; title: string }
 
 const shortcuts = [
   { to: "/app/absensi", label: "Absensi", icon: ClipboardCheck },
@@ -33,9 +36,7 @@ interface HomeEvent {
   room: string | null;
 }
 
-function TodayHero({ empty, demoMode, classes, now, loading, error, onRetry }: {
-  empty: boolean;
-  demoMode: boolean;
+function TodayHero({ classes, now, loading, error, onRetry }: {
   classes: ApiClassRecord[];
   now: Date;
   loading: boolean;
@@ -44,16 +45,7 @@ function TodayHero({ empty, demoMode, classes, now, loading, error, onRetry }: {
 }) {
   if (loading) return <Skeleton className="h-[232px] rounded-xl" />;
   if (error) return <Card><ErrorState title="Jadwal belum dapat dimuat" onRetry={onRetry}>{error}</ErrorState></Card>;
-  const today: HomeEvent[] = demoMode
-    ? (empty ? [] : events.filter((event) => event.kind !== "tugas" && sameDay(event.startsAt, now)).map((event) => ({
-      id: event.id,
-      title: event.title,
-      courseCode: courseById(event.courseId)?.code ?? "",
-      startsAt: event.startsAt,
-      endsAt: event.endsAt ?? null,
-      room: event.room ?? null,
-    }))).sort((a, b) => +a.startsAt - +b.startsAt)
-    : classes.flatMap((course) => course.events.map((event) => ({
+  const today: HomeEvent[] = classes.flatMap((course) => course.events.map((event) => ({
       title: course.title,
       courseCode: course.code,
       startsAt: new Date(event.startsAt),
@@ -64,7 +56,6 @@ function TodayHero({ empty, demoMode, classes, now, loading, error, onRetry }: {
   const current = today.find((e) => e.startsAt <= now && (e.endsAt ?? e.startsAt) > now);
   const next = today.find((e) => e.startsAt > now);
   const focus = current ?? next;
-  const win = demoMode && current && attendanceWindows.find((w) => w.eventId === current.id && w.context === "student" && w.openAt <= now && w.closeAt > now);
 
   return (
     <section aria-labelledby="hero-h" className="on-forest relative overflow-hidden rounded-xl bg-forest p-5 text-white md:p-6">
@@ -86,14 +77,9 @@ function TodayHero({ empty, demoMode, classes, now, loading, error, onRetry }: {
               {focus.room && <span className="inline-flex items-center gap-1.5"><MapPin aria-hidden className="size-4" />{focus.room}</span>}
               <span>{focus.courseCode}</span>
             </p>
-            {win ? (
-              <p className="mt-4 rounded-md bg-white/10 px-3 py-2 text-label">
-                <b className="text-yellow">Absensi dibuka</b> sampai {time(win.closeAt)} WIB ({relative(win.closeAt)}). Simulasi, tidak tercatat di sistem kampus.
-              </p>
-            ) : next && current ? null : null}
             <div className="mt-5 flex flex-wrap gap-2">
-              {win && <ButtonLink to="/app/absensi" variant="on-forest" icon={<ClipboardCheck aria-hidden className="size-5" />}>Buka absensi</ButtonLink>}
-              <ButtonLink to="/app/jadwal" variant={win ? "on-forest-outline" : "on-forest"}>Lihat jadwal</ButtonLink>
+              <ButtonLink to="/app/jadwal" variant="on-forest">Lihat jadwal</ButtonLink>
+              <ButtonLink to="/app/absensi" variant="on-forest-outline" icon={<ClipboardCheck aria-hidden className="size-5" />}>Absensi</ButtonLink>
             </div>
             {current && next && (
               <p className="mt-4 border-t border-white/15 pt-3 text-label text-on-forest-muted">
@@ -113,8 +99,7 @@ function TodayHero({ empty, demoMode, classes, now, loading, error, onRetry }: {
   );
 }
 
-function TaskRow({ t, now = DEMO_NOW, courseLabel }: { t: StoredTask; now?: Date; courseLabel?: string | null }) {
-  const c = courseById(t.courseId);
+function TaskRow({ t, now, courseLabel }: { t: StoredTask; now: Date; courseLabel: string | null }) {
   const soon = t.dueAt && +t.dueAt - +now < 48 * 3_600_000;
   return (
     <li>
@@ -124,7 +109,7 @@ function TaskRow({ t, now = DEMO_NOW, courseLabel }: { t: StoredTask; now?: Date
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-label font-semibold">{t.title}</span>
-          <span className="block truncate text-caption text-muted">{courseLabel === undefined ? c?.title : courseLabel}</span>
+          <span className="block truncate text-caption text-muted">{courseLabel}</span>
         </span>
         <span className="flex shrink-0 flex-col items-end gap-1 text-right">
           {t.dueAt ? <span className="text-caption text-muted tabular">{shortDate(t.dueAt)}, {time(t.dueAt)}</span> : <span className="text-caption text-muted">Tanpa tenggat</span>}
@@ -132,22 +117,6 @@ function TaskRow({ t, now = DEMO_NOW, courseLabel }: { t: StoredTask; now?: Date
         </span>
       </Link>
     </li>
-  );
-}
-
-function HomeSkeleton() {
-  return (
-    <div aria-busy="true" className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-      <span className="sr-only" aria-live="polite">Memuat beranda…</span>
-      <div className="space-y-6">
-        <Skeleton className="h-[232px] rounded-xl" />
-        <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-[72px] rounded-lg" />)}</div>
-      </div>
-      <div className="space-y-6">
-        <Skeleton className="h-24 rounded-lg" />
-        <Skeleton className="h-48 rounded-lg" />
-      </div>
-    </div>
   );
 }
 
@@ -239,65 +208,40 @@ function useOwnedHome() {
 }
 
 export default function Home() {
-  const { user, online, markSynced, toast, demoMode } = useDemo();
-  const demoView = useViewState();
-  const view = demoMode ? demoView : "normal";
-  const [refreshing, setRefreshing] = useState(false);
-  const allTasks = useTasks();
+  const { user } = useDemo();
   const owned = useOwnedHome();
-  const taskNow = demoMode ? DEMO_NOW : new Date();
-  const tasks = demoMode ? allTasks : owned.tasks;
-  const activeTerm = demoMode ? terms.find((item) => item.active) : owned.terms.find((item) => item.active);
-  const empty = view === "empty";
-  const open = (demoMode && empty ? [] : tasks)
+  const news = useApi<NewsSummary[]>("/api/v1/news?limit=3");
+  const taskNow = new Date();
+  const activeTerm = owned.terms.find((item) => item.active);
+  const open = owned.tasks
     .filter((t) => t.status === "assigned" && t.dueAt && t.dueAt > taskNow)
     .sort((a, b) => +a.dueAt! - +b.dueAt!)
     .slice(0, 3);
-  const myClasses = demoMode
-    ? courses.filter((course) => !course.archived && course.termId === activeTerm?.id).map((course) => ({
-      id: course.id, code: course.code, title: course.title, section: course.section, kind: course.kind,
-      nextEvent: events.filter((event) => event.courseId === course.id && event.kind !== "tugas" && event.startsAt > taskNow)
-        .sort((a, b) => +a.startsAt - +b.startsAt)[0]?.startsAt ?? null,
-    }))
-    : owned.classes.filter((course) => !course.archived && activeTerm && course.termId === activeTerm.id).map((course) => ({
-      id: course.id, code: course.code, title: course.title, section: course.section, kind: "akademik" as const,
-      nextEvent: course.events.map((event) => new Date(event.startsAt)).filter((startsAt) => startsAt > taskNow)
-        .sort((a, b) => +a - +b)[0] ?? null,
-    }));
-  const homeModules = demoMode ? academicModules : owned.modules;
-  const refresh = () => {
-    if (!demoMode) {
-      owned.refresh();
-      return;
-    }
-    setRefreshing(true);
-    setTimeout(() => { setRefreshing(false); markSynced(); toast("Beranda diperbarui (data contoh).", "success"); }, 900);
-  };
+  const termClasses = owned.classes.filter((course) => !course.archived && activeTerm && course.termId === activeTerm.id);
+  const myClasses = termClasses.map((course) => ({
+    id: course.id, code: course.code, title: course.title, section: course.section,
+    nextEvent: course.events.map((event) => new Date(event.startsAt)).filter((startsAt) => startsAt > taskNow).sort((x, y) => +x - +y)[0] ?? null,
+  }));
+  const refresh = () => owned.refresh();
 
   const header = (
     <header className="mb-6">
       <h1 className="text-h1 font-bold md:text-[30px] md:leading-[38px]">{greeting(taskNow)}, {user?.displayName.split(" ")[0]}</h1>
-      <p className="mt-1 text-body text-muted">{longDate(taskNow)} · {demoMode ? `Semester ${activeTerm?.label ?? "belum tersedia"}` : owned.termsStatus === "loading" ? "Memuat semester…" : activeTerm ? `Semester ${activeTerm.label}` : "Semester belum tersedia"}</p>
+      <p className="mt-1 text-body text-muted">{longDate(taskNow)} · {owned.termsStatus === "loading" ? "Memuat semester…" : activeTerm ? `Semester ${activeTerm.label}` : "Semester belum tersedia"}</p>
     </header>
   );
-
-  if (view === "loading") return <>{header}<HomeSkeleton /></>;
-  if (view === "error") return <>{header}<Card><ErrorState title="Beranda belum dapat dimuat" onRetry={refresh} /></Card></>;
 
   return (
     <>
       {header}
-      {view === "stale" && <div className="mb-4"><SyncNote stale onRefresh={refresh} refreshing={refreshing} /></div>}
       <div className="grid gap-x-8 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,360px)]">
         {/* Main column */}
         <div className="flex min-w-0 flex-col gap-8">
           <TodayHero
-            empty={empty}
-            demoMode={demoMode}
-            classes={demoMode ? [] : owned.classes.filter((course) => !course.archived && activeTerm && course.termId === activeTerm.id)}
+            classes={termClasses}
             now={taskNow}
-            loading={!demoMode && (owned.classesStatus === "loading" || owned.termsStatus === "loading")}
-            error={!demoMode && (owned.classesStatus === "error" || owned.termsStatus === "error") ? "Jadwal atau semester belum dapat dimuat. Coba lagi." : ""}
+            loading={owned.classesStatus === "loading" || owned.termsStatus === "loading"}
+            error={owned.classesStatus === "error" || owned.termsStatus === "error" ? "Jadwal atau semester belum dapat dimuat. Coba lagi." : ""}
             onRetry={refresh}
           />
 
@@ -317,14 +261,14 @@ export default function Home() {
           <section aria-labelledby="tasks-h">
             <SectionHeader id="tasks-h" title="Tugas terdekat" action={{ label: "Lihat semua", to: "/app/tugas" }} />
             <Card>
-              {!demoMode && owned.tasksStatus === "loading" ? (
+              {owned.tasksStatus === "loading" ? (
                 <Skeleton className="m-3 h-16 rounded-lg" />
-              ) : !demoMode && owned.tasksStatus === "error" ? (
+              ) : owned.tasksStatus === "error" ? (
                 <ErrorState title={owned.taskError || "Tugas belum dapat dimuat"} onRetry={refresh} />
               ) : open.length ? (
                 <ul className="divide-y divide-line p-1">{open.map((t) => {
                   const course = owned.classes.find((item) => item.courseId === t.courseId);
-                  return <TaskRow key={t.id} t={t} now={taskNow} courseLabel={demoMode ? undefined : course?.title ?? null} />;
+                  return <TaskRow key={t.id} t={t} now={taskNow} courseLabel={course?.title ?? null} />;
                 })}</ul>
               ) : (
                 <EmptyState icon={<ClipboardList />} title="Tidak ada tugas mendatang" action={<ButtonLink to="/app/tugas" variant="secondary">Buka daftar tugas</ButtonLink>}>
@@ -335,10 +279,10 @@ export default function Home() {
           </section>
 
           <section aria-labelledby="classes-h">
-            <SectionHeader id="classes-h" title="Kelas saya" count={demoMode || (owned.classesStatus === "ready" && owned.termsStatus === "ready") ? myClasses.length : undefined} action={{ label: "Semua kelas", to: "/app/kelas" }} />
-            {!demoMode && (owned.classesStatus === "loading" || owned.termsStatus === "loading") ? (
+            <SectionHeader id="classes-h" title="Kelas saya" count={owned.classesStatus === "ready" && owned.termsStatus === "ready" ? myClasses.length : undefined} action={{ label: "Semua kelas", to: "/app/kelas" }} />
+            {owned.classesStatus === "loading" || owned.termsStatus === "loading" ? (
               <div className="grid gap-3 sm:grid-cols-2"><Skeleton className="h-28 rounded-lg" /><Skeleton className="h-28 rounded-lg" /></div>
-            ) : !demoMode && (owned.classesStatus === "error" || owned.termsStatus === "error") ? (
+            ) : owned.classesStatus === "error" || owned.termsStatus === "error" ? (
               <Card><ErrorState title="Kelas belum dapat dimuat" onRetry={refresh} /></Card>
             ) : myClasses.length ? (
               <ul className="grid gap-3 sm:grid-cols-2">
@@ -349,7 +293,7 @@ export default function Home() {
                     <Link to={`/app/kelas/${c.id}`} className="group flex h-full flex-col rounded-lg border border-line bg-surface p-4 transition-[border-color,transform] duration-[180ms] hover:-translate-y-0.5 hover:border-control">
                       <span className="flex items-center justify-between gap-2">
                         <span className="text-caption font-bold text-muted">{c.code} · Kelas {c.section}</span>
-                        <Badge tone={demoMode && c.kind === "umum" ? "info" : "success"}>{demoMode && c.kind === "umum" ? "Umum" : "Akademik"}</Badge>
+                        <Badge tone="success">Kelas</Badge>
                       </span>
                       <span className="mt-1.5 text-body font-bold">{c.title}</span>
                       <span className="mt-auto pt-3 text-caption text-muted">
@@ -383,14 +327,14 @@ export default function Home() {
 
           <section aria-labelledby="ma-h">
             <SectionHeader id="ma-h" title="MyAcademic" action={{ label: "Lihat semua", to: "/app/akademik" }} />
-            {!demoMode && owned.modulesStatus === "loading" ? <div className="grid grid-cols-4 gap-2"><Skeleton className="h-16" /><Skeleton className="h-16" /><Skeleton className="h-16" /><Skeleton className="h-16" /></div>
-              : !demoMode && owned.modulesStatus === "error" ? <Card><ErrorState title="Katalog modul belum dapat dimuat" onRetry={refresh} /></Card>
+            {owned.modulesStatus === "loading" ? <div className="grid grid-cols-4 gap-2"><Skeleton className="h-16" /><Skeleton className="h-16" /><Skeleton className="h-16" /><Skeleton className="h-16" /></div>
+              : owned.modulesStatus === "error" ? <Card><ErrorState title="Katalog modul belum dapat dimuat" onRetry={refresh} /></Card>
               : <ul className="grid grid-cols-4 gap-x-2 gap-y-3 lg:grid-cols-4">
-              {homeModules.slice(0, 8).map((m) => {
+              {owned.modules.slice(0, 8).map((m) => {
                 const Icon = moduleIcon(m.icon);
                 return (
                   <li key={m.slug}>
-                    <Link to={`/app/akademik/${m.slug}`} className="flex flex-col items-center gap-1.5 rounded-lg py-1.5 text-center text-caption font-medium hover:bg-subtle">
+                    <Link to={MODULE_REDIRECTS[m.slug] ?? `/app/akademik/${m.slug}`} className="flex flex-col items-center gap-1.5 rounded-lg py-1.5 text-center text-caption font-medium hover:bg-subtle">
                       <span aria-hidden className="flex size-11 items-center justify-center rounded-md bg-green-soft text-primary"><Icon className="size-5" /></span>
                       <span className="line-clamp-2 [overflow-wrap:anywhere]">{m.title}</span>
                     </Link>
@@ -403,33 +347,22 @@ export default function Home() {
           <section aria-labelledby="news-h">
             <SectionHeader id="news-h" title="Berita" action={{ label: "Lihat semua", to: "/app/berita" }} />
             <Card className="p-4">
-              <h3 className="text-label font-bold">Berita kampus</h3>
-              <p className="mt-1 flex items-center gap-2 text-label text-muted"><Newspaper aria-hidden className="size-4" />Belum ada berita kampus.</p>
-              {demoMode ? (
-                <>
-                  <h3 className="mt-4 flex items-center gap-2 text-label font-bold">Kabar pendidikan <DemoTag /></h3>
-                  <ul className="mt-1 divide-y divide-line">
-                    {news.slice(0, 2).map((n) => (
-                      <li key={n.id}>
-                        <Link to={`/app/berita/${n.id}`} className="flex min-h-14 items-center gap-2 py-2 text-label hover:underline">
-                          <span className="min-w-0 flex-1 font-semibold">{n.title}</span>
-                          <span aria-hidden className="text-muted">›</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              ) : <p className="mt-4 text-label text-muted">Sumber berita pendidikan belum tersedia.</p>}
+              {news.loading && !news.data ? <Skeleton className="h-16 rounded-md" /> : (news.data ?? []).length === 0 ? (
+                <p className="flex items-center gap-2 text-label text-muted"><Newspaper aria-hidden className="size-4" />Belum ada berita.</p>
+              ) : (
+                <ul className="divide-y divide-line">
+                  {news.data!.map((n) => (
+                    <li key={n.id}>
+                      <Link to={`/app/berita/${n.slug}`} className="flex min-h-14 items-center gap-2 py-2 text-label hover:underline">
+                        <span className="min-w-0 flex-1 font-semibold">{n.title}</span>
+                        <span aria-hidden className="text-muted">›</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </Card>
           </section>
-
-          {demoMode && empty && (
-            <Card className="p-2">
-              <EmptyState icon={<CalendarX2 />} title="Belum ada data semester ini">Saat sumber data tersedia, jadwal dan tugas akan muncul otomatis.</EmptyState>
-            </Card>
-          )}
-          {demoMode && view !== "stale" && <SyncNote onRefresh={refresh} refreshing={refreshing} />}
-          {demoMode && !online && <p className="sr-only">Mode offline: menampilkan data contoh terakhir.</p>}
         </aside>
       </div>
     </>

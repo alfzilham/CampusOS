@@ -1,4 +1,4 @@
-import type { StoredTask } from "../components/tasks/taskStore";
+import type { StoredTask } from "./types";
 import { apiGet, apiGetAllPages } from "./api";
 
 export interface ApiTaskRecord {

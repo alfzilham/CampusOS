@@ -38,7 +38,7 @@ export default function Account() {
   return (
     <div className="mx-auto flex max-w-[800px] flex-col gap-8">
       {header}
-      {view === "stale" && <SyncNote stale onRefresh={markSynced} />}
+      {view === "stale" && <SyncNote onRefresh={markSynced} />}
 
       <section aria-labelledby="koneksi">
         <h2 id="koneksi" className="text-h2 font-bold">Koneksi sumber data</h2>

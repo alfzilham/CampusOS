@@ -10,7 +10,7 @@ interface RemoteClasses {
 }
 
 export function useOwnedClasses(archived: boolean) {
-  const { demoMode, authReady, user } = useDemo();
+  const { authReady, user } = useDemo();
   const [version, setVersion] = useState(0);
   const [remote, setRemote] = useState<RemoteClasses>({ key: "", status: "error", classes: [], terms: [] });
   const userId = user?.id;
@@ -18,7 +18,7 @@ export function useOwnedClasses(archived: boolean) {
   const key = `${userId ?? ""}:${archived}:${version}`;
 
   useEffect(() => {
-    if (demoMode || !authReady || !userId) return;
+    if (!authReady || !userId) return;
     const controller = new AbortController();
     const load = archived
       ? fetchOwnedClasses(true, controller.signal).then((classes) => ({ classes, terms: [] as ApiClassTerm[] }))
@@ -31,9 +31,9 @@ export function useOwnedClasses(archived: boolean) {
       if (!controller.signal.aborted) setRemote({ key, status: "error", classes: [], terms: [] });
     });
     return () => controller.abort();
-  }, [archived, authReady, demoMode, key, userId]);
+  }, [archived, authReady, key, userId]);
 
-  const status = demoMode ? "idle" : !authReady ? "loading" : !userId ? "error"
+  const status = !authReady ? "loading" : !userId ? "error"
     : remote.key === key ? remote.status : "loading";
 
   return {

@@ -142,13 +142,13 @@ export function SkeletonList({ rows = 4, label = "Memuat data" }: { rows?: numbe
 }
 
 /** "Data terakhir diperbarui …" with a refresh action; turns into a warning when stale. */
-export function SyncNote({ stale, onRefresh, refreshing }: { stale?: boolean; onRefresh?: () => void; refreshing?: boolean }) {
-  const { lastSync, online } = useDemo();
+export function SyncNote({ syncedAt, onRefresh, refreshing }: { syncedAt?: Date; onRefresh?: () => void; refreshing?: boolean }) {
+  const { online } = useDemo();
   return (
-    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md px-3 py-2 text-caption ${stale ? "bg-yellow-soft text-yellow-ink" : "text-muted"}`} role="status">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md px-3 py-2 text-caption text-muted" role="status">
       <span className="flex min-w-0 flex-1 basis-56 items-start gap-2">
-        {stale ? <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" /> : <Clock aria-hidden className="mt-0.5 size-4 shrink-0" />}
-        <span>{stale ? "Data mungkin sudah usang. " : ""}Data terakhir diperbarui {plainDate(lastSync)}, {time(lastSync)} WIB</span>
+        <Clock aria-hidden className="mt-0.5 size-4 shrink-0" />
+        <span>{syncedAt ? `Data dimuat ${plainDate(syncedAt)}, ${time(syncedAt)} WIB` : online ? "Data dari akun Anda" : "Anda sedang offline"}</span>
       </span>
       {onRefresh && (
         <button

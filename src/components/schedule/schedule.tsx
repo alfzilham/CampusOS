@@ -1,9 +1,8 @@
-// Shared bits for S01/S02/S03: event kind/source labels, per-event status on the demo clock, view links.
+// Shared bits for the schedule views: event kind/source labels, per-event status, view links.
 import { Link } from "@/lib/router";
 import { BookOpen, CalendarClock, CheckCircle2, CircleDot, ClipboardCheck, Clock, FlaskConical, type LucideIcon } from "lucide-react";
 import { Badge, type Tone } from "../ui/display";
-import { DEMO_NOW } from "../../lib/format";
-import { events, type EventKind, type ScheduleEvent } from "../../lib/fixtures";
+import type { EventKind, ScheduleEvent } from "../../lib/types";
 
 export const kindMeta: Record<EventKind, { label: string; icon: LucideIcon; tone: Tone; bar: string }> = {
   kuliah: { label: "Kuliah", icon: BookOpen, tone: "success", bar: "border-l-primary bg-green-soft" },
@@ -22,7 +21,7 @@ export function SourceChip({ source }: { source: string }) {
 
 export type EventStatus = "now" | "next" | "done" | "later";
 /** The single next upcoming session (any day) is "Berikutnya"; others in the future are "Terjadwal". */
-export function eventStatus(e: ScheduleEvent, now = DEMO_NOW, scheduleEvents: readonly ScheduleEvent[] = events): EventStatus {
+export function eventStatus(e: ScheduleEvent, now: Date, scheduleEvents: readonly ScheduleEvent[]): EventStatus {
   const end = e.endsAt ?? e.startsAt;
   if (end <= now) return "done";
   if (e.startsAt <= now) return "now";
