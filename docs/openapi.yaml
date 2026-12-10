@@ -860,7 +860,9 @@ paths:
       description: >-
         The QR code encodes a token that rotates every 30 seconds (the current and previous window are accepted). The
         student must be enrolled and the session open. Invalid, forged, expired or unknown tokens all return the same 400.
-        Repeating a check-in is safe and returns `alreadyChecked: true`.
+        Repeating a check-in is safe and returns `alreadyChecked: true`. Since v2.0.0 the classroom QR shows a link
+        `https://<host>/app/absensi#t=<token>` so phone cameras open the web check-in; scanners must send the URL-decoded
+        `t` value from the fragment (a bare token is still accepted by clients that already have it).
       security:
         - CampusOSSession: []
         - OAuthBearer: [academic:write]

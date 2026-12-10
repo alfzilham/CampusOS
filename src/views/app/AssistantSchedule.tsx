@@ -1,3 +1,5 @@
+import { Navigate } from "@/lib/router";
+import { useDemo } from "../../lib/demo";
 import { Check, Clock, X, type LucideIcon } from "lucide-react";
 import { DemoTag, PageHeader } from "../../components/ui/display";
 import { TermList } from "../../components/academic/TermList";
@@ -69,5 +71,7 @@ function AssistantScheduleContent() {
 }
 
 export default function AssistantSchedule() {
-  return <FeatureGate feature="assistantSchedule"><AssistantScheduleContent /></FeatureGate>;
+  const { demoMode } = useDemo();
+  // Real assistant work lives in the staff area.
+  return demoMode ? <FeatureGate feature="assistantSchedule"><AssistantScheduleContent /></FeatureGate> : <Navigate to="/staff/asisten" replace />;
 }
