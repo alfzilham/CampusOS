@@ -2,7 +2,7 @@
 import {
   BookOpen, Bell, CalendarDays, CalendarRange, ClipboardCheck, ClipboardList, Compass, Download, Ellipsis, FileSignature,
   FileText, FolderOpen, GraduationCap, HelpCircle, House, LayoutGrid, MessagesSquare, Newspaper, ScrollText, Settings,
-  Share2, Sparkles, UserRound, ShieldCheck, FlaskConical, type LucideIcon,
+  Share2, UserRound, ShieldCheck, FlaskConical, type LucideIcon,
 } from "lucide-react";
 
 const serverMode = process.env.NEXT_PUBLIC_CAMPUSOS_DEMO_MODE !== "true";
@@ -52,7 +52,6 @@ export const groups: NavGroup[] = [
     { to: "/app/jelajah", label: "Jelajah", icon: Compass, description: "Katalog kelas dan gabung dengan kode kelas" },
     { to: "/app/obrolan", label: "Obrolan", icon: MessagesSquare, description: "Pesan dengan teman sekelas" },
     { to: "/app/berita", label: "Berita", icon: Newspaper, description: "Berita kampus dan kabar pendidikan" },
-    { to: "/app/alat-belajar", label: "Alat belajar", icon: Sparkles, description: "Pratinjau alat belajar berbasis AI" },
     { to: "/app/media", label: "Media", icon: FolderOpen, description: "Berkas yang pernah Anda unggah" },
   ] },
   { id: "akun", label: "Akun", items: [

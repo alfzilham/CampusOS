@@ -67,7 +67,6 @@ export const routeMeta: [pattern: string, handle: RouteHandle][] = [
   ["/app/media", h("Media", lainnya)],
   ["/app/akademik", h("MyAcademic", lainnya)],
   ["/app/akademik/:module", h((p) => academicModules.find((m) => m.slug === p.module)?.title ?? "Modul", { label: "MyAcademic", to: "/app/akademik" })],
-  ["/app/alat-belajar", h("Alat belajar", lainnya)],
   ["/app/bantuan", h("Bantuan", lainnya)],
   ["/app/sosial", h("Sosial", lainnya)],
   ["/app/install", h("Pasang aplikasi", lainnya)],
