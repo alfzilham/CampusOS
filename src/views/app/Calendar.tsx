@@ -5,7 +5,7 @@ import { Card, EmptyState, ErrorState, PageHeader, Skeleton } from "../../compon
 import { Combobox, Segmented } from "../../components/ui/forms";
 import { Dialog } from "../../components/ui/overlay";
 import { KindBadge, ScheduleViewLinks, SourceChip, StatusBadge, eventStatus, kindMeta } from "../../components/schedule/schedule";
-import { useDemo } from "../../lib/demo";
+import { useAppState } from "../../lib/app-state";
 import { addDays, dayNum, longDate, plainDate, sameDay, time, weekStart, weekday, ymd } from "../../lib/format";
 import type { EventKind } from "../../lib/types";
 import { fetchCalendarData, type CalendarCourse, type CalendarEvent } from "../../lib/calendar-data";
@@ -32,7 +32,7 @@ function rangeLabel(s: Date, e: Date) {
 }
 
 export default function Calendar() {
-  const { authReady, user } = useDemo();
+  const { authReady, user } = useAppState();
   const [weekOffset, setWeekOffset] = useState(0);
   const [selected, setSelected] = useState(() => new Date());
   const [course, setCourse] = useState("all");

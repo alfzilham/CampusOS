@@ -16,8 +16,6 @@ Set values separately under Vercel **Production** and **Preview**. Vercel applie
 
 | Variable | Production | Preview |
 | --- | --- | --- |
-| `CAMPUSOS_DEMO_MODE` | `false` | `false` |
-| `NEXT_PUBLIC_CAMPUSOS_DEMO_MODE` | `false` | `false` |
 | `DATABASE_URL` | Pooled URL for production Neon branch | Pooled URL for preview Neon branch |
 | `DIRECT_URL` | Direct URL for production Neon branch | Direct URL for preview Neon branch |
 | `BETTER_AUTH_SECRET` | Unique random secret, at least 32 characters | Different unique random secret, at least 32 characters |
@@ -46,7 +44,7 @@ Error reporting (`src/server/monitoring/`) sends only a scrubbed message, a stac
 
 Run migration `20261209120000_verify_existing_users` together with the next deploy: it marks accounts provisioned before self-service sign-up as email-verified, because sign-in now requires verification. `signup` additionally needs `TURNSTILE_SECRET_KEY` in production.
 
-Vercel manages `NODE_ENV` and `VERCEL_ENV`; do not override them. Never set `CAMPUSOS_ALLOW_SEED` in Vercel. The two demo flags must match, and production rejects demo mode. `BETTER_AUTH_URL` must match the origin users visit because trusted origins are exact; avoid wildcard Preview origins. Keep Preview database and auth secrets distinct from Production.
+Vercel manages `NODE_ENV` and `VERCEL_ENV`; do not override them. Never set `CAMPUSOS_ALLOW_SEED` in Vercel. Delete `CAMPUSOS_DEMO_MODE` and `NEXT_PUBLIC_CAMPUSOS_DEMO_MODE` if they are still set: demo mode was removed in v2.0.0 and `true` is rejected. `BETTER_AUTH_URL` must match the origin users visit because trusted origins are exact; avoid wildcard Preview origins. Keep Preview database and auth secrets distinct from Production.
 
 ## 3. Deploy schema changes and promote
 

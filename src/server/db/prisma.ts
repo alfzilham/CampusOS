@@ -7,8 +7,8 @@ const globalForPrisma = globalThis as typeof globalThis & { campusosPrisma?: Pri
 
 export function getPrisma() {
   const env = getServerEnv();
-  if (env.CAMPUSOS_DEMO_MODE || !env.DATABASE_URL) {
-    throw new Error("A database connection is unavailable while CampusOS demo mode is enabled.");
+  if (!env.DATABASE_URL) {
+    throw new Error("DATABASE_URL is not configured.");
   }
 
   if (!globalForPrisma.campusosPrisma) {

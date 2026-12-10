@@ -24,8 +24,8 @@ if (process.argv.includes("--help") || process.argv.includes("-h")) {
 const { loadEnvConfig } = nextEnv;
 loadEnvConfig(process.cwd());
 const env = serverEnvSchema.parse(process.env);
-if (env.CAMPUSOS_DEMO_MODE || !env.DATABASE_URL) {
-  throw new Error("Account administration requires CAMPUSOS_DEMO_MODE=false and DATABASE_URL.");
+if (!env.DATABASE_URL) {
+  throw new Error("Account administration requires DATABASE_URL.");
 }
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: env.DATABASE_URL, max: 2 }) });

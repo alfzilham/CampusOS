@@ -1,15 +1,15 @@
 "use client";
 import { use, useEffect, type ReactNode } from "react";
 import { browser } from "react-dom";
-import { DemoProvider } from "@/lib/demo";
+import { AppStateProvider } from "@/lib/app-state";
 import { PWA_UPDATE_EVENT } from "@/lib/pwa-update";
 
 /**
- * The prototype keeps its demo session, role and preferences in localStorage and reads the
- * screen size with matchMedia, so it renders in the browser only (no server HTML to mismatch).
+ * The app keeps UI preferences in localStorage and reads the screen size with matchMedia,
+ * so it renders in the browser only (no server HTML to mismatch).
  */
 export function Providers({ children }: { children: ReactNode }) {
-  use(browser("Demo state lives in localStorage."));
+  use(browser("App preferences live in localStorage."));
   useEffect(() => {
     if (!("serviceWorker" in navigator) || process.env.NODE_ENV !== "production") return;
     const workerUrl = `/sw.js?build=${encodeURIComponent(process.env.NEXT_PUBLIC_BUILD_ID ?? "dev")}`;
@@ -24,5 +24,5 @@ export function Providers({ children }: { children: ReactNode }) {
       });
     }).catch(() => { /* the app remains usable without offline support */ });
   }, []);
-  return <DemoProvider>{children}</DemoProvider>;
+  return <AppStateProvider>{children}</AppStateProvider>;
 }

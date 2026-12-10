@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { FileText, FolderOpen, Trash2, Upload } from "lucide-react";
 import { api, ApiError, formatBytes, openMediaFile, uploadMedia, useApi } from "../../lib/staff-api";
 import { useDocumentTitle } from "../../lib/hooks";
-import { useDemo } from "../../lib/demo";
+import { useAppState } from "../../lib/app-state";
 import { Alert, Badge, EmptyState, ErrorState, PageHeader, Pagination, SkeletonList } from "../ui/display";
 import { Button } from "../ui/Button";
 import { SearchInput, Segmented } from "../ui/forms";
@@ -18,7 +18,7 @@ const MAX_FILES = 50;
 
 export function ServerMedia() {
   useDocumentTitle("Media");
-  const { toast } = useDemo();
+  const { toast } = useAppState();
   const [q, setQ] = useState("");
   const [purpose, setPurpose] = useState<Filter>("semua");
   const [page, setPage] = useState(1);

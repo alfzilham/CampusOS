@@ -1,4 +1,3 @@
-import { courseById, conversations, news, taskById, academicModules } from "./fixtures";
 import { docBySlug } from "./docs";
 import type { Params } from "./router";
 
@@ -50,23 +49,23 @@ export const routeMeta: [pattern: string, handle: RouteHandle][] = [
   ["/app/asisten-lab/jadwal", h("Jadwal asisten lab", lainnya)],
   ["/app/kelas", h("Kelas")],
   ["/app/kelas/arsip", h("Kelas diarsipkan", { label: "Kelas", to: "/app/kelas" })],
-  ["/app/kelas/:id", h((p) => courseById(p.id!)?.title ?? "Kelas tidak ditemukan", { label: "Kelas", to: "/app/kelas" })],
+  ["/app/kelas/:id", h("Detail kelas", { label: "Kelas", to: "/app/kelas" })],
   ["/app/kelas/:id/presensi", h("Detail presensi", { label: "Kelas", to: "/app/kelas" })],
   ["/app/tugas", h("Tugas")],
-  ["/app/tugas/:id", h((p) => taskById(p.id!)?.title ?? "Tugas tidak ditemukan", { label: "Tugas", to: "/app/tugas" })],
+  ["/app/tugas/:id", h("Detail tugas", { label: "Tugas", to: "/app/tugas" })],
   ["/app/lainnya", h("Lainnya")],
   ["/app/jelajah", h("Jelajah", lainnya)],
   ["/app/obrolan", h("Obrolan", lainnya)],
-  ["/app/obrolan/:id", h((p) => conversations.find((c) => c.id === p.id)?.name ?? "Percakapan", { label: "Obrolan", to: "/app/obrolan" })],
+  ["/app/obrolan/:id", h("Percakapan", { label: "Obrolan", to: "/app/obrolan" })],
   ["/app/berita", h("Berita", lainnya)],
-  ["/app/berita/:id", h((p) => news.find((n) => n.id === p.id)?.title ?? "Berita", { label: "Berita", to: "/app/berita" })],
+  ["/app/berita/:id", h("Berita", { label: "Berita", to: "/app/berita" })],
   ["/app/profil", h("Profil", lainnya)],
   ["/app/akun", h("Kelola akun", lainnya)],
   ["/app/pengaturan", h("Pengaturan", lainnya)],
   ["/app/notifikasi", h("Notifikasi", lainnya)],
   ["/app/media", h("Media", lainnya)],
   ["/app/akademik", h("MyAcademic", lainnya)],
-  ["/app/akademik/:module", h((p) => academicModules.find((m) => m.slug === p.module)?.title ?? "Modul", { label: "MyAcademic", to: "/app/akademik" })],
+  ["/app/akademik/:module", h("MyAcademic", { label: "MyAcademic", to: "/app/akademik" })],
   ["/app/bantuan", h("Bantuan", lainnya)],
   ["/app/sosial", h("Sosial", lainnya)],
   ["/app/install", h("Pasang aplikasi", lainnya)],

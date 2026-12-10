@@ -39,11 +39,11 @@ describe("PWA update flow", () => {
 
   it("registers a build-specific worker and surfaces waiting updates to the app", () => {
     const providers = readFileSync(resolve(root, "src/app/providers.tsx"), "utf8");
-    const demo = readFileSync(resolve(root, "src/lib/demo.tsx"), "utf8");
+    const appState = readFileSync(resolve(root, "src/lib/app-state.tsx"), "utf8");
     const appLayout = readFileSync(resolve(root, "src/layouts/AppLayout.tsx"), "utf8");
     expect(providers).toContain("NEXT_PUBLIC_BUILD_ID");
     expect(providers).toContain('"updatefound"');
-    expect(demo).toContain("PWA_UPDATE_EVENT");
+    expect(appState).toContain("PWA_UPDATE_EVENT");
     expect(appLayout).toContain("activateWaitingServiceWorker");
   });
 });

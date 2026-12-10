@@ -5,8 +5,6 @@ import { serverEnvSchema } from "./env-schema";
 function envFor(nodeEnv: "development" | "production") {
   return serverEnvSchema.parse({
     NODE_ENV: nodeEnv,
-    CAMPUSOS_DEMO_MODE: "false",
-    NEXT_PUBLIC_CAMPUSOS_DEMO_MODE: "false",
     DATABASE_URL: "postgresql://campusos:campusos@localhost:5432/campusos",
     DIRECT_URL: "postgresql://campusos:campusos@localhost:5432/campusos",
     BETTER_AUTH_SECRET: "test-only-auth-secret-with-at-least-32-characters",

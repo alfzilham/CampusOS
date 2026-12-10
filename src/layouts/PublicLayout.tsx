@@ -8,10 +8,9 @@ import { Brand } from "../components/Brand";
 import { ButtonLink, IconButton } from "../components/ui/Button";
 import { Dialog } from "../components/ui/overlay";
 import { Toasts } from "../components/ui/display";
-import { DemoPanel, DemoPanelButton } from "../components/DemoPanel";
-import { useDemo } from "../lib/demo";
+import { useAppState } from "../lib/app-state";
 import { useAutoHide } from "../lib/hooks";
-import { socialLinks } from "../lib/fixtures";
+import { SOCIAL_LINKS } from "../lib/help";
 
 const links = [
   { to: "/#fitur", label: "Fitur" },
@@ -40,7 +39,7 @@ function useLenis() {
 }
 
 export function PublicLayout() {
-  const { user } = useDemo();
+  const { user } = useAppState();
   const [menuForPath, setMenuForPath] = useState<string | null>(null);
   const header = useRef<HTMLElement>(null);
   const hidden = useAutoHide(header);
@@ -107,12 +106,12 @@ export function PublicLayout() {
             <ul className="mt-2 flex flex-col">
               <li><Link to="/docs/masalah-umum" className="inline-flex min-h-11 items-center text-label text-muted hover:text-ink hover:underline">Mengatasi masalah</Link></li>
               <li><Link to="/docs/batasan-integrasi" className="inline-flex min-h-11 items-center text-label text-muted hover:text-ink hover:underline">Batasan integrasi</Link></li>
-              <li><Link to="/login" className="inline-flex min-h-11 items-center text-label text-muted hover:text-ink hover:underline">Masuk demo</Link></li>
+              <li><Link to="/login" className="inline-flex min-h-11 items-center text-label text-muted hover:text-ink hover:underline">Masuk</Link></li>
             </ul>
             {/* Social icons only when a verified link exists (none yet). */}
-            {socialLinks.length > 0 && (
+            {SOCIAL_LINKS.length > 0 && (
               <ul className="mt-3 flex gap-1">
-                {socialLinks.map((s) => (
+                {SOCIAL_LINKS.map((s) => (
                   <li key={s.platform}><a href={s.href} aria-label={s.platform} className="inline-flex size-11 items-center justify-center rounded-md hover:bg-subtle"><ExternalLink aria-hidden className="size-5" /></a></li>
                 ))}
               </ul>
@@ -127,11 +126,9 @@ export function PublicLayout() {
           </nav>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3 border-t border-line px-4 py-4 text-center text-caption text-muted">
-          <span>CampusOS · nama kerja · prototipe desain 2026</span>
-          <DemoPanelButton />
+          <span>CampusOS · layanan independen, bukan aplikasi resmi kampus</span>
         </div>
       </footer>
-      <DemoPanel />
       <Toasts />
     </div>
   );

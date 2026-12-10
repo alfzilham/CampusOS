@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { searchDemoGlobalSearchData, searchOwnedGlobalSearchData, type DemoGlobalSearchData, type OwnedGlobalSearchData } from "../src/lib/global-search-data";
+import { searchOwnedGlobalSearchData, type OwnedGlobalSearchData } from "../src/lib/global-search-data";
 
-const demoData: DemoGlobalSearchData = {
-  classes: [{ id: "demo-class", code: "IF200", title: "Logika Digital", archived: false }],
-  tasks: [{ id: "demo-task", courseId: "demo-class", title: "Laporan rangkaian" }],
-  events: [{ kind: "kuliah", title: "Logika Digital", startsAt: new Date("2026-12-04T02:00:00.000Z") }],
-};
 
 const data: OwnedGlobalSearchData = {
   classes: [
@@ -84,15 +79,3 @@ describe("searchOwnedGlobalSearchData", () => {
   });
 });
 
-describe("searchDemoGlobalSearchData", () => {
-  it("builds fixture-backed class, task, and schedule results for demo mode", () => {
-    expect(searchDemoGlobalSearchData(demoData, "logika")).toMatchObject({
-      classes: [{ to: "/app/kelas/demo-class", title: "Logika Digital", meta: "IF200" }],
-      tasks: [],
-      events: [{ to: "/app/kalender", title: "Logika Digital" }],
-    });
-    expect(searchDemoGlobalSearchData(demoData, "laporan").tasks).toEqual([
-      { to: "/app/tugas/demo-task", title: "Laporan rangkaian", meta: "Logika Digital" },
-    ]);
-  });
-});

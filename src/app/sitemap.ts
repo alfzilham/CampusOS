@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { docs } from "../lib/docs";
-import { releases } from "../lib/fixtures";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { parseChangelog } from "../lib/changelog";
 import { siteUrl } from "../lib/seo";
 
 const publicPaths = [
@@ -8,7 +10,7 @@ const publicPaths = [
   "/docs",
   "/changelog",
   ...docs.map((doc) => `/docs/${encodeURIComponent(doc.slug)}`),
-  ...releases.map((release) => `/changelog/${encodeURIComponent(release.version)}`),
+  ...parseChangelog(readFileSync(join(process.cwd(), "CHANGELOG.md"), "utf8")).map((entry) => `/changelog/${encodeURIComponent(entry.slug)}`),
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

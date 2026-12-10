@@ -5,7 +5,7 @@ import {
   AlertTriangle, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Clock, File, FileImage, FileText,
   Info, Link2, Presentation, RefreshCw, WifiOff, X,
 } from "lucide-react";
-import { useDemo } from "../../lib/demo";
+import { useAppState } from "../../lib/app-state";
 import { time, plainDate } from "../../lib/format";
 import { Button } from "./Button";
 
@@ -72,11 +72,6 @@ export function Badge({ tone = "neutral", icon, children, className = "" }: { to
   return <span className={`inline-flex min-h-6 max-w-full items-center gap-1 rounded-full px-2.5 py-0.5 text-caption font-semibold ${toneCls[tone]} ${className}`}>{icon}{children}</span>;
 }
 
-/** Marks fixture data / simulated results ("label demo", PROMPT §8). */
-export function DemoTag({ children = "Data contoh" }: { children?: ReactNode }) {
-  return <span className="inline-flex items-center rounded-full border border-dashed border-control px-2 text-caption font-semibold text-muted">{children}</span>;
-}
-
 const alertIcon = { info: Info, warning: AlertTriangle, success: CheckCircle2, error: CircleAlert };
 const alertCls = { info: "bg-info-soft text-info", warning: "bg-yellow-soft text-yellow-ink", success: "bg-green-soft text-primary", error: "bg-danger-soft text-danger" };
 export function Alert({ tone = "info", title, children, action, urgent }: { tone?: keyof typeof alertCls; title: string; children?: ReactNode; action?: ReactNode; urgent?: boolean }) {
@@ -106,7 +101,7 @@ export function EmptyState({ icon, title, children, action }: { icon: ReactNode;
 }
 
 export function ErrorState({ title = "Data belum dapat dimuat", children, onRetry }: { title?: string; children?: ReactNode; onRetry?: () => void }) {
-  const { online } = useDemo();
+  const { online } = useAppState();
   return (
     <div role="alert" className="flex flex-col items-center px-4 py-10 text-center">
       <div aria-hidden className="mb-4 flex size-16 items-center justify-center rounded-xl bg-danger-soft text-danger">
@@ -143,7 +138,7 @@ export function SkeletonList({ rows = 4, label = "Memuat data" }: { rows?: numbe
 
 /** "Data terakhir diperbarui …" with a refresh action; turns into a warning when stale. */
 export function SyncNote({ syncedAt, onRefresh, refreshing }: { syncedAt?: Date; onRefresh?: () => void; refreshing?: boolean }) {
-  const { online } = useDemo();
+  const { online } = useAppState();
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md px-3 py-2 text-caption text-muted" role="status">
       <span className="flex min-w-0 flex-1 basis-56 items-start gap-2">
@@ -335,7 +330,7 @@ export function AttachmentRow({ name, kind, size, status, onRemove, onOpen, prog
 }
 
 export function Toasts() {
-  const { toasts, dismissToast } = useDemo();
+  const { toasts, dismissToast } = useAppState();
   return (
     <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(80px+env(safe-area-inset-bottom))] z-[60] flex flex-col items-center gap-2 px-4 md:bottom-6 md:items-end md:px-6">
       {toasts.map((t) => (

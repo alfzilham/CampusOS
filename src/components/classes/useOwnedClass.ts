@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ApiRequestError } from "../../lib/api";
 import { fetchOwnedClass, fetchOwnedClassTasks, type ApiClassRecord, type ApiClassTask } from "../../lib/classes-data";
-import { useDemo } from "../../lib/demo";
+import { useAppState } from "../../lib/app-state";
 
 interface RemoteClass {
   key: string;
@@ -11,7 +11,7 @@ interface RemoteClass {
 }
 
 export function useOwnedClass(id: string, includeTasks = false) {
-  const { authReady, user } = useDemo();
+  const { authReady, user } = useAppState();
   const [version, setVersion] = useState(0);
   const [remote, setRemote] = useState<RemoteClass>({ key: "", status: "error", tasks: [] });
   const userId = user?.id;

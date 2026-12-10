@@ -1,36 +1,48 @@
-// P01 "/": hero + real-markup product preview, benefits, feature walkthrough, steps, FAQ, final CTA (WIREFRAME §2).
+// "/": hero + illustrative product preview, benefits, feature walkthrough, steps, FAQ, final CTA (WIREFRAME §2).
 import {
   ArrowRight, BellRing, BookOpen, CalendarDays, CheckCircle2, ClipboardCheck, ClipboardList, Clock, Download, FileText,
   LogIn, ScrollText, Users, WifiOff, type LucideIcon,
 } from "lucide-react";
-import { courseById, events, faqs, tasks } from "../../lib/fixtures";
-import { DEMO_NOW, longDate, relative, sameDay, shortDate, time } from "../../lib/format";
-import { useDemo } from "../../lib/demo";
+import { longDate, relative, shortDate, time } from "../../lib/format";
+import { useAppState } from "../../lib/app-state";
 import { useDocumentTitle } from "../../lib/hooks";
-import { Accordion, DemoTag } from "../../components/ui/display";
+import { Accordion } from "../../components/ui/display";
 import { ButtonLink } from "../../components/ui/Button";
 import { AndroidDownloadCard } from "../../components/public/AndroidDownloadCard";
 
-const today = events.filter((e) => e.kind !== "tugas" && sameDay(e.startsAt, DEMO_NOW)).sort((a, b) => +a.startsAt - +b.startsAt);
-const upcoming = tasks.filter((t) => t.status === "assigned" && t.dueAt && t.dueAt > DEMO_NOW).sort((a, b) => +a.dueAt! - +b.dueAt!).slice(0, 3);
+// Illustration for the landing page only: fixed example content, labeled as such, never account data.
+const PREVIEW_NOW = new Date("2026-12-02T03:15:00Z");
+const at = (iso: string) => new Date(iso);
+const today = [
+  { id: "e1", title: "Algoritma dan Pemrograman", startsAt: at("2026-12-02T02:00:00Z"), endsAt: at("2026-12-02T03:40:00Z"), room: "Ruang A2.1" },
+  { id: "e2", title: "Praktikum Logika Digital", startsAt: at("2026-12-02T06:00:00Z"), endsAt: at("2026-12-02T07:40:00Z"), room: "Lab Komputer 2" },
+];
+const upcoming = [
+  { id: "t1", title: "Laporan praktikum perulangan", code: "IF101", dueAt: at("2026-12-03T16:59:00Z") },
+  { id: "t2", title: "Latihan peta Karnaugh", code: "IF203", dueAt: at("2026-12-07T16:59:00Z") },
+];
 const soonMs = 3 * 86_400_000;
-
-/** Compact Beranda built from the same fixtures the app uses. Presentational only: no links or controls inside. */
+const faqs = [
+  { q: "Apakah CampusOS aplikasi resmi kampus?", a: "Bukan. CampusOS adalah layanan independen. Data akademik diisi oleh dosen dan admin melalui CampusOS; jika berbeda, catatan resmi kampus yang berlaku." },
+  { q: "Siapa yang bisa mendaftar?", a: "Mahasiswa dengan email kampus ac.id. Peran dosen, asisten dan admin diberikan setelah persetujuan admin." },
+  { q: "Apakah data saya aman?", a: "Akses dibatasi per akun dan per kelas, berkas disimpan privat dan pesan dihapus setelah 12 bulan. Rinciannya ada di Kebijakan Privasi." },
+];
+/** Compact Beranda illustration. Presentational only: no links or controls inside. */
 function ProductPreview() {
-  const now = today.find((e) => e.startsAt <= DEMO_NOW && (e.endsAt ?? e.startsAt) > DEMO_NOW);
+  const now = today.find((e) => e.startsAt <= PREVIEW_NOW && (e.endsAt ?? e.startsAt) > PREVIEW_NOW);
   return (
     <figure className="relative mx-auto w-full max-w-[400px]">
       <div className="rounded-[28px] border-[6px] border-ink/90 bg-bg p-3 shadow-overlay">
         <div className="on-forest rounded-xl bg-forest p-4 text-white">
-          <p className="text-caption text-on-forest-muted">{longDate(DEMO_NOW)}</p>
-          <p className="mt-0.5 text-h3 font-bold">Selamat pagi, Mahasiswa Demo</p>
+          <p className="text-caption text-on-forest-muted">{longDate(PREVIEW_NOW)}</p>
+          <p className="mt-0.5 text-h3 font-bold">Selamat pagi, Rani</p>
           {now && (
             <div className="mt-3 rounded-md bg-white/10 p-3">
               <p className="flex items-center gap-1.5 text-caption font-semibold text-yellow"><Clock aria-hidden className="size-3.5" />Sedang berlangsung</p>
               <p className="mt-0.5 text-label font-bold">{now.title}</p>
-              <p className="text-caption text-on-forest-muted tabular">{time(now.startsAt)}–{time(now.endsAt!)} · {now.room}</p>
+              <p className="text-caption text-on-forest-muted tabular">{time(now.startsAt)}–{time(now.endsAt)} · {now.room}</p>
               <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-yellow px-2.5 py-0.5 text-caption font-bold text-forest">
-                <ClipboardCheck aria-hidden className="size-3.5" />Absensi dibuka sampai {time(now.endsAt!)}
+                <ClipboardCheck aria-hidden className="size-3.5" />Absensi dibuka sampai {time(now.endsAt)}
               </p>
             </div>
           )}
@@ -58,22 +70,22 @@ function ProductPreview() {
         <p className="mt-4 mb-2 px-1 text-label font-bold">Tugas terdekat</p>
         <ul className="flex flex-col gap-1.5">
           {upcoming.map((t) => {
-            const soon = +t.dueAt! - +DEMO_NOW < soonMs;
+            const soon = +t.dueAt - +PREVIEW_NOW < soonMs;
             return (
               <li key={t.id} className="flex items-center gap-3 rounded-md border border-line bg-surface p-2.5">
                 <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-md bg-subtle text-primary"><FileText className="size-4" /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-label font-semibold">{t.title}</span>
-                  <span className="block truncate text-caption text-muted">{courseById(t.courseId)?.code} · {shortDate(t.dueAt!)}</span>
+                  <span className="block truncate text-caption text-muted">{t.code} · {shortDate(t.dueAt)}</span>
                 </span>
-                <span className={`rounded-full px-2 text-caption font-semibold whitespace-nowrap ${soon ? "bg-yellow-soft text-yellow-ink" : "bg-subtle text-muted"}`}>{relative(t.dueAt!)}</span>
+                <span className={`rounded-full px-2 text-caption font-semibold whitespace-nowrap ${soon ? "bg-yellow-soft text-yellow-ink" : "bg-subtle text-muted"}`}>{relative(t.dueAt, PREVIEW_NOW)}</span>
               </li>
             );
           })}
         </ul>
       </div>
       <figcaption className="mt-3 flex items-center justify-center gap-2 text-caption text-muted">
-        <DemoTag />Tampilan Beranda dengan data contoh
+        Ilustrasi tampilan Beranda
       </figcaption>
     </figure>
   );
@@ -85,27 +97,27 @@ const ruled = "bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent
 const benefits: { Icon: LucideIcon; title: string; text: string; detail: string }[] = [
   { Icon: CalendarDays, title: "Jadwal", text: "Kelas hari ini berurutan menurut jam, lengkap dengan ruang dan status sedang berlangsung.", detail: "Kalender mingguan menyatukan kuliah, praktikum dan tenggat." },
   { Icon: ClipboardList, title: "Tugas", text: "Tugas dikelompokkan menurut tenggat. Yang mendekati batas waktu diberi penanda kuning.", detail: "Tugas tanpa tenggat tidak pernah dianggap terlambat." },
-  { Icon: ClipboardCheck, title: "Absensi", text: "Lihat apakah waktu absensi sudah dibuka, dan sampai jam berapa.", detail: "Di prototipe, hasil absensi hanya simulasi dan berlabel demo." },
+  { Icon: ClipboardCheck, title: "Absensi", text: "Pindai kode QR dosen dengan kamera ponsel untuk mencatat kehadiran.", detail: "Kode berganti setiap 30 detik dan hanya berlaku untuk peserta kelas." },
 ];
 
 const features: { id: string; label: string; title: string; text: string; items: { Icon: LucideIcon; text: string }[] }[] = [
   { id: "akademik", label: "Akademik", title: "Dokumen dan jadwal semester di satu menu", text: "Pilih semester sekali, lalu cari mata kuliah di jadwal, RPS dan kontrak kuliah.",
     items: [{ Icon: CalendarDays, text: "Jadwal semester dengan pencarian" }, { Icon: ScrollText, text: "RPS dan kontrak kuliah terpisah" }, { Icon: ClipboardCheck, text: "Menu asisten lab untuk akun yang berhak" }] },
-  { id: "kelas", label: "Kelas", title: "Kelas, peserta dan tugas saling terhubung", text: "Dari kartu kelas, buka peserta, rekap presensi contoh dan tugas yang terkait.",
-    items: [{ Icon: BookOpen, text: "Kelas aktif dan arsip" }, { Icon: Users, text: "Daftar peserta dengan pencarian" }, { Icon: FileText, text: "Lampiran dan komentar tugas" }] },
-  { id: "pwa", label: "PWA", title: "Terasa seperti aplikasi di ponsel", text: "Pasang ke layar utama. Saat offline, data contoh terakhir tetap terbaca dan tombol yang perlu koneksi dinonaktifkan dengan alasan.",
+  { id: "kelas", label: "Kelas", title: "Kelas, peserta dan tugas saling terhubung", text: "Dari kartu kelas, buka jadwal pertemuan, presensi, tugas dan grup obrolan kelas.",
+    items: [{ Icon: BookOpen, text: "Kelas aktif dan arsip" }, { Icon: Users, text: "Grup obrolan per kelas" }, { Icon: FileText, text: "Kumpulkan tugas dengan lampiran" }] },
+  { id: "pwa", label: "PWA", title: "Terasa seperti aplikasi di ponsel", text: "Pasang ke layar utama. Saat offline, aplikasi memberi tahu dengan jelas dan tombol yang perlu koneksi dinonaktifkan dengan alasan.",
     items: [{ Icon: Download, text: "Pasang di Android, iPhone dan desktop" }, { Icon: WifiOff, text: "Status offline yang jelas" }, { Icon: BellRing, text: "Banner saat versi baru tersedia" }] },
 ];
 
 const steps = [
-  { title: "Masuk", text: "Pilih akun demo Mahasiswa atau Asisten. Tidak perlu akun kampus." },
-  { title: "Pilih semester atau kelas", text: "Periode aktif sudah terpilih. Ganti bila ingin melihat semester lain." },
+  { title: "Daftar", text: "Buat akun dengan email kampus ac.id, lalu verifikasi email Anda." },
+  { title: "Ikuti kelas", text: "Cari kelas di Jelajah atau masukkan kode kelas dari dosen." },
   { title: "Pantau", text: "Cek jadwal, absensi dan tugas terdekat dari Beranda setiap hari." },
 ];
 
 export default function Landing() {
   useDocumentTitle("Ruang akademik mahasiswa");
-  const { user } = useDemo();
+  const { user } = useAppState();
   const appTo = user ? "/app" : "/login";
 
   return (
@@ -122,13 +134,13 @@ export default function Landing() {
               Jadwal, tugas dan absensi kuliah dalam <span className="underline decoration-yellow decoration-[6px] underline-offset-[6px]">satu halaman</span>.
             </h1>
             <p className="mt-4 max-w-[52ch] text-[17px] leading-[27px] text-muted">
-              CampusOS merangkum kelas hari ini, tugas terdekat dan dokumen akademik untuk mahasiswa Universitas Syiah Kuala. Ini prototipe dengan data contoh.
+              CampusOS merangkum kelas hari ini, tugas terdekat dan dokumen akademik untuk mahasiswa Universitas Syiah Kuala. Jadwal, tugas, absensi, nilai dan obrolan kelas di satu tempat.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <ButtonLink to={appTo} size="lg" icon={<LogIn aria-hidden className="size-5" />}>Buka aplikasi</ButtonLink>
               <ButtonLink to="/docs" size="lg" variant="secondary">Lihat panduan</ButtonLink>
             </div>
-            <p className="mt-4 text-caption text-muted">Prototipe independen. Bukan aplikasi resmi kampus.</p>
+            <p className="mt-4 text-caption text-muted">Layanan independen. Bukan aplikasi resmi kampus.</p>
           </div>
           <ProductPreview />
         </div>
@@ -214,8 +226,8 @@ export default function Landing() {
       <section aria-labelledby="cta" className="border-t border-line bg-green-soft">
         <div className="mx-auto flex max-w-[1200px] flex-col items-start gap-5 px-4 py-12 md:flex-row md:items-center md:justify-between md:px-6">
           <div>
-            <h2 id="cta" className="text-h1 font-bold">Coba dengan akun demo</h2>
-            <p className="mt-1 text-body text-muted">Tidak perlu akun kampus. Semua data adalah contoh.</p>
+            <h2 id="cta" className="text-h1 font-bold">Mulai dengan email kampus</h2>
+            <p className="mt-1 text-body text-muted">Daftar dengan email ac.id, lalu ikuti kelas Anda.</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <ButtonLink to={appTo} size="lg" icon={<ArrowRight aria-hidden className="size-5" />}>Buka aplikasi</ButtonLink>

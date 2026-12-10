@@ -2,7 +2,7 @@
 
 ## System overview
 
-CampusOS is a Next.js web app and a versioned REST API intended for the web client and a separate Flutter client. Explicit demo mode uses fixtures; server mode reads APIs only for migrated resources. The server foundation provides shared web/mobile identity, profile reads, and owner-scoped task, schedule, class, and notification resources, plus a read-only academic module catalog. In server mode, the web calendar reads schedule events and due tasks from the API; Android daily, semester, and weekly calendar views use owner-scoped APIs. Web class list, detail, and archive views use the class API, and the MyAcademic hub reads module metadata from the API. Module destinations remain placeholders because no official campus integrations are available. The web notification inbox and task list/detail read owner-scoped state through the API, but neither has a configured producer for new records; news remains demo-only until its source/editor policy is approved. Attendance simulations and assistant assignment examples are shown only in explicit demo mode; their server APIs are not implemented. Class participant rosters and attendance history await an approved data model and policy; the news source/editor policy is TBD.
+CampusOS is a Next.js web app and a versioned REST API (`/api/v1`) shared by the web client and the Flutter client. Every web screen reads the API; demo mode and fixtures were removed in v2.0.0 (`CAMPUSOS_DEMO_MODE=true` is now rejected at startup). Students and assistants use `/app`, lecturers and admins use `/staff`. Modules are described per phase below; the contract is `docs/openapi.yaml`.
 
 ```mermaid
 flowchart LR
@@ -13,7 +13,6 @@ flowchart LR
   Services --> Models[src/server/models]
   Models --> Prisma[Prisma 7]
   Prisma --> DB[(PostgreSQL / Neon)]
-  Demo[Explicit demo mode] --> UI[Fixture based screens]
 ```
 
 ## MVC and structure
@@ -86,9 +85,9 @@ News is plain text only (no HTML rendering). Reports can target `news`, `user`, 
 
 Chat and media are behind the `chat` and `media` flags; `media` also needs the Supabase variables.
 
-## Configuration, database and demo
+## Configuration and database
 
-Copy `.env.example` to `.env.local` for local development. Both `CAMPUSOS_DEMO_MODE` and `NEXT_PUBLIC_CAMPUSOS_DEMO_MODE` must match. Set both to `true` for the fixture prototype; production may use the demo only when that mode is explicitly selected. Disable demo mode only after configuring a PostgreSQL pooled `DATABASE_URL`, direct `DIRECT_URL`, and a 32-character-or-longer `BETTER_AUTH_SECRET`. Production server mode also requires an HTTPS `BETTER_AUTH_URL`.
+Copy `.env.example` to `.env.local` for local development and configure a PostgreSQL pooled `DATABASE_URL`, direct `DIRECT_URL`, and a 32-character-or-longer `BETTER_AUTH_SECRET`; startup validation rejects a missing value. Production also requires an HTTPS `BETTER_AUTH_URL`.
 
 The PostgreSQL migrations are committed, but have not been applied to a database in this environment because no Neon credentials were provided. `npm run db:migrate` deploys checked-in migrations. Seeding additionally requires `CAMPUSOS_ALLOW_SEED=true`, an existing synthetic student ID, and refuses Vercel Production. Retention, backup and incident procedures are in [PRIVACY_RETENTION.md](PRIVACY_RETENTION.md), [BACKUP_RESTORE.md](BACKUP_RESTORE.md), [RUNBOOKS.md](RUNBOOKS.md) and [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md); the threat model is [THREAT_MODEL.md](THREAT_MODEL.md). Production domain, monitoring accounts and a real restore drill still need the owner.
 
@@ -130,7 +129,7 @@ lib/
 
 Provider `apiClientProvider` membuat Dio dengan base `/api/v1`. `CampusAuthInterceptor` menambahkan Bearer token dan mencoba refresh paling banyak sekali untuk request 401. Repository fitur memetakan response ke model; screen mengonsumsi repository/provider agar rendering tidak membuat request HTTP langsung. Error transport/kontrak dipetakan ke `AppError` dan state widget bersama di `core/widgets/async_panel.dart` bila sesuai.
 
-Mode demo saat ini dipilih eksplisit melalui `CAMPUSOS_DEMO_MODE` di controller/repository fitur. Fixture hanya untuk contoh, bukan fallback saat API gagal. Sebagian fitur tetap demo-only walaupun app sedang server mode; fitur tersebut perlu menampilkan ketiadaan data/API dengan jelas. Sebelum rilis produksi, perlu ada validasi startup yang menolak konfigurasi demo/HTTP, audit penggunaan fixture, serta uji bahwa satu akun/role tidak dapat mengakses data pihak lain.
+Catatan untuk Android: mode demo web sudah dihapus di v2.0.0; mode demo aplikasi Android masih dipilih lewat `--dart-define CAMPUSOS_DEMO_MODE` dan merupakan wewenang Mobile Agent. Fixture hanya untuk contoh, bukan fallback saat API gagal. Sebagian fitur tetap demo-only walaupun app sedang server mode; fitur tersebut perlu menampilkan ketiadaan data/API dengan jelas. Sebelum rilis produksi, perlu ada validasi startup yang menolak konfigurasi demo/HTTP, audit penggunaan fixture, serta uji bahwa satu akun/role tidak dapat mengakses data pihak lain.
 
 ### Dependensi dan konsekuensi
 

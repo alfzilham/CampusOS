@@ -1,8 +1,9 @@
 // Grouped settings-style list rows and the sign-out confirm, shared by Lainnya, Akun and Pengaturan.
 import { useState, type ReactNode } from "react";
+import { authClient } from "../../lib/auth-client";
 import { Link, useNavigate } from "@/lib/router";
 import { ChevronRight, LogOut, type LucideIcon } from "lucide-react";
-import { useDemo } from "../../lib/demo";
+import { useAppState } from "../../lib/app-state";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/overlay";
 
@@ -34,7 +35,7 @@ export function NavRow({ to, icon: Icon, label, description, meta }: { to: strin
 /** "Keluar" with a confirm dialog (the shell's own dialog is private to AppLayout). */
 export function SignOutButton({ className = "" }: { className?: string }) {
   const [open, setOpen] = useState(false);
-  const { signOut, toast } = useDemo();
+  const { signOut, toast } = useAppState();
   const nav = useNavigate();
   return (
     <>
@@ -44,10 +45,10 @@ export function SignOutButton({ className = "" }: { className?: string }) {
         onClose={() => setOpen(false)}
         size="sm"
         title="Keluar dari CampusOS?"
-        description="Sesi demo dan draf yang belum dikirim di perangkat ini akan dihapus."
+        description="Sesi akun ini akan diakhiri."
         footer={<>
           <Button variant="secondary" onClick={() => setOpen(false)}>Batal</Button>
-          <Button variant="destructive" onClick={() => { setOpen(false); signOut(); nav("/login", { replace: true }); toast("Anda sudah keluar dari sesi demo."); }}>Keluar</Button>
+          <Button variant="destructive" onClick={async () => { setOpen(false); await authClient.signOut().catch(() => undefined); signOut(); nav("/login", { replace: true }); toast("Anda sudah keluar dari CampusOS."); }}>Keluar</Button>
         </>}
       />
     </>

@@ -5,7 +5,6 @@ import {
   Share2, UserRound, ShieldCheck, FlaskConical, type LucideIcon,
 } from "lucide-react";
 
-const serverMode = process.env.NEXT_PUBLIC_CAMPUSOS_DEMO_MODE !== "true";
 
 export interface NavItem { to: string; label: string; icon: LucideIcon; description?: string; assistantOnly?: boolean }
 export interface NavGroup { id: string; label: string; items: NavItem[]; assistantOnly?: boolean }
@@ -45,8 +44,8 @@ export const groups: NavGroup[] = [
     { to: "/app/akademik", label: "MyAcademic", icon: LayoutGrid, description: "Pintasan layanan akademik" },
   ] },
   { id: "asisten", label: "Asisten lab", assistantOnly: true, items: [
-    { to: serverMode ? "/staff/asisten" : "/app/asisten-lab/absensi", label: "Absensi asisten", icon: FlaskConical, description: "Kehadiran sebagai asisten lab" },
-    { to: serverMode ? "/staff/asisten/jadwal" : "/app/asisten-lab/jadwal", label: "Jadwal asisten", icon: CalendarDays, description: "Pertemuan praktikum yang Anda dampingi" },
+    { to: "/staff/asisten", label: "Absensi asisten", icon: FlaskConical, description: "Kehadiran sebagai asisten lab" },
+    { to: "/staff/asisten/jadwal", label: "Jadwal asisten", icon: CalendarDays, description: "Pertemuan praktikum yang Anda dampingi" },
   ] },
   { id: "jelajah", label: "Kelas & komunikasi", items: [
     { to: "/app/jelajah", label: "Jelajah", icon: Compass, description: "Katalog kelas dan gabung dengan kode kelas" },

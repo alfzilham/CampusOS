@@ -2,15 +2,10 @@ import "server-only";
 import { verifyOAuthQueryParams } from "@better-auth/oauth-provider";
 import { AppError } from "../services/app-error";
 import { getAuth } from "../auth";
-import { getServerEnv } from "../env";
 import { internalError, jsonError, jsonSuccess } from "../http/api-response";
 
 export async function getOAuthConsentInfoController(request: Request) {
   try {
-    if (getServerEnv().CAMPUSOS_DEMO_MODE) {
-      return jsonError(new AppError("SERVICE_UNAVAILABLE", 503, "OAuth consent is unavailable in demo mode."));
-    }
-
     const params = new URL(request.url).searchParams;
     const signedNames = new Set(["sig", "ba_param", ...params.getAll("ba_param")]);
     const oauthQuery = new URLSearchParams([...params].filter(([key]) => signedNames.has(key))).toString();

@@ -5,7 +5,7 @@ import { Accordion, EmptyState, ErrorState, PageHeader, SkeletonList } from "../
 import { Button } from "../../components/ui/Button";
 import { Combobox, Segmented } from "../../components/ui/forms";
 import { TaskRow, groupLabels, taskGroup, taskTab, type GroupKey, type TaskTab } from "../../components/tasks/taskUi";
-import { useDemo, usePref } from "../../lib/demo";
+import { useAppState, usePref } from "../../lib/app-state";
 import { useOwnedTasks } from "../../components/tasks/useOwnedTasks";
 
 const ORDER: GroupKey[] = ["late", "none", "this", "next", "later", "past"];
@@ -19,7 +19,7 @@ const EMPTY: Record<TaskTab, string> = {
 const LIMIT = 4;
 
 export default function Tasks() {
-  const { user } = useDemo();
+  const { user } = useAppState();
   const owned = useOwnedTasks();
   const [params, setParams] = useSearchParams();
   const [tab, setTab] = usePref<TaskTab>("cos.tasks.tab", "assigned");

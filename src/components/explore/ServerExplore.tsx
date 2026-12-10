@@ -3,7 +3,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { Compass, Search as SearchIcon, Users } from "lucide-react";
 import { api, ApiError, useApi } from "../../lib/staff-api";
 import { useDocumentTitle } from "../../lib/hooks";
-import { useDemo } from "../../lib/demo";
+import { useAppState } from "../../lib/app-state";
 import { Alert, Badge, EmptyState, ErrorState, PageHeader, Pagination, SkeletonList } from "../ui/display";
 import { Button } from "../ui/Button";
 import { Field, SearchInput, TextInput } from "../ui/forms";
@@ -16,7 +16,7 @@ interface Krs { semesterId: string | null; totalSks: number; maxSks: number; enr
 
 export function ServerExplore() {
   useDocumentTitle("Jelajah");
-  const { user, toast } = useDemo();
+  const { user, toast } = useAppState();
   const canJoin = user?.role === "student" || user?.role === "student-assistant";
   const semesters = useApi<Semester[]>("/api/v1/academic/semesters");
   const semester = semesters.data?.find((s) => s.active) ?? semesters.data?.[0];

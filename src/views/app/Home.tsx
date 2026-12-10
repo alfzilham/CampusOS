@@ -5,7 +5,7 @@ import {
   CalendarDays, ClipboardCheck, ClipboardList, Clock, FileSignature, FileText,
   GraduationCap, MapPin, Newspaper, ScrollText,
 } from "lucide-react";
-import { useDemo } from "../../lib/demo";
+import { useAppState } from "../../lib/app-state";
 import type { StoredTask } from "../../lib/types";
 import { MODULE_REDIRECTS } from "../../lib/academic";
 import { useApi } from "../../lib/staff-api";
@@ -153,14 +153,14 @@ function homeApiError(error: unknown) {
 }
 
 function useOwnedHome() {
-  const { demoMode, authReady, user } = useDemo();
+  const { authReady, user } = useAppState();
   const [version, setVersion] = useState(0);
   const [remote, setRemote] = useState<HomeSnapshot>(emptyHomeSnapshot);
   const userId = user?.id;
   const key = `${userId ?? ""}:${version}`;
 
   useEffect(() => {
-    if (demoMode || !authReady || !userId) return;
+    if (!authReady || !userId) return;
     const controller = new AbortController();
     void Promise.allSettled([
       fetchOwnedTasks(controller.signal),
@@ -187,11 +187,10 @@ function useOwnedHome() {
       });
     });
     return () => controller.abort();
-  }, [authReady, demoMode, key, userId]);
+  }, [authReady, key, userId]);
 
   const current = remote.key === key;
-  const status = (value: "ready" | "error") => demoMode ? "idle" as const
-    : !authReady || (userId && !current) ? "loading" as const
+  const status = (value: "ready" | "error") => !authReady || (userId && !current) ? "loading" as const
       : !userId ? "error" as const : value;
   return {
     tasks: current ? remote.tasks : [],
@@ -208,7 +207,7 @@ function useOwnedHome() {
 }
 
 export default function Home() {
-  const { user } = useDemo();
+  const { user } = useAppState();
   const owned = useOwnedHome();
   const news = useApi<NewsSummary[]>("/api/v1/news?limit=3");
   const taskNow = new Date();

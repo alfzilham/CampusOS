@@ -17,8 +17,8 @@ const env = serverEnvSchema.parse(process.env);
 const checkOnly = process.argv.slice(2).length === 1 && process.argv[2] === "--check";
 if (process.argv.slice(2).length > 0 && !checkOnly) throw new Error("The only supported option is --check.");
 const mobileRedirectUri = env.CAMPUSOS_MOBILE_REDIRECT_URI;
-if (env.CAMPUSOS_DEMO_MODE || !env.DATABASE_URL || !mobileRedirectUri) {
-  throw new Error("Set CAMPUSOS_DEMO_MODE=false, DATABASE_URL, and CAMPUSOS_MOBILE_REDIRECT_URI before provisioning the mobile client.");
+if (!env.DATABASE_URL || !mobileRedirectUri) {
+  throw new Error("Set DATABASE_URL and CAMPUSOS_MOBILE_REDIRECT_URI before provisioning the mobile client.");
 }
 const redirectUri: string = mobileRedirectUri;
 const expectedRedirectUri = "com.campusos.app:/oauth2redirect";

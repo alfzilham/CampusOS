@@ -10,7 +10,7 @@ export default function TermsPage() {
       <p>Dengan menggunakan CampusOS, Anda menyetujui ketentuan berikut. CampusOS adalah layanan independen dan bukan layanan resmi Universitas Syiah Kuala, EdLink, Google Classroom, atau penyedia sistem kampus lainnya. Dokumen ini adalah rancangan yang masih menunggu tinjauan hukum.</p>
 
       <h2>Status layanan</h2>
-      <p>Mode demo memakai data contoh yang fiktif. Mode server memakai data yang dimasukkan oleh Anda, dosen, atau admin kampus. CampusOS belum terhubung ke sistem akademik resmi, sehingga jadwal, kehadiran, nilai, tagihan, dan dokumen di sini tidak menggantikan catatan resmi kampus. Jika berbeda, catatan resmi kampus yang berlaku.</p>
+      <p>CampusOS memakai data yang dimasukkan oleh Anda, dosen, atau admin kampus. CampusOS belum terhubung ke sistem akademik resmi, sehingga jadwal, kehadiran, nilai, tagihan, dan dokumen di sini tidak menggantikan catatan resmi kampus. Jika berbeda, catatan resmi kampus yang berlaku.</p>
 
       <h2>Akun</h2>
       <p>Pendaftaran memerlukan email kampus (ac.id) yang diverifikasi. Peran dosen, asisten, dan admin hanya diberikan setelah persetujuan admin. Jaga kerahasiaan kata sandi, gunakan satu akun untuk Anda sendiri, dan jangan memasukkan kata sandi sistem kampus lain.</p>

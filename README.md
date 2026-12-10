@@ -4,39 +4,20 @@
 
 # CampusOS (Next.js)
 
-CampusOS is a student academic workspace for schedules, classes, assignments, and attendance.
-
-CampusOS is an Indonesian academic workspace prototype. Demo mode uses fictional fixtures; server mode uses PostgreSQL-backed APIs for authenticated profiles, owner-scoped tasks, schedules and classes, the academic module catalogue, notifications, and notification preferences. News, chat, media, attendance, RPS, course contracts, and course discovery remain unavailable in server mode until their data sources and APIs are approved.
-
-The web prototype covers the 44 screens from the design canvas; that describes screen coverage, not backend completeness.
-
-- **Demo mode:** set `CAMPUSOS_DEMO_MODE=true` and `NEXT_PUBLIC_CAMPUSOS_DEMO_MODE=true`; the prototype uses fictional browser fixtures without connecting to a database.
-- **Server mode:** auth and `/api/v1` resources use PostgreSQL through Prisma. A database, migrations, and provisioned accounts are required; public signup is disabled.
-- **Demo clock:** fixed at Senin, 30 November 2026, 09.20 WIB.
+CampusOS is an Indonesian academic workspace for students, lecturers, lab assistants and admins: schedules, classes and enrollment (KRS), QR attendance, assignments and grades, RPS and course contracts, guidance, news, chat and file sharing. All data comes from PostgreSQL through the `/api/v1` API; there is no demo mode since v2.0.0.
 
 ## Run it
 
-Needs Node.js 20.19 or newer.
+Needs Node.js 20.19 or newer and a PostgreSQL database (Neon in production).
 
 ```bash
 npm install
-cp .env.example .env.local
+cp .env.example .env.local   # set DATABASE_URL, DIRECT_URL and BETTER_AUTH_SECRET
+npm run db:migrate
 npm run dev
 ```
 
-The example file enables demo mode. Keep both demo flags set to `true` for the prototype. For server mode, configure a Neon pooled `DATABASE_URL`, a direct `DIRECT_URL` for migrations, a random `BETTER_AUTH_SECRET` with at least 32 characters, and set both demo flags to `false`. Then apply the migration:
-
-```bash
-npm run db:migrate
-```
-
-Public account creation is disabled. Trusted local CLI commands create accounts and reset passwords; see [Authentication](docs/AUTHENTICATION.md). Seeding fictional data requires `CAMPUSOS_ALLOW_SEED=true` and an existing synthetic student ID, and refuses Vercel Production. To validate the Android OAuth client without changing it, run `npm run auth:provision-mobile -- --check`. See the [deployment runbook](docs/DEPLOYMENT.md).
-
-Open http://localhost:3000.
-
-- **Sign in:** in demo mode, use any password on `/login`; "Asisten lab" unlocks the lab-assistant pages. Server mode requires a provisioned account.
-- **Demo panel:** open it from the account menu, the Lainnya page or the footer. It switches role, online/offline, "update available" and the page state (loading, empty, error, out of date).
-- **Deep-link a state:** add `?state=empty`, `?state=loading`, `?state=error` or `?state=stale` to a page URL.
+Open http://localhost:3000. Register with an ac.id email (verification emails go to the server log locally), or create accounts with the trusted CLI commands in [Authentication](docs/AUTHENTICATION.md). `npm run db:seed` adds fictional classes for one student and needs `CAMPUSOS_ALLOW_SEED=true` plus `CAMPUSOS_SEED_USER_ID`; it refuses Vercel Production. Deployment and operations: [DEPLOYMENT](docs/DEPLOYMENT.md), [RUNBOOKS](docs/RUNBOOKS.md).
 
 Production build:
 
@@ -62,15 +43,15 @@ npm start
 | `src/views/` | One component per screen. Each `page.tsx` just renders one of these. |
 | `src/layouts/` | The public shell and the app shell (sidebar, rail, bottom nav, header). |
 | `src/components/ui/` | Shared building blocks: buttons, forms, combobox, dialog/sheet/drawer, menu, tabs, toasts, states. |
-| `src/lib/` | Sample data, docs content, navigation, route titles (`routes.ts`), the demo runtime and the router adapter. |
+| `src/lib/` | Docs content, navigation, route titles (`routes.ts`), app state, API clients and the router adapter. |
 | `src/server/` | Server-only environment, authentication, Prisma models, services, controllers and HTTP responses. |
-| `prisma/` | PostgreSQL schema, initial migration and fictional task seed. |
+| `prisma/` | PostgreSQL schema, migrations and a fictional seed for local or staging use. |
 
 ## How it works
 
-- **Demo browser state:** the demo session, role and settings live in `localStorage`; demo mode does not call the database. In server mode, the web session is managed by an HttpOnly cookie and the profile API reads the server-side account.
+- **Sessions:** the web session is an HttpOnly cookie; the mobile app uses OAuth (PKCE). Only UI preferences live in `localStorage`.
 - **Router adapter:** `src/lib/router.tsx` lets the screens keep a small React Router-style API (`<Link to>`, `useNavigate`, `useSearchParams` setter, `<Outlet>`) on top of Next.js navigation. New code can use `next/link` and `next/navigation` directly.
-- **API migration:** authentication, profile, task, schedule, class, academic catalogue, notification inbox/read-state, and notification-preference endpoints are implemented. Some screens still use demo fixtures; modules without an approved server API show an unavailable state in server mode. See [CONTEXT](docs/CONTEXT.md), [ARCHITECTURE](docs/ARCHITECTURE.md), and [SPEC](docs/SPEC.md) for current boundaries and migration status.
+- **API:** every screen reads `/api/v1`; the contract is [openapi.yaml](docs/openapi.yaml). See [ARCHITECTURE](docs/ARCHITECTURE.md) for layers and modules.
 
 ## Not done
 

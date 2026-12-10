@@ -16,8 +16,6 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
     env: {
-      CAMPUSOS_DEMO_MODE: "false",
-      NEXT_PUBLIC_CAMPUSOS_DEMO_MODE: "false",
       CAMPUSOS_E2E: "true",
       CAMPUSOS_FLAGS: "*",
       CAMPUSOS_EMAIL_SINK_FILE: emailSink,
