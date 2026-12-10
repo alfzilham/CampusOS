@@ -2,11 +2,11 @@
 
 ## Project Overview
 
-CampusOS is an Indonesian academic workspace prototype. Demo screens use fictional fixtures; the server foundation provides shared web/mobile auth and read-only profile/task APIs. See [docs/CONTEXT.md](docs/CONTEXT.md) for current boundaries and terminology.
+CampusOS is an Indonesian academic workspace. Every screen uses the PostgreSQL-backed `/api/v1` API shared by web and mobile; demo mode and fixtures were removed in v2.0.0. See [docs/CONTEXT.md](docs/CONTEXT.md) for current boundaries and terminology.
 
 ## Structure
 
-Next.js App Router, React, and TypeScript. Routes: `src/app/`; screens: `src/views/`; shells: `src/layouts/`; reusable UI: `src/components/`; fixtures/demo/navigation: `src/lib/`; server MVC: `src/server/`; schema/migrations/seed: `prisma/`; PWA assets: `public/`; project docs: `docs/`. Flow: route → controller → service → model → Prisma.
+Next.js App Router, React, and TypeScript. Routes: `src/app/`; screens: `src/views/`; shells: `src/layouts/`; reusable UI: `src/components/`; app state, API clients and navigation: `src/lib/`; server MVC: `src/server/`; schema/migrations/seed: `prisma/`; PWA assets: `public/`; project docs: `docs/`. Flow: route → controller → service → model → Prisma.
 
 ## Commands
 
@@ -27,7 +27,7 @@ Use TypeScript and React function components, 2-space indentation, semicolons, a
 
 ## Testing Guidelines
 
-Vitest covers services/controllers; no coverage threshold is configured. For changes run `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run build`. Keep demo behavior explicit; no official campus action or integration is implemented.
+Vitest covers services/controllers; no coverage threshold is configured. For changes run `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run build`. No official campus system integration is implemented.
 
 ## Commit & Pull Request Guidelines
 
@@ -64,7 +64,7 @@ Rules:
 
 ## Security & Configuration
 
-Do not add real credentials, student records, or production integrations without an approved policy. Keep examples fictional and secrets out of source control. Browser role switching and localStorage state apply only in explicit demo mode; server authentication and API authorization must follow `docs/ARCHITECTURE.md`.
+Do not add real credentials, student records, or production integrations without an approved policy. Keep examples fictional and secrets out of source control. Authentication and API authorization must follow `docs/ARCHITECTURE.md`; localStorage holds UI preferences only.
 
 ## Skill Routing
 
