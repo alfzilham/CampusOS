@@ -2,21 +2,20 @@
 import { Link } from "@/lib/router";
 import { CheckCircle2, ChevronRight, CircleAlert, Clock, FileText, Infinity as NoDue, type LucideIcon } from "lucide-react";
 import { Badge, type Tone } from "../ui/display";
-import { courseById } from "../../lib/fixtures";
-import { DEMO_NOW, addDays, relative, shortDate, time, weekStart } from "../../lib/format";
-import type { StoredTask } from "./taskStore";
+import { addDays, relative, shortDate, time, weekStart } from "../../lib/format";
+import type { StoredTask } from "../../lib/types";
 
 const H48 = 48 * 3_600_000;
 
-export const isOverdue = (t: StoredTask, now = DEMO_NOW) => t.status !== "done" && !!t.dueAt && t.dueAt < now;
-/** Deadline passed and the fixture rule blocks late work (server rule BELUM DIPUTUSKAN). */
-export const isBlocked = (t: StoredTask, now = DEMO_NOW) => !!t.dueAt && t.dueAt < now && !t.allowLate;
+export const isOverdue = (t: StoredTask, now = new Date()) => t.status !== "done" && !!t.dueAt && t.dueAt < now;
+/** Deadline passed and the assignment does not accept late work. */
+export const isBlocked = (t: StoredTask, now = new Date()) => !!t.dueAt && t.dueAt < now && !t.allowLate;
 
 /** Which segment of the Tugas page a task belongs to. Unknown deadlines are never overdue. */
 export type TaskTab = "assigned" | "missing" | "done";
-export const taskTab = (t: StoredTask, now = DEMO_NOW): TaskTab => (t.status === "done" ? "done" : t.status === "not-submitted" || isOverdue(t, now) ? "missing" : "assigned");
+export const taskTab = (t: StoredTask, now = new Date()): TaskTab => (t.status === "done" ? "done" : t.status === "not-submitted" || isOverdue(t, now) ? "missing" : "assigned");
 
-export function taskState(t: StoredTask, now = DEMO_NOW): { label: string; tone: Tone; Icon: LucideIcon } {
+export function taskState(t: StoredTask, now = new Date()): { label: string; tone: Tone; Icon: LucideIcon } {
   if (t.status === "done") return { label: "Selesai", tone: "success", Icon: CheckCircle2 };
   if (isOverdue(t, now)) return { label: "Terlambat", tone: "danger", Icon: CircleAlert };
   if (t.status === "not-submitted") return { label: "Belum diserahkan", tone: "danger", Icon: CircleAlert };
@@ -25,18 +24,18 @@ export function taskState(t: StoredTask, now = DEMO_NOW): { label: string; tone:
   return { label: "Ditugaskan", tone: "neutral", Icon: FileText };
 }
 
-export function TaskStatusBadge({ task, now = DEMO_NOW }: { task: StoredTask; now?: Date }) {
+export function TaskStatusBadge({ task, now = new Date() }: { task: StoredTask; now?: Date }) {
   const s = taskState(task, now);
   return <Badge tone={s.tone} icon={<s.Icon aria-hidden className="size-3.5" />}>{s.label}</Badge>;
 }
 
-export const dueText = (t: StoredTask, now = DEMO_NOW) => (t.dueAt ? `${shortDate(t.dueAt)}, ${time(t.dueAt)} WIB · ${relative(t.dueAt, now)}` : "Tanpa tenggat");
+export const dueText = (t: StoredTask, now = new Date()) => (t.dueAt ? `${shortDate(t.dueAt)}, ${time(t.dueAt)} WIB · ${relative(t.dueAt, now)}` : "Tanpa tenggat");
 
 export type GroupKey = "late" | "none" | "this" | "next" | "later" | "past";
 export const groupLabels: Record<GroupKey, string> = {
   late: "Terlambat", none: "Tanpa batas waktu", this: "Minggu ini", next: "Minggu berikutnya", later: "Nanti", past: "Sebelumnya",
 };
-export function taskGroup(t: StoredTask, now = DEMO_NOW): GroupKey {
+export function taskGroup(t: StoredTask, now = new Date()): GroupKey {
   if (!t.dueAt) return "none";
   if (t.dueAt < now) return t.status === "done" ? "past" : "late";
   const w = weekStart(now);
@@ -45,13 +44,13 @@ export function taskGroup(t: StoredTask, now = DEMO_NOW): GroupKey {
   return "later";
 }
 
-export function TaskRow({ task, showCourse = true, now = DEMO_NOW, courseLabel }: {
+export function TaskRow({ task, showCourse = true, now = new Date(), courseLabel }: {
   task: StoredTask;
   showCourse?: boolean;
   now?: Date;
   courseLabel?: { code: string; title: string } | null;
 }) {
-  const course = courseLabel === undefined ? courseById(task.courseId) : courseLabel;
+  const course = courseLabel ?? null;
   return (
     <Link
       to={`/app/tugas/${task.id}`}

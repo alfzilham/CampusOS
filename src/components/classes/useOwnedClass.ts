@@ -11,7 +11,7 @@ interface RemoteClass {
 }
 
 export function useOwnedClass(id: string, includeTasks = false) {
-  const { demoMode, authReady, user } = useDemo();
+  const { authReady, user } = useDemo();
   const [version, setVersion] = useState(0);
   const [remote, setRemote] = useState<RemoteClass>({ key: "", status: "error", tasks: [] });
   const userId = user?.id;
@@ -19,7 +19,7 @@ export function useOwnedClass(id: string, includeTasks = false) {
   const key = `${userId ?? ""}:${id}:${includeTasks}:${version}`;
 
   useEffect(() => {
-    if (demoMode || !authReady || !userId || !id) return;
+    if (!authReady || !userId || !id) return;
     const controller = new AbortController();
     void (async () => {
       try {
@@ -33,9 +33,9 @@ export function useOwnedClass(id: string, includeTasks = false) {
       }
     })();
     return () => controller.abort();
-  }, [authReady, demoMode, id, includeTasks, key, userId]);
+  }, [authReady, id, includeTasks, key, userId]);
 
-  const status = demoMode ? "idle" : !authReady ? "loading" : !userId ? "error"
+  const status = !authReady ? "loading" : !userId ? "error"
     : remote.key === key ? remote.status : "loading";
 
   return {

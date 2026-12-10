@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "@/lib/router";
 import { Bell, BellOff, CheckCheck, ClipboardCheck, ClipboardList, BookOpen } from "lucide-react";
-import { PageHeader, SkeletonList, ErrorState, EmptyState, SyncNote, DemoTag } from "../../components/ui/display";
+import { PageHeader, SkeletonList, ErrorState, EmptyState } from "../../components/ui/display";
 import { Button } from "../../components/ui/Button";
 import { Segmented } from "../../components/ui/forms";
-import { useDemo, useViewState } from "../../lib/demo";
+import { useDemo } from "../../lib/demo";
 import { dispatchNotificationsChanged } from "../../lib/notification-events";
-import { notifications as demoNotifications, type Notification } from "../../lib/fixtures";
-import { DEMO_NOW, sameDay, shortDate, time } from "../../lib/format";
-import { useRetry } from "../../components/more/useRetry";
+import { sameDay, shortDate, time } from "../../lib/format";
+
+interface Notification { id: string; title: string; body: string; at: Date; read: boolean; href: string; kind: "tugas" | "kelas" | "absensi" }
 
 const PAGE_SIZE = 20;
 const kindIcon = { tugas: ClipboardList, kelas: BookOpen, absensi: ClipboardCheck };
@@ -58,20 +58,17 @@ async function fetchInboxPage(page: number, unreadOnly: boolean, signal: AbortSi
 }
 
 export default function Notifications() {
-  const viewOverride = useViewState();
-  const retryDemo = useRetry();
-  const { demoMode, markSynced, toast } = useDemo();
+  const { toast } = useDemo();
   const nav = useNavigate();
   const [tab, setTab] = useState<"semua" | "belum">("semua");
   const [page, setPage] = useState(1);
   const [inbox, setInbox] = useState<InboxItem[]>([]);
   const [total, setTotal] = useState(0);
   const [unreadTotal, setUnreadTotal] = useState(0);
-  const [loading, setLoading] = useState(!demoMode);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [mutating, setMutating] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  const [, rerender] = useState(0);
 
   const reload = useCallback(() => {
     setLoading(true);
@@ -80,7 +77,6 @@ export default function Notifications() {
   }, []);
 
   useEffect(() => {
-    if (demoMode) return;
     const controller = new AbortController();
     const unreadOnly = tab === "belum";
     const otherCount = unreadOnly
@@ -106,39 +102,26 @@ export default function Notifications() {
       .finally(() => { if (!controller.signal.aborted && !redirectingToLastPage) setLoading(false); });
 
     return () => controller.abort();
-  }, [demoMode, page, tab, reloadKey]);
+  }, [page, tab, reloadKey]);
 
-  const all = demoMode
-    ? viewOverride === "empty" ? [] : [...demoNotifications].sort((a, b) => b.at.getTime() - a.at.getTime())
-    : inbox;
-  const unread = demoMode ? all.filter((notification) => !notification.read) : [];
-  const rows = demoMode ? (tab === "belum" ? unread : all) : inbox;
-  const unreadCount = demoMode ? unread.length : unreadTotal;
-  const allCount = demoMode ? all.length : total;
-  const today = rows.filter((notification) => sameDay(notification.at, demoMode ? DEMO_NOW : new Date()));
-  const earlier = rows.filter((notification) => !sameDay(notification.at, demoMode ? DEMO_NOW : new Date()));
+  const rows = inbox;
+  const unreadCount = unreadTotal;
+  const allCount = total;
+  const today = rows.filter((notification) => sameDay(notification.at, new Date()));
+  const earlier = rows.filter((notification) => !sameDay(notification.at, new Date()));
   const pageCount = Math.ceil((tab === "belum" ? unreadCount : allCount) / PAGE_SIZE);
-  const displayState = demoMode
-    ? viewOverride
-    : loading ? "loading" : error ? "error" : "normal";
+  const displayState = loading ? "loading" : error ? "error" : "normal";
 
   const header = (
     <PageHeader
       title="Notifikasi"
-      description={<>Pemberitahuan tugas, kelas dan absensi. {demoMode && <DemoTag />}</>}
-      actions={(demoMode ? unread.length > 0 : unreadTotal > 0) ? (
+      description="Pemberitahuan tugas, kelas, absensi dan pesan."
+      actions={unreadTotal > 0 ? (
         <Button
           variant="secondary"
           icon={<CheckCheck aria-hidden className="size-5" />}
-          loading={!demoMode && mutating}
+          loading={mutating}
           onClick={async () => {
-            if (demoMode) {
-              all.forEach((notification) => { notification.read = true; });
-              rerender((value) => value + 1);
-              dispatchNotificationsChanged();
-              toast("Semua notifikasi ditandai dibaca (demo).", "success");
-              return;
-            }
             setMutating(true);
             try {
               const response = await fetch("/api/v1/notifications/read-all", {
@@ -165,21 +148,10 @@ export default function Notifications() {
 
   if (displayState === "loading") return <div className="mx-auto max-w-[760px]">{header}<SkeletonList rows={4} label="Memuat notifikasi" /></div>;
   if (displayState === "error") {
-    const retry = () => {
-      if (demoMode) retryDemo();
-      else reload();
-    };
-    return <div className="mx-auto max-w-[760px]">{header}<ErrorState title={error ?? "Notifikasi belum dapat dimuat"} onRetry={retry} /></div>;
+    return <div className="mx-auto max-w-[760px]">{header}<ErrorState title={error ?? "Notifikasi belum dapat dimuat"} onRetry={reload} /></div>;
   }
 
   const open = async (notification: InboxItem) => {
-    if (demoMode) {
-      notification.read = true;
-      rerender((value) => value + 1);
-      dispatchNotificationsChanged();
-      nav(notification.href);
-      return;
-    }
     setMutating(true);
     let shouldReload = true;
     try {
@@ -206,7 +178,6 @@ export default function Notifications() {
     }
   };
 
-  const retry = () => { if (demoMode) retryDemo(); else reload(); };
 
   return (
     <div className="mx-auto max-w-[760px]">
@@ -215,15 +186,14 @@ export default function Notifications() {
         <Segmented
           label="Tampilkan notifikasi"
           value={tab}
-          onChange={(value) => { setLoading(!demoMode); setError(null); setTab(value); setPage(1); }}
+          onChange={(value) => { setLoading(true); setError(null); setTab(value); setPage(1); }}
           options={[{ value: "semua", label: "Semua", count: allCount }, { value: "belum", label: "Belum dibaca", count: unreadCount }]}
         />
-        {demoMode && viewOverride === "stale" && <SyncNote stale onRefresh={() => { markSynced(); retry(); }} />}
       </div>
 
       {rows.length === 0 ? (
         tab === "belum" && allCount > 0
-          ? <EmptyState icon={<CheckCheck />} title="Semua sudah dibaca" action={<Button variant="secondary" onClick={() => { setLoading(!demoMode); setError(null); setTab("semua"); setPage(1); }}>Lihat semua notifikasi</Button>}>Tidak ada notifikasi yang belum dibaca.</EmptyState>
+          ? <EmptyState icon={<CheckCheck />} title="Semua sudah dibaca" action={<Button variant="secondary" onClick={() => { setLoading(true); setError(null); setTab("semua"); setPage(1); }}>Lihat semua notifikasi</Button>}>Tidak ada notifikasi yang belum dibaca.</EmptyState>
           : <EmptyState icon={<BellOff />} title="Belum ada notifikasi">Pemberitahuan akan muncul di sini setelah ada aktivitas yang menghasilkan notifikasi.</EmptyState>
       ) : (
         <div className="flex flex-col gap-6">
@@ -240,7 +210,7 @@ export default function Notifications() {
                         <span className="min-w-0 flex-1">
                           <span className={`block text-label [overflow-wrap:anywhere] ${notification.read ? "font-semibold" : "font-bold"}`}>{notification.title}</span>
                           <span className="block text-label text-muted">{notification.body}</span>
-                          <time dateTime={notification.at.toISOString()} className="mt-1 block text-caption text-muted tabular">{sameDay(notification.at, demoMode ? DEMO_NOW : new Date()) ? time(notification.at) : `${shortDate(notification.at)}, ${time(notification.at)}`}</time>
+                          <time dateTime={notification.at.toISOString()} className="mt-1 block text-caption text-muted tabular">{sameDay(notification.at, new Date()) ? time(notification.at) : `${shortDate(notification.at)}, ${time(notification.at)}`}</time>
                         </span>
                         {!notification.read && (
                           <span className="mt-1 flex shrink-0 items-center gap-1.5 text-caption font-semibold text-primary">
@@ -255,7 +225,7 @@ export default function Notifications() {
               </ul>
             </section>
           ))}
-          {!demoMode && pageCount > 1 && (
+          {pageCount > 1 && (
             <nav className="flex items-center justify-between gap-3" aria-label="Halaman notifikasi">
               <Button variant="secondary" disabled={page <= 1} onClick={() => { setLoading(true); setPage((value) => Math.max(1, value - 1)); }}>Sebelumnya</Button>
               <span className="text-label text-muted">Halaman {page} dari {pageCount}</span>
@@ -264,7 +234,6 @@ export default function Notifications() {
           )}
         </div>
       )}
-      {demoMode && displayState === "stale" && <div className="mt-3"><Button variant="tertiary" onClick={retry}>Coba lagi</Button></div>}
     </div>
   );
 }

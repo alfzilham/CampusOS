@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ApiRequestError } from "../../lib/api";
 import { fetchOwnedClasses, type ApiClassRecord } from "../../lib/classes-data";
 import { fetchOwnedTask, fetchOwnedTasks } from "../../lib/tasks-data";
-import type { StoredTask } from "./taskStore";
+import type { StoredTask } from "../../lib/types";
 import { useDemo } from "../../lib/demo";
 
 interface TaskListSnapshot {
@@ -28,14 +28,14 @@ function errorMessage(error: unknown) {
 }
 
 export function useOwnedTasks() {
-  const { demoMode, authReady, user } = useDemo();
+  const { authReady, user } = useDemo();
   const [version, setVersion] = useState(0);
   const [remote, setRemote] = useState<TaskListSnapshot>({ key: "", status: "error", tasks: [], classes: [], error: "" });
   const userId = user?.id;
   const key = `${userId ?? ""}:${version}`;
 
   useEffect(() => {
-    if (demoMode || !authReady || !userId) return;
+    if (!authReady || !userId) return;
     const controller = new AbortController();
     void Promise.allSettled([fetchOwnedTasks(controller.signal), fetchOwnedClasses(false, controller.signal)])
       .then(([taskResult, classResult]) => {
@@ -53,9 +53,9 @@ export function useOwnedTasks() {
         });
       });
     return () => controller.abort();
-  }, [authReady, demoMode, key, userId]);
+  }, [authReady, key, userId]);
 
-  const status = demoMode ? "idle" : !authReady ? "loading" : !userId ? "error"
+  const status = !authReady ? "loading" : !userId ? "error"
     : remote.key === key ? remote.status : "loading";
 
   return {
@@ -68,14 +68,14 @@ export function useOwnedTasks() {
 }
 
 export function useOwnedTask(id: string) {
-  const { demoMode, authReady, user } = useDemo();
+  const { authReady, user } = useDemo();
   const [version, setVersion] = useState(0);
   const [remote, setRemote] = useState<TaskSnapshot>({ key: "", status: "error", error: "" });
   const userId = user?.id;
   const key = `${userId ?? ""}:${id}:${version}`;
 
   useEffect(() => {
-    if (demoMode || !authReady || !userId || !id) return;
+    if (!authReady || !userId || !id) return;
     const controller = new AbortController();
     void Promise.allSettled([
       fetchOwnedTask(id, controller.signal),
@@ -94,9 +94,9 @@ export function useOwnedTask(id: string) {
       setRemote({ key, status: "ready", task, course, error: "" });
     });
     return () => controller.abort();
-  }, [authReady, demoMode, id, key, userId]);
+  }, [authReady, id, key, userId]);
 
-  const status = demoMode ? "idle" : !authReady ? "loading" : !userId ? "error"
+  const status = !authReady ? "loading" : !userId ? "error"
     : remote.key === key ? remote.status : "loading";
 
   return {

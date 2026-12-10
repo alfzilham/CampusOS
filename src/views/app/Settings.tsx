@@ -49,7 +49,7 @@ export default function Settings() {
       {header}
       {/* One polite live region for every save result (pending, saved, rollback). */}
       <p role="status" aria-live="polite" className="sr-only">{ctl.live || localMsg}</p>
-      {view === "stale" && <SyncNote stale onRefresh={markSynced} />}
+      {view === "stale" && <SyncNote onRefresh={markSynced} />}
 
       {user && (
         <RowGroup id="set-profil" title="Profil">

@@ -5,18 +5,10 @@ import { PageHeader, EmptyState, ErrorState, Pagination, ResponsiveTable, Skelet
 import { Button } from "../../components/ui/Button";
 import { Combobox, SearchInput } from "../../components/ui/forms";
 import { ScheduleViewLinks } from "../../components/schedule/schedule";
-import { TermList } from "../../components/academic/TermList";
-import { useDemo } from "../../lib/demo";
-import { longDate, time, weekday } from "../../lib/format";
-import { courses, events, terms, type Term } from "../../lib/fixtures";
+import { time, weekday } from "../../lib/format";
+import type { Term } from "../../lib/types";
 
-const demoRows = courses.map((course) => {
-  const slots = [...new Set(events
-    .filter((event) => event.courseId === course.id && event.kind !== "tugas")
-    .map((event) => `${longDate(event.startsAt).split(",")[0]} ${time(event.startsAt)}${event.endsAt ? `–${time(event.endsAt)}` : ""}`))];
-  return { id: course.id, termId: course.termId, code: course.code, title: course.title, section: course.section, sks: course.sks, slots };
-});
-type CourseRow = (typeof demoRows)[number];
+interface CourseRow { id: string; termId: string; code: string; title: string; section: string; sks: number; slots: string[] }
 
 interface CourseResponse {
   id: string;
@@ -51,30 +43,11 @@ const columns: Column<CourseRow>[] = [
   { key: "slot", header: "Hari & jam", cell: (row) => row.slots.length ? <span className="tabular">{row.slots.join(", ")}</span> : <span className="text-muted">Belum ada data</span> },
 ];
 
-function DemoScheduleSemester() {
-  return (
-    <>
-      <PageHeader title="Jadwal semester" description="Daftar mata kuliah per semester dari data contoh SIM Kuliah." />
-      <ScheduleViewLinks current="semester" />
-      <TermList<CourseRow>
-        rows={demoRows}
-        caption="Jadwal kuliah semester"
-        noun="mata kuliah"
-        searchLabel="Cari kode atau mata kuliah"
-        search={(row) => `${row.code} ${row.title}`}
-        emptyTitle="Belum ada jadwal di semester ini"
-        emptyText="Data contoh tidak memuat mata kuliah untuk semester yang dipilih."
-        columns={columns}
-      />
-    </>
-  );
-}
-
 function ApiScheduleSemester() {
   const [apiTerms, setApiTerms] = useState<Term[]>([]);
   const [termsLoaded, setTermsLoaded] = useState(false);
   const [termsFailed, setTermsFailed] = useState(false);
-  const [draft, setDraft] = useState(terms.find((term) => term.active)?.id ?? "");
+  const [draft, setDraft] = useState("");
   const [applied, setApplied] = useState("");
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -137,7 +110,7 @@ function ApiScheduleSemester() {
     else setRefreshToken((value) => value + 1);
   };
   const apply = () => { setApplied(draft); setPage(1); };
-  const termOptions = (termsLoaded ? apiTerms : terms).map((term) => ({ value: term.id, label: term.label, hint: term.active ? "Semester aktif" : undefined }));
+  const termOptions = apiTerms.map((term) => ({ value: term.id, label: term.label, hint: term.active ? "Semester aktif" : undefined }));
 
   let body;
   if (!termsLoaded || loading) body = <SkeletonList rows={5} label="Memuat jadwal semester" />;
@@ -182,6 +155,5 @@ function ApiScheduleSemester() {
 }
 
 export default function ScheduleSemester() {
-  const { demoMode } = useDemo();
-  return demoMode ? <DemoScheduleSemester /> : <ApiScheduleSemester />;
+  return <ApiScheduleSemester />;
 }
