@@ -29,7 +29,7 @@ function LiveQr({ sessionId }: { sessionId: string }) {
   if (error) return <Alert tone="warning" title="Kode QR tidak tersedia">{error}</Alert>;
   return (
     <div className="flex flex-col items-center gap-2">
-      {token ? <QrCode value={token} label="Kode QR absensi, berganti setiap 30 detik" /> : <p role="status" className="text-muted">Membuat kode…</p>}
+      {token ? <QrCode value={`${window.location.origin}/app/absensi#t=${encodeURIComponent(token)}`} label="Kode QR absensi, berganti setiap 30 detik" /> : <p role="status" className="text-muted">Membuat kode…</p>}
       <p className="text-caption text-muted">Kode berganti otomatis setiap 30 detik. Tampilkan di layar kelas.</p>
     </div>
   );

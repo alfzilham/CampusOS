@@ -1,3 +1,4 @@
+import { Navigate } from "@/lib/router";
 import { PageHeader } from "../../components/ui/display";
 import { AttendancePanel } from "../../components/academic/AttendancePanel";
 import { useDemo } from "../../lib/demo";
@@ -14,5 +15,7 @@ function AssistantAttendanceContent() {
 }
 
 export default function AssistantAttendance() {
-  return <FeatureGate feature="assistantAttendance"><AssistantAttendanceContent /></FeatureGate>;
+  const { demoMode } = useDemo();
+  // Real assistant work lives in the staff area.
+  return demoMode ? <FeatureGate feature="assistantAttendance"><AssistantAttendanceContent /></FeatureGate> : <Navigate to="/staff/asisten" replace />;
 }

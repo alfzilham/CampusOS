@@ -1,6 +1,8 @@
 import { PageHeader } from "../../components/ui/display";
 import { AttendancePanel } from "../../components/academic/AttendancePanel";
+import { ServerAttendance } from "../../components/attendance/ServerAttendance";
 import { FeatureGate } from "../../components/FeatureGate";
+import { useDemo } from "../../lib/demo";
 
 function AttendanceContent() {
   return (
@@ -12,5 +14,6 @@ function AttendanceContent() {
 }
 
 export default function Attendance() {
-  return <FeatureGate feature="attendance"><AttendanceContent /></FeatureGate>;
+  const { demoMode } = useDemo();
+  return demoMode ? <FeatureGate feature="attendance"><AttendanceContent /></FeatureGate> : <ServerAttendance />;
 }

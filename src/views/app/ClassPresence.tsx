@@ -7,6 +7,7 @@ import { courseById, sessionsFor, type Session } from "../../lib/fixtures";
 import { plainDate } from "../../lib/format";
 import { useDemo, useViewState } from "../../lib/demo";
 import { useOwnedClass } from "../../components/classes/useOwnedClass";
+import { ServerClassPresence } from "../../components/attendance/ServerAttendance";
 
 export default function ClassPresence() {
   const { id } = useParams();
@@ -25,8 +26,8 @@ export default function ClassPresence() {
     const course = owned.course;
     if (!course) return null;
     const back = <Link to={`/app/kelas/${course.id}`} className="mt-6 inline-flex min-h-11 items-center gap-1 rounded-md px-2 -ml-2 text-label font-semibold text-primary hover:bg-green-soft"><ChevronLeft aria-hidden className="size-4" />Kembali ke {course.title}</Link>;
-    const header = <PageHeader eyebrow={`${course.code} · ${course.title}`} title="Detail presensi" description="Riwayat presensi belum tersedia dari API." />;
-    return <div className="max-w-[900px]">{header}<EmptyState icon={<ListChecks />} title="Riwayat presensi belum tersedia">API belum memiliki data kehadiran untuk kelas ini. Data simulasi hanya ditampilkan dalam mode demo.</EmptyState>{back}</div>;
+    const header = <PageHeader eyebrow={`${course.code} · ${course.title}`} title="Detail presensi" description="Status kehadiran Anda per pertemuan." />;
+    return <div className="max-w-[900px]">{header}<ServerClassPresence offeringId={course.id} />{back}</div>;
   }
 
   const course = demoCourse!;
