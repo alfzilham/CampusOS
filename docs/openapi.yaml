@@ -124,11 +124,12 @@ paths:
   /api/v1/classes:
     get:
       tags: [Classes]
-      summary: List classes owned by the authenticated account
+      summary: List your classes
       description: >-
-        Course records are private to their owner. Student and assistant accounts can only read their
-        own records. The archived filter defaults to false. Participant rosters and attendance history
-        are not available until their data model and policy are approved.
+        Classes you take part in from the shared academic model: enrolled (not dropped), teaching or
+        assisting. `id` and `courseId` are the class offering id, `termId` the semester id, and `events`
+        are the weekly meetings expanded over the semester dates in campus time (Asia/Jakarta). Since
+        v2.0.0 the per-user legacy course copies are no longer read. The archived filter defaults to false.
       security:
         - CampusOSSession: []
         - OAuthBearer: [schedule:read]
@@ -2587,7 +2588,7 @@ paths:
   /api/v1/schedule/terms:
     get:
       tags: [Schedule]
-      summary: List academic terms owned by the authenticated account
+      summary: List semesters you have classes in
       security:
         - CampusOSSession: []
         - OAuthBearer: [schedule:read]
@@ -2615,7 +2616,7 @@ paths:
     get:
       tags: [Schedule]
       summary: List courses and meeting times in an owned academic term
-      description: The authenticated owner ID is applied to course and term queries. Search and pagination are applied in the database.
+      description: Classes you take part in for one semester (`termId` = semester id), from the shared academic model, with meetings expanded over the semester.
       security:
         - CampusOSSession: []
         - OAuthBearer: [schedule:read]
@@ -2645,7 +2646,7 @@ paths:
     get:
       tags: [Schedule]
       summary: List owned class and practicum events in a date range
-      description: The authenticated owner ID is enforced through the course relation. The date range is inclusive at `from` and exclusive at `to`.
+      description: Meeting occurrences of the non-archived classes you take part in, expanded from the weekly schedule over the semester dates in campus time (Asia/Jakarta). `courseId` is the class offering id; `source` is `CampusOS`. Events overlapping [`from`, `to`) are returned.
       security:
         - CampusOSSession: []
         - OAuthBearer: [schedule:read]
