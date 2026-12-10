@@ -1,12 +1,8 @@
 import "server-only";
-import type { ScheduleKind } from "../../generated/prisma/client";
-import { getPrisma } from "../db/prisma";
 import type { ClassListQuery } from "./class-schema";
-
-const apiKind: Record<ScheduleKind, "kuliah" | "praktikum"> = {
-  KULIAH: "kuliah",
-  PRAKTIKUM: "praktikum",
-};
+import { expandMeetings } from "./meeting-occurrences";
+import { participatedOfferings, type ParticipatedOffering } from "./participation";
+import { SHARED_SOURCE } from "./schedule-model";
 
 export interface ClassDto {
   id: string;
@@ -24,71 +20,23 @@ export interface ClassDto {
 
 export interface ClassPage { items: ClassDto[]; total: number }
 
-const classInclude = {
-  term: { select: { externalId: true, label: true } },
-  events: {
-    orderBy: [{ startsAt: "asc" as const }, { id: "asc" as const }],
-    select: { startsAt: true, endsAt: true, room: true, kind: true },
-  },
-};
-
-function toDto(course: {
-  id: string;
-  externalId: string;
-  code: string;
-  title: string;
-  section: string;
-  sks: number;
-  archived: boolean;
-  source: string;
-  term: { externalId: string; label: string };
-  events: { startsAt: Date; endsAt: Date | null; room: string | null; kind: ScheduleKind }[];
-}): ClassDto {
+function toDto(o: ParticipatedOffering): ClassDto {
   return {
-    id: course.id,
-    courseId: course.externalId,
-    termId: course.term.externalId,
-    termLabel: course.term.label,
-    code: course.code,
-    title: course.title,
-    section: course.section,
-    sks: course.sks,
-    archived: course.archived,
-    source: course.source,
-    events: course.events.map((event) => ({
-      startsAt: event.startsAt.toISOString(),
-      endsAt: event.endsAt?.toISOString() ?? null,
-      room: event.room,
-      kind: apiKind[event.kind],
-    })),
+    id: o.id, courseId: o.id, termId: o.semester.id, termLabel: o.semester.label,
+    code: o.code, title: o.title, section: o.section, sks: o.sks, archived: o.archived, source: SHARED_SOURCE,
+    events: expandMeetings(o.meetings, o.semester).map((e) => ({ startsAt: e.startsAt.toISOString(), endsAt: e.endsAt.toISOString(), room: e.room, kind: e.kind })),
   };
 }
 
 export async function listOwnedClasses(ownerId: string, query: ClassListQuery): Promise<ClassPage> {
-  const prisma = getPrisma();
-  const where = {
-    ownerId,
-    archived: query.archived,
-    ...(query.termId ? { term: { externalId: query.termId } } : {}),
-    ...(query.q ? { OR: [
-      { code: { contains: query.q, mode: "insensitive" as const } },
-      { title: { contains: query.q, mode: "insensitive" as const } },
-    ] } : {}),
-  };
-  const [rows, total] = await prisma.$transaction([
-    prisma.course.findMany({
-      where,
-      include: classInclude,
-      orderBy: [{ term: { externalId: "desc" } }, { code: "asc" }, { id: "asc" }],
-      skip: (query.page - 1) * query.limit,
-      take: query.limit,
-    }),
-    prisma.course.count({ where }),
-  ]);
-  return { items: rows.map(toDto), total };
+  const term = query.q.toLowerCase();
+  const rows = (await participatedOfferings(ownerId))
+    .filter((o) => o.archived === query.archived && (!query.termId || o.semester.id === query.termId) && (!term || `${o.code} ${o.title}`.toLowerCase().includes(term)))
+    .sort((a, b) => b.semester.startsOn.getTime() - a.semester.startsOn.getTime() || a.code.localeCompare(b.code) || a.id.localeCompare(b.id));
+  return { items: rows.slice((query.page - 1) * query.limit, query.page * query.limit).map(toDto), total: rows.length };
 }
 
 export async function findOwnedClass(ownerId: string, id: string): Promise<ClassDto | null> {
-  const course = await getPrisma().course.findFirst({ where: { id, ownerId }, include: classInclude });
-  return course ? toDto(course) : null;
+  const found = (await participatedOfferings(ownerId)).find((o) => o.id === id);
+  return found ? toDto(found) : null;
 }
