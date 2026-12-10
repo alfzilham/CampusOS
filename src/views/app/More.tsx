@@ -1,13 +1,12 @@
 import { Link } from "@/lib/router";
 import { ChevronRight } from "lucide-react";
 import { PageHeader, Avatar, Badge } from "../../components/ui/display";
-import { useDemo } from "../../lib/demo";
+import { useAppState } from "../../lib/app-state";
 import { groups } from "../../lib/nav";
-import { DemoPanelButton } from "../../components/DemoPanel";
 import { NavRow, RowGroup, SignOutButton } from "../../components/more/rows";
 
 export default function More() {
-  const { user } = useDemo();
+  const { user } = useAppState();
   if (!user) return null;
   const shown = groups.filter((g) => g.id !== "utama" && (!g.assistantOnly || user.role === "student-assistant"));
   return (
@@ -37,9 +36,8 @@ export default function More() {
 
       <div className="mt-8 flex flex-col items-start gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-2">
-          <p className="text-caption text-muted">Versi prototipe 0.2.0 (demo)</p>
-          <DemoPanelButton />
-          <p className="text-caption text-muted">Alat penguji prototipe: ubah peran, koneksi, status instalasi dan status halaman.</p>
+          <Link to="/changelog" className="text-caption font-semibold text-primary hover:underline">Catatan rilis CampusOS</Link>
+          <p className="text-caption text-muted">Layanan independen, bukan aplikasi resmi kampus.</p>
         </div>
         <SignOutButton />
       </div>

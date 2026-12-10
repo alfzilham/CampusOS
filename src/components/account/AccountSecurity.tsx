@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Download, LogOut, Trash2 } from "lucide-react";
 import { useNavigate } from "@/lib/router";
 import { authClient } from "../../lib/auth-client";
-import { useDemo } from "../../lib/demo";
+import { useAppState } from "../../lib/app-state";
 import { Alert, Badge } from "../ui/display";
 import { Button } from "../ui/Button";
 import { Field, PasswordInput, TextInput } from "../ui/forms";
@@ -106,7 +106,7 @@ export function SessionsSection() {
 interface DeletionStatus { pending: boolean; purgeAfter: string | null }
 
 export function DataSection() {
-  const { signOut } = useDemo();
+  const { signOut } = useAppState();
   const navigate = useNavigate();
   const [status, setStatus] = useState<DeletionStatus | null>(null);
   const [password, setPassword] = useState("");

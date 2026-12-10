@@ -129,7 +129,7 @@ function QuickStart() {
     <div className="p-4">
       <h2 className="text-h3 font-bold">Mulai cepat</h2>
       <ol className="mt-3 flex flex-col gap-3 text-label">
-        {["Masuk dengan akun demo.", "Lihat jadwal dan tugas di Beranda.", "Coba keadaan lain lewat Panel demo."].map((s, i) => (
+        {["Daftar dengan email kampus ac.id.", "Ikuti kelas dari Jelajah atau dengan kode kelas.", "Lihat jadwal, tugas dan absensi di Beranda."].map((s, i) => (
           <li key={s} className="flex gap-3">
             <span aria-hidden className="flex size-6 shrink-0 items-center justify-center rounded-full bg-yellow-soft text-caption font-bold text-yellow-ink tabular">{i + 1}</span>
             <span>{s}</span>
@@ -138,7 +138,7 @@ function QuickStart() {
       </ol>
       <div className="mt-4 flex flex-col gap-2">
         <ButtonLink to="/docs/mulai" variant="secondary" className="w-full">Baca panduan mulai</ButtonLink>
-        <ButtonLink to="/login" variant="tertiary" className="w-full" icon={<LogIn aria-hidden className="size-4" />}>Masuk demo</ButtonLink>
+        <ButtonLink to="/login" variant="tertiary" className="w-full" icon={<LogIn aria-hidden className="size-4" />}>Masuk</ButtonLink>
       </div>
     </div>
   );

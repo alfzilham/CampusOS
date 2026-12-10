@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link } from "@/lib/router";
 import { CalendarRange, ClipboardList, FileText, IdCard, Wallet } from "lucide-react";
 import { api, ApiError, useApi } from "../../../lib/staff-api";
-import { useDemo } from "../../../lib/demo";
+import { useAppState } from "../../../lib/app-state";
 import { Alert, Badge, EmptyState, ErrorState, SkeletonList } from "../../ui/display";
 import { Button, ButtonLink } from "../../ui/Button";
 import { Dialog } from "../../ui/overlay";
@@ -25,7 +25,7 @@ interface Krs { semesterId: string | null; totalSks: number; maxSks: number; enr
 
 export function KrsModule() {
   const state = useApi<Krs>("/api/v1/academic/enrollments");
-  const { toast } = useDemo();
+  const { toast } = useAppState();
   const [drop, setDrop] = useState<Enrollment | null>(null);
   const [busy, setBusy] = useState(false);
   const confirm = async () => {

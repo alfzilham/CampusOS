@@ -4,7 +4,7 @@ import { Link, useNavigate } from "@/lib/router";
 import { MessageSquarePlus, MessagesSquare, ShieldOff, Users } from "lucide-react";
 import { api, ApiError, useApi } from "../../lib/staff-api";
 import { useDocumentTitle, useMedia } from "../../lib/hooks";
-import { useDemo } from "../../lib/demo";
+import { useAppState } from "../../lib/app-state";
 import { Alert, Avatar, Badge, EmptyState, ErrorState, PageHeader, SkeletonList } from "../ui/display";
 import { Button } from "../ui/Button";
 import { SearchInput } from "../ui/forms";
@@ -21,7 +21,7 @@ export function ServerChat({ selectedId }: { selectedId?: string }) {
   useDocumentTitle("Obrolan");
   const desktop = useMedia("(min-width: 1024px)");
   const nav = useNavigate();
-  const { toast } = useDemo();
+  const { toast } = useAppState();
   const { data, loading, error, reload } = useApi<ChatConversation[]>("/api/v1/chat/conversations");
   const [q, setQ] = useState("");
   const [compose, setCompose] = useState(false);

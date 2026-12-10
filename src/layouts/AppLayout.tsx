@@ -2,12 +2,11 @@
 // desktop sidebar 256 ↔ 72 (collapse persisted). One main scroller, native scrolling only (no Lenis in the app).
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from "@/lib/router";
-import { ArrowLeft, Bell, ChevronDown, Download, FlaskConical, LogOut, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen, RefreshCw, Search, Settings, UserRound, WifiOff } from "lucide-react";
-import { useDemo, usePref } from "../lib/demo";
+import { ArrowLeft, Bell, ChevronDown, Download, LogOut, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen, RefreshCw, Search, Settings, UserRound, WifiOff } from "lucide-react";
+import { useAppState, usePref } from "../lib/app-state";
 import { activateWaitingServiceWorker } from "../lib/pwa-update";
 import { authClient } from "../lib/auth-client";
 import { groups, isActive, tabFor, tabs, type NavGroup } from "../lib/nav";
-import { notifications } from "../lib/fixtures";
 import { notificationsChangedEvent } from "../lib/notification-events";
 import { useAutoHide, useDocumentTitle, useRouteMeta } from "../lib/hooks";
 import { Brand, BrandMark } from "../components/Brand";
@@ -15,26 +14,21 @@ import { Button, IconButton } from "../components/ui/Button";
 import { Dialog, Menu, Tooltip } from "../components/ui/overlay";
 import { Avatar, Breadcrumb, Toasts } from "../components/ui/display";
 import { GlobalSearch } from "../components/GlobalSearch";
-import { DemoPanel, openDemoPanel } from "../components/DemoPanel";
 
 export function RequireAuth() {
-  const { user, authReady } = useDemo();
+  const { user, authReady } = useAppState();
   const loc = useLocation();
   if (!authReady) return <main className="grid min-h-dvh place-items-center" role="status">Memeriksa sesi…</main>;
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />;
   return <AppLayout />;
 }
 
-function useUnread(pathname: string, demoMode: boolean) {
-  const [unread, setUnread] = useState(() => demoMode ? notifications.filter((notification) => !notification.read).length : 0);
+function useUnread(pathname: string) {
+  const [unread, setUnread] = useState(0);
 
   useEffect(() => {
     let active = true;
     const refresh = async () => {
-      if (demoMode) {
-        setUnread(notifications.filter((notification) => !notification.read).length);
-        return;
-      }
       try {
         const response = await fetch("/api/v1/notifications?unreadOnly=true&limit=1", {
           credentials: "same-origin",
@@ -49,19 +43,19 @@ function useUnread(pathname: string, demoMode: boolean) {
         if (active) setUnread(0);
       }
     };
-    if (!demoMode) void refresh();
+    void refresh();
     window.addEventListener(notificationsChangedEvent, refresh);
     return () => {
       active = false;
       window.removeEventListener(notificationsChangedEvent, refresh);
     };
-  }, [demoMode, pathname]);
+  }, [pathname]);
 
   return unread;
 }
 
 function SignOutDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { signOut, toast, demoMode } = useDemo();
+  const { signOut, toast } = useAppState();
   const nav = useNavigate();
   return (
     <Dialog
@@ -69,15 +63,15 @@ function SignOutDialog({ open, onClose }: { open: boolean; onClose: () => void }
       onClose={onClose}
       size="sm"
       title="Keluar dari CampusOS?"
-      description={demoMode ? "Sesi demo dan draf yang belum dikirim di perangkat ini akan dihapus." : "Sesi akun ini akan diakhiri."}
+      description="Sesi akun ini akan diakhiri."
       footer={<>
         <Button variant="secondary" onClick={onClose}>Batal</Button>
         <Button variant="destructive" onClick={async () => {
-          if (!demoMode) await authClient.signOut();
+          await authClient.signOut();
           signOut();
           onClose();
           nav("/login", { replace: true });
-          toast(demoMode ? "Anda sudah keluar dari sesi demo." : "Anda sudah keluar dari CampusOS.");
+          toast("Anda sudah keluar dari CampusOS.");
         }}>Keluar</Button>
       </>}
     />
@@ -85,7 +79,7 @@ function SignOutDialog({ open, onClose }: { open: boolean; onClose: () => void }
 }
 
 function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
-  const { user, demoMode } = useDemo();
+  const { user } = useAppState();
   if (!user) return null;
   return (
     <Menu
@@ -100,7 +94,6 @@ function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
       items={[
         { label: "Profil", to: "/app/profil", icon: <UserRound aria-hidden className="size-5" /> },
         { label: "Pengaturan", to: "/app/pengaturan", icon: <Settings aria-hidden className="size-5" /> },
-        ...(demoMode ? [{ label: "Panel demo prototipe", onSelect: openDemoPanel, icon: <FlaskConical aria-hidden className="size-5" /> }] : []),
         { label: "Keluar", onSelect: onSignOut, tone: "danger", icon: <LogOut aria-hidden className="size-5" /> },
       ]}
     />
@@ -152,7 +145,7 @@ function SideGroup({ g, collapsed, path, onNavigate }: { g: NavGroup; collapsed:
 }
 
 function SideNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
-  const { user } = useDemo();
+  const { user } = useAppState();
   const { pathname } = useLocation();
   return (
     <nav aria-label="Navigasi aplikasi" className="on-forest flex-1 overflow-y-auto overscroll-contain px-3 pb-4">
@@ -164,13 +157,13 @@ function SideNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
 }
 
 function Banners() {
-  const { online, updateAvailable, setUpdateAvailable, toast, demoMode } = useDemo();
+  const { online, updateAvailable, setUpdateAvailable, toast } = useAppState();
   return (
     <>
       {!online && (
         <div role="status" className="flex items-center gap-3 bg-ink px-4 py-2.5 text-label text-white md:px-8">
           <WifiOff aria-hidden className="size-4 shrink-0" />
-          <span className="flex-1"><b>Anda sedang offline.</b> {demoMode ? "Data contoh terakhir tetap ditampilkan; tindakan yang perlu koneksi dinonaktifkan." : "Fitur yang memerlukan API akun tidak tersedia sampai koneksi kembali."}</span>
+          <span className="flex-1"><b>Anda sedang offline.</b> Fitur yang memerlukan data akun tidak tersedia sampai koneksi kembali.</span>
         </div>
       )}
       {updateAvailable && (
@@ -180,7 +173,6 @@ function Banners() {
           <button type="button" onClick={() => setUpdateAvailable(false)} className="min-h-9 rounded-md px-2 font-semibold hover:bg-yellow/30">Nanti</button>
           <button type="button" onClick={async () => {
             setUpdateAvailable(false);
-            if (demoMode) { toast("Aplikasi sudah diperbarui (simulasi).", "success"); return; }
             const registration = await navigator.serviceWorker.getRegistration();
             const activated = activateWaitingServiceWorker(registration ?? null, navigator.serviceWorker, () => window.location.reload());
             if (!activated) toast("Pembaruan tidak lagi tersedia. Muat ulang untuk memeriksa lagi.", "info");
@@ -194,7 +186,7 @@ function Banners() {
 }
 
 export function AppLayout() {
-  const { user, demoMode } = useDemo();
+  const { user } = useAppState();
   const loc = useLocation();
   const { pathname } = loc;
   const navigate = useNavigate();
@@ -205,7 +197,7 @@ export function AppLayout() {
   const [signOut, setSignOut] = useState(false);
   const header = useRef<HTMLElement>(null);
   const hidden = useAutoHide(header);
-  const unread = useUnread(pathname, demoMode);
+  const unread = useUnread(pathname);
   const activeTab = tabFor(pathname);
   const isRoot = tabs.some((t) => t.to === pathname) || pathname === "/app/";
   useDocumentTitle(title);
@@ -356,7 +348,6 @@ export function AppLayout() {
 
       <GlobalSearch open={search} onClose={() => setSearch(false)} />
       <SignOutDialog open={signOut} onClose={() => setSignOut(false)} />
-      <DemoPanel />
       <Toasts />
     </div>
   );

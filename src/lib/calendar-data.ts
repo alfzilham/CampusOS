@@ -1,5 +1,5 @@
 import { apiGetAllPages } from "./api";
-import type { EventKind, ScheduleEvent } from "./fixtures";
+import type { EventKind, ScheduleEvent } from "./types";
 
 export interface CalendarCourse {
   id: string;

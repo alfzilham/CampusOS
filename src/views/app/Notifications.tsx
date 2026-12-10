@@ -4,7 +4,7 @@ import { Bell, BellOff, CheckCheck, ClipboardCheck, ClipboardList, BookOpen } fr
 import { PageHeader, SkeletonList, ErrorState, EmptyState } from "../../components/ui/display";
 import { Button } from "../../components/ui/Button";
 import { Segmented } from "../../components/ui/forms";
-import { useDemo } from "../../lib/demo";
+import { useAppState } from "../../lib/app-state";
 import { dispatchNotificationsChanged } from "../../lib/notification-events";
 import { sameDay, shortDate, time } from "../../lib/format";
 
@@ -58,7 +58,7 @@ async function fetchInboxPage(page: number, unreadOnly: boolean, signal: AbortSi
 }
 
 export default function Notifications() {
-  const { toast } = useDemo();
+  const { toast } = useAppState();
   const nav = useNavigate();
   const [tab, setTab] = useState<"semua" | "belum">("semua");
   const [page, setPage] = useState(1);

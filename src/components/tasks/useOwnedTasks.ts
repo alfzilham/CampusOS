@@ -3,7 +3,7 @@ import { ApiRequestError } from "../../lib/api";
 import { fetchOwnedClasses, type ApiClassRecord } from "../../lib/classes-data";
 import { fetchOwnedTask, fetchOwnedTasks } from "../../lib/tasks-data";
 import type { StoredTask } from "../../lib/types";
-import { useDemo } from "../../lib/demo";
+import { useAppState } from "../../lib/app-state";
 
 interface TaskListSnapshot {
   key: string;
@@ -28,7 +28,7 @@ function errorMessage(error: unknown) {
 }
 
 export function useOwnedTasks() {
-  const { authReady, user } = useDemo();
+  const { authReady, user } = useAppState();
   const [version, setVersion] = useState(0);
   const [remote, setRemote] = useState<TaskListSnapshot>({ key: "", status: "error", tasks: [], classes: [], error: "" });
   const userId = user?.id;
@@ -68,7 +68,7 @@ export function useOwnedTasks() {
 }
 
 export function useOwnedTask(id: string) {
-  const { authReady, user } = useDemo();
+  const { authReady, user } = useAppState();
   const [version, setVersion] = useState(0);
   const [remote, setRemote] = useState<TaskSnapshot>({ key: "", status: "error", error: "" });
   const userId = user?.id;

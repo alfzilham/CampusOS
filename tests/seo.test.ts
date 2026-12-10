@@ -3,7 +3,8 @@ import robots from "../src/app/robots";
 import sitemap from "../src/app/sitemap";
 import { canonicalMetadata, siteMetadataBase, siteUrl } from "../src/lib/seo";
 import { docs } from "../src/lib/docs";
-import { releases } from "../src/lib/fixtures";
+import { readFileSync } from "node:fs";
+import { parseChangelog } from "../src/lib/changelog";
 
 describe("public SEO metadata", () => {
   it("uses the configured auth origin as the metadata base and resolves public URLs", () => {
@@ -25,7 +26,7 @@ describe("public SEO metadata", () => {
     expect(entries).toContain(siteUrl("/docs", base));
     expect(entries).toContain(siteUrl("/changelog", base));
     for (const doc of docs) expect(entries).toContain(siteUrl(`/docs/${encodeURIComponent(doc.slug)}`, base));
-    for (const release of releases) expect(entries).toContain(siteUrl(`/changelog/${encodeURIComponent(release.version)}`, base));
+    for (const entry of parseChangelog(readFileSync("CHANGELOG.md", "utf8"))) expect(entries).toContain(siteUrl(`/changelog/${encodeURIComponent(entry.slug)}`, base));
     expect(entries.some((url) => new URL(url).pathname.startsWith("/app") || new URL(url).pathname.startsWith("/api"))).toBe(false);
   });
 

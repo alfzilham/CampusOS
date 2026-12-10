@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useDemo } from "../../lib/demo";
+import { useAppState } from "../../lib/app-state";
 import { fetchOwnedClasses, fetchOwnedTerms, type ApiClassRecord, type ApiClassTerm } from "../../lib/classes-data";
 
 interface RemoteClasses {
@@ -10,7 +10,7 @@ interface RemoteClasses {
 }
 
 export function useOwnedClasses(archived: boolean) {
-  const { authReady, user } = useDemo();
+  const { authReady, user } = useAppState();
   const [version, setVersion] = useState(0);
   const [remote, setRemote] = useState<RemoteClasses>({ key: "", status: "error", classes: [], terms: [] });
   const userId = user?.id;

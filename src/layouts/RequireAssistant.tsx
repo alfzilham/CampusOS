@@ -1,12 +1,12 @@
 import { ShieldOff } from "lucide-react";
 import { Outlet } from "@/lib/router";
-import { useDemo } from "@/lib/demo";
+import { useAppState } from "@/lib/app-state";
 import { EmptyState } from "@/components/ui/display";
 import { ButtonLink } from "@/components/ui/Button";
 
 /** Role guard for lab-assistant routes (WORKFLOW §2: guard, not just a hidden menu). */
 export function RequireAssistant() {
-  const { user } = useDemo();
+  const { user } = useAppState();
   if (user?.role !== "student-assistant")
     return (
       <>

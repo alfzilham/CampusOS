@@ -1,7 +1,5 @@
 // Dates are always shown in id-ID, 24-hour, Asia/Jakarta (WIB), per PROMPT §7.
-// The prototype runs on a fixed demo clock so every state is reproducible (PROTOTYPE §3).
 export const TZ = "Asia/Jakarta";
-export const DEMO_NOW = new Date("2026-11-30T09:20:00+07:00"); // Senin, 30 November 2026, 09.20 WIB
 
 const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("id-ID", { timeZone: TZ, ...o });
 const fDay = fmt({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -35,7 +33,7 @@ export function weekStart(d: Date) {
 }
 
 /** "2 hari lagi", "3 jam lagi", "Terlambat 1 hari". */
-export function relative(due: Date, now = DEMO_NOW) {
+export function relative(due: Date, now = new Date()) {
   const ms = due.getTime() - now.getTime();
   const abs = Math.abs(ms);
   const h = Math.round(abs / 3_600_000);
@@ -43,7 +41,7 @@ export function relative(due: Date, now = DEMO_NOW) {
   return ms >= 0 ? `${unit} lagi` : `Terlambat ${unit}`;
 }
 
-export function greeting(d = DEMO_NOW) {
+export function greeting(d = new Date()) {
   const h = Number(time(d).slice(0, 2));
   return h < 11 ? "Selamat pagi" : h < 15 ? "Selamat siang" : h < 18 ? "Selamat sore" : "Selamat malam";
 }

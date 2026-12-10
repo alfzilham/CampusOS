@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Kebijakan Privasi", ...canonicalMeta
 export default function PrivacyPage() {
   return (
     <LegalPage title="Kebijakan Privasi" updated="9 Desember 2026">
-      <p>CampusOS adalah ruang akademik independen. Kebijakan ini menjelaskan data pribadi yang kami proses, untuk apa, berapa lama, dan hak Anda berdasarkan Undang-Undang No. 27 Tahun 2022 tentang Pelindungan Data Pribadi. Data pada mode demo bersifat fiktif. Dokumen ini adalah rancangan yang masih menunggu tinjauan hukum.</p>
+      <p>CampusOS adalah ruang akademik independen. Kebijakan ini menjelaskan data pribadi yang kami proses, untuk apa, berapa lama, dan hak Anda berdasarkan Undang-Undang No. 27 Tahun 2022 tentang Pelindungan Data Pribadi. Dokumen ini adalah rancangan yang masih menunggu tinjauan hukum.</p>
 
       <h2>Pengendali data</h2>
       <p>CampusOS dioperasikan oleh pemilik layanan sebagai pengendali data. Kontak privasi dan permintaan data: <a href="mailto:alfizilham@gmail.com">alfizilham@gmail.com</a>.</p>

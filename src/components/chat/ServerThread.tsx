@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Ban, Flag, MessagesSquare, Paperclip, Send, X } from "lucide-react";
 import { api, ApiError, formatBytes, openMediaFile, uploadMedia } from "../../lib/staff-api";
-import { useDemo } from "../../lib/demo";
+import { useAppState } from "../../lib/app-state";
 import { Alert, Avatar, EmptyState, SkeletonList } from "../ui/display";
 import { Button } from "../ui/Button";
 import { TextArea } from "../ui/forms";
@@ -23,7 +23,7 @@ function merge(current: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {
 }
 
 export function ServerThread({ conversation, mode, onChanged }: { conversation: ChatConversation; mode: "page" | "pane"; onChanged: () => void }) {
-  const { user, toast } = useDemo();
+  const { user, toast } = useAppState();
   const [messages, setMessages] = useState<ChatMessage[] | null>(null);
   const [loadError, setLoadError] = useState("");
   const [text, setText] = useState("");
@@ -180,7 +180,7 @@ export function ServerThread({ conversation, mode, onChanged }: { conversation: 
 }
 
 export function ReportDialog({ message, onClose }: { message: ChatMessage | null; onClose: () => void }) {
-  const { toast } = useDemo();
+  const { toast } = useAppState();
   const [reason, setReason] = useState<string>("spam");
   const [details, setDetails] = useState("");
   const [busy, setBusy] = useState(false);
