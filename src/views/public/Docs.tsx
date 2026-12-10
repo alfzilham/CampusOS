@@ -40,7 +40,7 @@ export default function Docs() {
           <p className="text-label font-semibold text-primary">Dokumentasi</p>
           <h1 className="mt-1 text-h1 font-bold md:text-[34px] md:leading-[42px]">Panduan memakai CampusOS</h1>
           <p className="mt-2 max-w-[62ch] text-body text-muted">
-            Cara memakai setiap fitur di prototipe, termasuk bagian yang masih simulasi. Bisa dibaca tanpa masuk.
+            Cara memakai setiap fitur CampusOS. Bisa dibaca tanpa masuk.
           </p>
         </header>
 

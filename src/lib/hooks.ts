@@ -35,7 +35,7 @@ export function useRouteMeta() {
 
 /** Sets document.title per page (WCAG 2.4.2). */
 export function useDocumentTitle(title: string) {
-  useEffect(() => { document.title = `${title} · CampusOS (prototipe)`; }, [title]);
+  useEffect(() => { document.title = `${title} · CampusOS`; }, [title]);
 }
 
 export function useMedia(q: string) {

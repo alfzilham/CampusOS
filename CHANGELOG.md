@@ -6,7 +6,11 @@ The repository contains tags `v1.0.0`–`v1.9.0`, while only `v1.0.0` has a publ
 
 ## [Unreleased]
 
+### Removed
+- Demo mode (`CAMPUSOS_DEMO_MODE`), fixture data, the demo panel and the simulated study-tools page.
+
 ### Added
+- Phase 7 launch preparation: class and schedule endpoints read the shared academic model; real student attendance with a camera QR link; real MyAcademic modules (KRS, KHS, student card, finance, academic calendar); demo mode, fixtures, the demo panel and feature gates removed; production user guide.
 - Phase 6 quality and security: enforced CSP, dependency audit gate and Dependabot, axe accessibility e2e with label-in-name fixes, client bundle budget and load-test tool, threat model, runbooks, incident response, backup and restore procedure, privacy retention policy (UU PDP) and updated privacy notice and terms, audit log retention job.
 - Phase 4 social and content: direct and class chat with polling and live stream, blocks, reports and moderator hide; media uploads with signed downloads and submission attachments; Jelajah catalog with join by code; chat retention job. New `chat` and `media` flags, OpenAPI Chat and Media tags, `RATE_LIMITED` error code.
 - Phase 3 role features: staff area for lecturers, assistants and admins; class, roster and announcement management; QR attendance screens with manual marks; lab assistants; assignments, submissions and grading; RPS, contract and guidance screens; admin user management, role approvals, audit viewer, academic calendar; CSV import with dry run; news CMS and moderation reports.

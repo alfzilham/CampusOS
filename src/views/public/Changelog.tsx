@@ -74,7 +74,7 @@ export default function Changelog({ entries }: { entries: ChangelogEntry[] }) {
         <div className="lg:sticky lg:top-20 lg:self-start">
           <p className="text-label font-semibold text-primary">Changelog</p>
           <h1 className="mt-1 text-h1 font-bold md:text-[34px] md:leading-[42px]">Catatan rilis</h1>
-          <p className="mt-2 text-body text-muted">Perubahan pada prototipe CampusOS per versi: yang ditambahkan, diubah, diperbaiki dan peningkatan aksesibilitas.</p>
+          <p className="mt-2 text-body text-muted">Perubahan CampusOS per versi: yang ditambahkan, diubah, diperbaiki dan peningkatan aksesibilitas.</p>
           <div className="mt-3"><SourceNote /></div>
           <div className="mt-6 hidden lg:block">{filters}</div>
         </div>

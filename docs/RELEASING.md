@@ -15,8 +15,13 @@ Android release signing and publication are a separate process. Do not publish a
 
 ## Launch checklist
 
+The 2.0.0 draft notes are in [RELEASE_NOTES_v2.0.0.md](RELEASE_NOTES_v2.0.0.md).
+
+- Staging soak: run the release candidate on Staging with migrations and real configuration for at least one week; watch errors, function duration and rate-limit hits.
+- Limited beta: invite one class (lecturer, assistant and students), collect issues through the support email, fix blockers.
+- Run the restore drill and the staging load test (BACKUP_RESTORE.md, PERFORMANCE.md).
 - Complete the Production environment setup and smoke checks in [Deployment](DEPLOYMENT.md).
-- Confirm the public Privacy and Terms pages and resolve the outstanding data retention, privacy contact, and account deletion policy decisions before inviting real users.
+- Have the Privacy and Terms drafts reviewed (PRIVACY_RETENTION.md lists the open items) before inviting real users.
 - Verify the first admin account is provisioned securely and can rotate its temporary password.
 - Confirm monitoring/alert ownership and a support contact before broad rollout.
 - Keep Preview isolated from real student data.
