@@ -141,9 +141,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const NewsScreen(),
             routes: [
               GoRoute(
-                path: ":articleId",
+                path: ":slug",
                 builder: (context, state) => NewsDetailScreen(
-                  articleId: state.pathParameters["articleId"]!,
+                  slug: state.pathParameters["slug"]!,
                 ),
               ),
             ],
