@@ -27,7 +27,7 @@ const helpFaqs = [
   ),
   HelpFaq(
     question: "Data apa saja yang disimpan?",
-    answer: "Preferensi tampilan disimpan di perangkat. Token sesi server berada di penyimpanan aman Android. Mode demo tidak memakai kata sandi.",
+    answer: "Preferensi tampilan disimpan di perangkat. Token sesi server berada di penyimpanan aman Android dan dihapus saat Anda keluar.",
   ),
 ];
 

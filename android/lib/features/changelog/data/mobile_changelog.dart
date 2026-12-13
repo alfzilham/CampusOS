@@ -36,7 +36,7 @@ const mobileChanges = [
   MobileChange(
     category: ChangeCategory.akses,
     title: "Tampilan mengikuti peran akun",
-    description: "Menu Asisten lab muncul untuk peran yang sesuai. Contoh demo menggunakan data fiktif dan diberi label.",
+    description: "Menu Asisten lab muncul untuk peran yang sesuai dan diperiksa ke server.",
   ),
   MobileChange(
     category: ChangeCategory.batasan,
