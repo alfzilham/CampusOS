@@ -9,12 +9,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text("Panduan memakai CampusOS"), findsOneWidget);
-    expect(find.text("Masuk dan mode demo"), findsOneWidget);
+    expect(find.text("Masuk ke CampusOS"), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), "penugasan");
     await tester.pumpAndSettle();
     expect(find.text("Fitur Asisten lab"), findsOneWidget);
-    expect(find.text("Masuk dan mode demo"), findsNothing);
+    expect(find.text("Masuk ke CampusOS"), findsNothing);
     await tester.tap(find.text("Fitur Asisten lab"));
     await tester.pumpAndSettle();
     expect(

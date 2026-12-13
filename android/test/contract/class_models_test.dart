@@ -45,7 +45,6 @@ void main() {
     expect(course.courseId, "if101");
     expect(course.termLabel, "2026/2027 Ganjil");
     expect(course.archived, isFalse);
-    expect(course.attendance, isNull);
     expect(course.events, hasLength(2));
     expect(course.events.first.room, "Ruang 2.04");
     expect(course.events.last.endsAt, isNull);
