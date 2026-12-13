@@ -409,7 +409,7 @@ paths:
     get:
       tags: [Identity]
       summary: Download a copy of the authenticated account's data
-      description: Returns a JSON attachment with the account, profile, preferences, tasks, notifications and schedule owned by the caller. The export is recorded in the audit log.
+      description: Returns a JSON attachment with the account, profile, preferences, tasks, notifications, schedule, academic records (enrollments, grades, attendance, submissions, finance), the caller's own messages and metadata of the caller's files. The export is recorded in the audit log.
       security:
         - CampusOSSession: []
         - OAuthBearer: [profile:read]

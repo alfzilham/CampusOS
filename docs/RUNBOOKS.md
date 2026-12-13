@@ -35,7 +35,7 @@ Uploads return 503 and downloads fail. Check the Supabase project status and the
 
 ## Erasure request (UU PDP)
 
-Verify the requester by their signed-in session or their campus email. Account deletion is self-service (30-day grace, then `npm run user:purge-deleted`). For an immediate erasure the owner runs the purge after the grace period is waived by setting the request date back in the database, then removes the storage prefix `media/<userId>/`. Reply within 3 x 24 hours acknowledging the request and complete it within 30 days. Record it in the privacy request log.
+Verify the requester by their signed-in session or their campus email. Account deletion is self-service (30-day grace, then `npm run user:purge-deleted`, which removes stored files before the rows). For an immediate erasure the owner runs the purge after the grace period is waived by setting the request date back in the database, then confirms the storage prefix `media/<userId>/` is empty. If storage is unavailable the purge keeps the account and exits non-zero; rerun it after fixing storage. Reply within 3 x 24 hours acknowledging the request and complete it within 30 days. Record it in the privacy request log.
 
 ## Scheduled jobs (until a scheduler exists)
 
