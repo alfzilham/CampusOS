@@ -40,9 +40,9 @@ async function checkClient() {
     where: { clientId: env.CAMPUSOS_MOBILE_CLIENT_ID },
     select: { clientId: true, scopes: true, redirectUris: true, tokenEndpointAuthMethod: true, applicationType: true, grantTypes: true, responseTypes: true, requirePKCE: true, disabled: true },
   });
-  const resource = await prisma.oauthResource.findUnique({ where: { identifier: resourceId }, select: { id: true } });
+  const resource = await prisma.oauthResource.findUnique({ where: { identifier: resourceId }, select: { identifier: true } });
   const link = resource ? await prisma.oauthClientResource.findUnique({
-    where: { clientId_resourceId: { clientId: env.CAMPUSOS_MOBILE_CLIENT_ID, resourceId: resource.id } },
+    where: { clientId_resourceId: { clientId: env.CAMPUSOS_MOBILE_CLIENT_ID, resourceId: resource.identifier } },
     select: { clientId: true },
   }) : null;
   const scopesMatch = client && [...client.scopes].sort().join("\n") === [...scopes].sort().join("\n");
