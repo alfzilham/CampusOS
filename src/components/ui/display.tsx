@@ -109,7 +109,7 @@ export function ErrorState({ title = "Data belum dapat dimuat", children, onRetr
       </div>
       <h2 className="text-h3 font-bold">{online ? title : "Anda sedang offline"}</h2>
       <p className="mt-1 max-w-[42ch] text-label text-muted">
-        {online ? children ?? "Sumber data contoh tidak merespons. Periksa koneksi lalu coba lagi." : "Hubungkan kembali perangkat ke internet, lalu coba lagi."}
+        {online ? children ?? "Server tidak merespons. Coba lagi sebentar lagi." : "Hubungkan kembali perangkat ke internet, lalu coba lagi."}
       </p>
       {onRetry && <Button variant="secondary" className="mt-5" icon={<RefreshCw aria-hidden className="size-4" />} onClick={onRetry}>Coba lagi</Button>}
     </div>
@@ -311,7 +311,7 @@ export function AttachmentRow({ name, kind, size, status, onRemove, onOpen, prog
           <button type="button" onClick={onOpen} className="block max-w-full truncate text-left text-label font-semibold text-ink hover:underline">{name}</button>
         ) : <p className="truncate text-label font-semibold">{name}</p>}
         <p className="text-caption text-muted">
-          {status === "uploading" ? `Mengunggah… ${progress ?? 0}%` : status === "failed" ? "Gagal diunggah (simulasi)" : status === "queued" ? "Menunggu koneksi" : [kind.toUpperCase(), size].filter(Boolean).join(" · ")}
+          {status === "uploading" ? `Mengunggah… ${progress ?? 0}%` : status === "failed" ? "Gagal diunggah" : status === "queued" ? "Menunggu koneksi" : [kind.toUpperCase(), size].filter(Boolean).join(" · ")}
         </p>
         {status === "uploading" && (
           <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-subtle" role="progressbar" aria-label={`Unggah ${name}`} aria-valuenow={progress ?? 0} aria-valuemin={0} aria-valuemax={100}>

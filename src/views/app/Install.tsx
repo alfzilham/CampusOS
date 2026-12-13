@@ -72,7 +72,7 @@ export default function Install() {
           <h2 className="mb-2 flex items-center gap-2 text-h3 font-bold"><WifiOff aria-hidden className="size-5 text-primary" />Offline</h2>
           <ul className="flex flex-col gap-1.5 text-label">
             <li className="flex gap-2"><CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />Halaman awal dan aset shell tertentu dapat dibuka dari cache; respons API dan data akun tidak disimpan offline.</li>
-            <li className="flex gap-2"><XCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />Fitur yang memerlukan data server perlu koneksi; data contoh tidak dipakai sebagai pengganti.</li>
+            <li className="flex gap-2"><XCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />Fitur yang memerlukan data akun perlu koneksi.</li>
             <li className="flex gap-2"><Info aria-hidden className="mt-0.5 size-4 shrink-0 text-info" />Tidak ada tindakan yang diantrekan otomatis.</li>
           </ul>
         </Card>

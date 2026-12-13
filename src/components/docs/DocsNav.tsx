@@ -11,8 +11,8 @@ export const categoryId = (c: string) => "kategori-" + c.toLowerCase().replace(/
 
 /** Status is icon + text (never colour alone). */
 export function DocStatus({ status }: { status: DocArticle["status"] }) {
-  if (status === "Tersedia di prototipe") return <Badge tone="success" icon={<CircleCheck aria-hidden className="size-3.5" />}>{status}</Badge>;
-  if (status === "Simulasi") return <Badge tone="info" icon={<FlaskConical aria-hidden className="size-3.5" />}>{status}</Badge>;
+  if (status === "Tersedia") return <Badge tone="success" icon={<CircleCheck aria-hidden className="size-3.5" />}>{status}</Badge>;
+  if (status === "Untuk dosen dan admin") return <Badge tone="info" icon={<FlaskConical aria-hidden className="size-3.5" />}>{status}</Badge>;
   return <Badge tone="neutral" icon={<CircleDashed aria-hidden className="size-3.5" />}>{status}</Badge>;
 }
 
