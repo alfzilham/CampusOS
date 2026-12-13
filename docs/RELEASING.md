@@ -3,6 +3,7 @@
 ## Web release
 
 1. Merge reviewed changes to `main`; verify the required **Web checks** pass.
+   - Release gate for migrations: if the PR adds `prisma/migrations`, the owner first confirms `npm run db:check` is clean against the target database and applies the migration (DEPLOYMENT.md section 9). A merge to `main` deploys immediately, so the schema must already be compatible.
 2. Update `CHANGELOG.md` under `Unreleased` with user-facing changes. Once a release is approved, move those notes into a dated `X.Y.Z` section and update the app version only when the product version is intentionally changed.
 3. Create an annotated SemVer tag (`vX.Y.Z`) on the reviewed commit and publish a GitHub Release using the matching changelog section. Do not create tags/releases as part of routine deployment preparation.
 4. Deploy through Vercel and follow [Deployment](DEPLOYMENT.md), including database migration and smoke checks.

@@ -114,6 +114,8 @@ Staging is the Vercel **Preview** environment backed by its own Neon branch (nev
 ## 9. Migration policy
 
 - Migrations are committed with the PR that needs them and are listed in the PR description. Agents never apply them to production; the owner runs `prisma migrate deploy`.
+- Before merging a PR that adds `prisma/migrations`, run `npm run db:check` with the target `DIRECT_URL` in the shell. It is read-only and exits non-zero when a committed migration is pending or a recorded migration failed. Because a merge to `main` deploys to Production, never merge the PR before the migration is applied to the target database (Production included). The check must never receive production credentials in CI; use a staging database in CI or run it manually.
+- Production migrations are run only by the owner, after a Neon branch snapshot, with `npm run db:migrate`; paste the `npx prisma migrate status` output (secrets removed) in the PR or issue.
 - Prefer additive, backward-compatible changes (new tables, nullable or defaulted columns) so the previous deployment keeps working during rollout. Destructive changes (drops, renames, type changes) use expand, migrate, contract across at least two releases.
 - Order: snapshot the production Neon branch, migrate staging and verify, migrate production, then promote the deployment.
 - Never edit a migration that has been applied anywhere; add a new one.
