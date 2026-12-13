@@ -299,7 +299,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), "https://campus.test/app/absensi#t=abc123");
     await tester.pump();
-    expect(find.text("Tautan QR dikenali. Check-in menunggu izin academic:write."), findsOneWidget);
+    expect(find.text("Tautan QR dikenali."), findsOneWidget);
 
     final checkIn = tester.widget<FilledButton>(find.byType(FilledButton));
     expect(checkIn.onPressed, isNull);

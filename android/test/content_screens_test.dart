@@ -131,8 +131,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text("Halo kelas"), findsOneWidget);
-    expect(find.text("Menunggu izin academic:write"), findsOneWidget);
-    expect(find.text("Kirim pesan"), findsOneWidget);
+    expect(find.textContaining("Masuk lagi untuk memperbarui izin"), findsOneWidget);
+    expect(find.text("Tulis pesan"), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
