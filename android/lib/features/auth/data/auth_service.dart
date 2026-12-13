@@ -109,7 +109,9 @@ class AuthService {
           _redirectUri,
           discoveryUrl: _discoveryUrl,
           refreshToken: refreshToken,
-          scopes: _scopes,
+          // Scope is intentionally omitted: the refresh token only carries the
+          // granted API scopes, so re-sending protocol scopes such as openid
+          // makes the server reject the refresh with invalid_scope.
           additionalParameters: {"resource": _resource},
         ),
       );
@@ -122,10 +124,23 @@ class AuthService {
         expiresAt: result.accessTokenExpirationDateTime,
       );
       return accessToken;
-    } catch (_) {
-      await _tokenStore.clear();
+    } catch (error) {
+      // Keep the refresh token on transient failures so a later attempt can
+      // succeed; only a rejected grant means the session is really over.
+      if (_isTerminalRefreshError(error)) await _tokenStore.clear();
       return null;
     }
+  }
+
+  static bool _isTerminalRefreshError(Object error) {
+    if (error is! FlutterAppAuthPlatformException) return false;
+    const terminal = {
+      "invalid_grant",
+      "invalid_client",
+      "invalid_scope",
+      "unauthorized_client",
+    };
+    return terminal.contains(error.platformErrorDetails.error);
   }
 
   Future<void> signOut() async {
