@@ -6,6 +6,7 @@ src/generated/prisma/
 .env*
 !.env.example
 CampusOS-assets.zip
+desktop.ini
 
 # Agents
 graphify-out/
