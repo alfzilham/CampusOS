@@ -6,7 +6,6 @@ import "package:intl/intl.dart";
 import "../../../core/config/campus_datetime.dart";
 import "../../../core/theme/campus_theme.dart";
 import "../../../core/widgets/async_panel.dart";
-import "../../auth/presentation/auth_controller.dart";
 import "../data/notification_providers.dart";
 import "../data/notification_repository.dart";
 import "../domain/campus_notification.dart";
@@ -29,7 +28,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final state = ref.watch(notificationPageProvider(query));
     final unreadCount = ref.watch(notificationUnreadCountProvider);
     final allCount = ref.watch(notificationAllCountProvider);
-    final isDemo = ref.watch(authControllerProvider).isDemo;
 
     return Scaffold(
       appBar: AppBar(
@@ -79,17 +77,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               ],
             ),
           ),
-          if (isDemo)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  "Contoh notifikasi · data fiktif",
-                  style: TextStyle(color: Theme.of(context).extension<CampusColors>()!.muted),
-                ),
-              ),
-            ),
           Expanded(
             child: state.when(
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -136,11 +123,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     if (!notification.read) {
       setState(() => _mutating = true);
       try {
-        if (ref.read(authControllerProvider).isDemo) {
-          ref.read(demoNotificationsProvider.notifier).markRead(notification.id);
-        } else {
-          await ref.read(notificationRepositoryProvider).markRead(notification.id, read: true);
-        }
+        await ref.read(notificationRepositoryProvider).markRead(notification.id, read: true);
         ref.invalidate(notificationPageProvider);
         ref.invalidate(notificationUnreadCountProvider);
         ref.invalidate(notificationAllCountProvider);
@@ -172,11 +155,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   Future<void> _markAllRead() async {
     setState(() => _mutating = true);
     try {
-      if (ref.read(authControllerProvider).isDemo) {
-        ref.read(demoNotificationsProvider.notifier).markAllRead();
-      } else {
-        await ref.read(notificationRepositoryProvider).markAllRead();
-      }
+      await ref.read(notificationRepositoryProvider).markAllRead();
       if (!mounted) return;
       setState(() {
         _page = 1;
