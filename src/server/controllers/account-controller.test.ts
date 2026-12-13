@@ -5,11 +5,11 @@ import { createAccountControllers } from "./account-controller";
 const actor = { id: "u1", role: "student" as const };
 function make(overrides: Record<string, unknown> = {}) {
   const repository = {
-    gatherExport: vi.fn().mockResolvedValue({ account: { id: "u1" }, profile: null, notificationPreferences: {}, tasks: [], notifications: [], schedule: { terms: [], courses: [], events: [] } }),
+    gatherExport: vi.fn().mockResolvedValue({ account: { id: "u1" }, profile: null, notificationPreferences: {}, tasks: [], notifications: [], schedule: { terms: [], courses: [], events: [] }, academics: { enrollments: [], grades: [], attendance: [], submissions: [], finance: [] }, messages: [], files: [] }),
     getDeletionRequestedAt: vi.fn().mockResolvedValue(null),
     setDeletionRequestedAt: vi.fn().mockResolvedValue(undefined),
     revokeAllSessions: vi.fn().mockResolvedValue(undefined),
-    findExpiredDeletionIds: vi.fn(), deleteUsers: vi.fn(),
+    findExpiredDeletionIds: vi.fn(), findOwnedFileKeys: vi.fn(), deleteUsers: vi.fn(),
   };
   const deps = { repository, audit: vi.fn().mockResolvedValue(undefined), getActor: vi.fn().mockResolvedValue(actor), assertMutationOrigin: vi.fn(), verifyPassword: vi.fn().mockResolvedValue(true), ...overrides };
   return { controllers: createAccountControllers(deps), deps, repository };

@@ -14,7 +14,12 @@ export interface AccountExportData {
   tasks: unknown[];
   notifications: unknown[];
   schedule: { terms: unknown[]; courses: unknown[]; events: unknown[] };
+  academics: { enrollments: unknown[]; grades: unknown[]; attendance: unknown[]; submissions: unknown[]; finance: unknown[] };
+  messages: unknown[];
+  files: unknown[];
 }
+
+export interface OwnedFileKey { userId: string; key: string }
 
 export interface AccountRepository {
   gatherExport(ownerId: string): Promise<AccountExportData | null>;
@@ -22,13 +27,26 @@ export interface AccountRepository {
   setDeletionRequestedAt(ownerId: string, value: Date | null): Promise<void>;
   revokeAllSessions(ownerId: string): Promise<void>;
   findExpiredDeletionIds(cutoff: Date): Promise<string[]>;
+  findOwnedFileKeys(userIds: string[]): Promise<OwnedFileKey[]>;
   deleteUsers(ids: string[]): Promise<number>;
+}
+
+export interface AccountStorage {
+  remove(key: string): Promise<void>;
 }
 
 export interface AccountDependencies {
   repository: AccountRepository;
   audit(event: AuditEventInput): Promise<void>;
+  /** Required to purge accounts that still have stored files. */
+  storage?: AccountStorage;
   now?: () => Date;
+}
+
+export interface PurgeResult {
+  purged: number;
+  /** Accounts left in place because a stored file could not be removed; rerun after fixing storage. */
+  failed: string[];
 }
 
 export interface DeletionStatus {
@@ -78,12 +96,36 @@ export async function cancelAccountDeletion(actor: AccountActor, deps: AccountDe
   return statusFor(null);
 }
 
-/** Operator/cron entry point. Audit rows keep only the pseudonymous user id. */
-export async function purgeDeletedAccounts(now: Date, deps: AccountDependencies): Promise<number> {
+/**
+ * Operator/cron entry point. Storage objects are removed before any row, per account:
+ * an account whose files cannot be removed is skipped (and audited) so the run can be retried.
+ * Audit rows keep only the pseudonymous user id.
+ */
+export async function purgeDeletedAccounts(now: Date, deps: AccountDependencies): Promise<PurgeResult> {
   const cutoff = new Date(now.getTime() - DELETION_GRACE_DAYS * 24 * 60 * 60 * 1000);
   const ids = await deps.repository.findExpiredDeletionIds(cutoff);
-  if (ids.length === 0) return 0;
-  const count = await deps.repository.deleteUsers(ids);
-  for (const id of ids) await deps.audit({ actor: null, action: "account.purged", targetType: "user", targetId: id });
-  return count;
+  if (ids.length === 0) return { purged: 0, failed: [] };
+
+  const files = await deps.repository.findOwnedFileKeys(ids);
+  const blocked = new Map<string, number>();
+  for (const file of files) {
+    if (!deps.storage) {
+      blocked.set(file.userId, (blocked.get(file.userId) ?? 0) + 1);
+      continue;
+    }
+    try {
+      await deps.storage.remove(file.key);
+    } catch {
+      blocked.set(file.userId, (blocked.get(file.userId) ?? 0) + 1);
+    }
+  }
+
+  const deletable = ids.filter((id) => !blocked.has(id));
+  let purged = 0;
+  if (deletable.length > 0) purged = await deps.repository.deleteUsers(deletable);
+  for (const id of deletable) await deps.audit({ actor: null, action: "account.purged", targetType: "user", targetId: id });
+  for (const [id, fileCount] of blocked) {
+    await deps.audit({ actor: null, action: "account.purge_failed", targetType: "user", targetId: id, metadata: { reason: "storage deletion failed", files: fileCount } });
+  }
+  return { purged, failed: [...blocked.keys()] };
 }
