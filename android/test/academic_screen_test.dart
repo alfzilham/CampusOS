@@ -2,7 +2,10 @@ import "package:campusos/core/theme/campus_theme.dart";
 import "package:campusos/core/widgets/async_panel.dart";
 import "package:campusos/features/academic/data/academic_repository.dart";
 import "package:campusos/features/academic/domain/academic_module.dart";
+import "package:campusos/features/academic/data/academic_records_repository.dart";
+import "package:campusos/features/academic/domain/academic_records.dart";
 import "package:campusos/features/academic/presentation/academic_screen.dart";
+import "package:campusos/features/home/domain/campus_models.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:go_router/go_router.dart";
@@ -18,8 +21,8 @@ void main() {
 
     await tester.tap(find.text("KRS terhubung"));
     await tester.pumpAndSettle();
-    expect(find.text("KRS terhubung · pintasan saja"), findsOneWidget);
-    expect(find.textContaining("integrasi resmi belum tersedia."), findsOneWidget);
+    expect(find.text("3 dari 24 SKS"), findsOneWidget);
+    expect(find.text("Pemrograman Dasar"), findsOneWidget);
     router.dispose();
   });
 
@@ -89,7 +92,43 @@ final _serverModule = AcademicModule(
 
 Widget _app(GoRouter router, {required AcademicRepository repository, ThemeData? theme}) =>
     ProviderScope(
-      overrides: [academicRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        academicRepositoryProvider.overrideWithValue(repository),
+        krsProvider.overrideWith(
+          (ref) async => Krs(
+            semesterId: "semester-2026-1",
+            totalSks: 3,
+            maxSks: 24,
+            enrollments: [
+              Enrollment(
+                id: "enrollment-1",
+                status: "enrolled",
+                enrolledAt: DateTime.utc(2026, 9, 1),
+                offering: ClassOfferingSummary(
+                  id: "offering-1",
+                  semesterId: "semester-2026-1",
+                  code: "IF101",
+                  title: "Pemrograman Dasar",
+                  section: "A",
+                  sks: 3,
+                  lecturerName: null,
+                  room: null,
+                  enrolledCount: 1,
+                  archived: false,
+                ),
+              ),
+            ],
+          ),
+        ),
+        currentProfileProvider.overrideWith(
+          (ref) async => const Profile(
+            id: "user-1",
+            name: "Mahasiswa Uji",
+            email: "uji@kampus.ac.id",
+            role: "student",
+          ),
+        ),
+      ],
       child: MaterialApp.router(
         theme: theme ?? CampusTheme.light(),
         locale: const Locale("id", "ID"),

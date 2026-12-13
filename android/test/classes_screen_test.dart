@@ -50,18 +50,6 @@ void main() {
     expect(find.text("Kelas diarsipkan"), findsOneWidget);
   });
 
-  testWidgets("attendance screen states that attendance is unavailable", (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(theme: CampusTheme.light(), home: const AttendanceScreen()),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text("Presensi belum tersedia di aplikasi"), findsOneWidget);
-    expect(find.textContaining("sistem resmi kampus"), findsOneWidget);
-  });
-
   testWidgets("class detail uses API events and shows no fabricated participants", (tester) async {
     await tester.pumpWidget(
       ProviderScope(

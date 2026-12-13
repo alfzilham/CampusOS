@@ -105,20 +105,6 @@ class ArchivedClassesScreen extends ConsumerWidget {
   }
 }
 
-class AttendanceScreen extends StatelessWidget {
-  const AttendanceScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text("Absensi")),
-    body: const _UnavailableNotice(
-      title: "Presensi belum tersedia di aplikasi",
-      body: "Ringkasan kehadiran dan check-in QR sedang disiapkan. Sampai fitur ini dirilis, gunakan sistem resmi kampus untuk presensi.",
-      icon: Icons.fact_check_outlined,
-    ),
-  );
-}
-
 class ClassDetailScreen extends ConsumerStatefulWidget {
   const ClassDetailScreen({super.key, required this.classId});
 
@@ -151,6 +137,23 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
             Text(course.title, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 4),
             Text(course.termLabel, style: TextStyle(color: muted)),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () => context.push("/app/rps/${course.id}"),
+                  icon: const Icon(Icons.description_outlined),
+                  label: const Text("RPS"),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => context.push("/app/kontrak-kuliah/${course.id}"),
+                  icon: const Icon(Icons.draw_outlined),
+                  label: const Text("Kontrak"),
+                ),
+              ],
+            ),
             if (course.archived) ...[
               const SizedBox(height: 12),
               const _NoticeCard(
