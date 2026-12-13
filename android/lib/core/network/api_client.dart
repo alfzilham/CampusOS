@@ -8,6 +8,7 @@ import "../../features/classes/domain/campus_class.dart";
 import "../../features/schedule/domain/schedule_models.dart";
 import "../../features/notifications/domain/campus_notification.dart";
 import "../../features/academic/domain/academic_module.dart";
+import "../../features/academic/domain/academic_records.dart";
 
 class ApiClient {
   ApiClient({required this._dio});
@@ -160,6 +161,116 @@ class ApiClient {
       await _dio.get<Object?>("/academic/modules/${Uri.encodeComponent(slug)}").orAppError(),
     ),
   );
+
+  Future<StudentCard> getStudentCard() async => StudentCard.fromJson(
+    _dataMap(await _dio.get<Object?>("/me/student-card").orAppError()),
+  );
+
+  Future<Krs> getKrs({String? semesterId}) async => Krs.fromJson(
+    _dataMap(
+      await _dio
+          .get<Object?>(
+            "/academic/enrollments",
+            queryParameters: {"semesterId": ?semesterId},
+          )
+          .orAppError(),
+    ),
+  );
+
+  Future<Khs> getKhs({String? semesterId}) async => Khs.fromJson(
+    _dataMap(
+      await _dio
+          .get<Object?>(
+            "/academic/grades",
+            queryParameters: {"semesterId": ?semesterId},
+          )
+          .orAppError(),
+    ),
+  );
+
+  Future<FinanceData> getFinance({int page = 1, int limit = 20, String? status}) async =>
+      FinanceData.fromJson(
+        _dataMap(
+          await _dio
+              .get<Object?>(
+                "/me/finance",
+                queryParameters: {
+                  "page": page,
+                  "limit": limit,
+                  "status": ?status,
+                },
+              )
+              .orAppError(),
+        ),
+      );
+
+  Future<RpsDocument?> getRps(String offeringId) async => _nullableData(
+    await _dio
+        .get<Object?>("/academic/offerings/${Uri.encodeComponent(offeringId)}/rps")
+        .orAppError(),
+    RpsDocument.fromJson,
+  );
+
+  Future<CourseContract?> getCourseContract(String offeringId) async => _nullableData(
+    await _dio
+        .get<Object?>("/academic/offerings/${Uri.encodeComponent(offeringId)}/contract")
+        .orAppError(),
+    CourseContract.fromJson,
+  );
+
+  Future<List<AcademicCalendarEvent>> getAcademicCalendar({
+    String? from,
+    String? to,
+    String? semesterId,
+  }) async {
+    final response = await _dio
+        .get<Object?>(
+          "/academic/calendar",
+          queryParameters: {
+            "from": ?from,
+            "to": ?to,
+            "semesterId": ?semesterId,
+          },
+        )
+        .orAppError();
+    return _dataList(response.data).map(AcademicCalendarEvent.fromJson).toList(growable: false);
+  }
+
+  Future<List<Consultation>> getConsultations() async {
+    final response = await _dio.get<Object?>("/academic/consultations").orAppError();
+    return _dataList(response.data).map(Consultation.fromJson).toList(growable: false);
+  }
+
+  Future<FinalProject?> getFinalProject() async => _nullableData(
+    await _dio.get<Object?>("/academic/final-project").orAppError(),
+    FinalProject.fromJson,
+  );
+
+  Future<List<AttendanceSummary>> getAttendance({String? offeringId}) async {
+    final response = await _dio
+        .get<Object?>(
+          "/academic/attendance",
+          queryParameters: {"offeringId": ?offeringId},
+        )
+        .orAppError();
+    return _dataList(response.data).map(AttendanceSummary.fromJson).toList(growable: false);
+  }
+
+  Future<CheckInResult> checkInAttendance(String token) async => CheckInResult.fromJson(
+    _dataMap(
+      await _dio
+          .post<Object?>("/academic/attendance/check-in", data: {"token": token})
+          .orAppError(),
+    ),
+  );
+
+  static T? _nullableData<T>(
+    Response<Object?> response,
+    T Function(Map<String, Object?>) parse,
+  ) {
+    final data = _data(response.data);
+    return data == null ? null : parse(_map(data));
+  }
 
   static Object? _data(Object? payload) {
     if (payload is! Map) throw const AppError("Respons server tidak sesuai kontrak API.");

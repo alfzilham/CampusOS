@@ -9,12 +9,14 @@ class AsyncPanel extends StatelessWidget {
     required this.body,
     required this.onRetry,
     this.offline = false,
+    this.rateLimited = false,
   });
 
   final String title;
   final String body;
   final VoidCallback onRetry;
   final bool offline;
+  final bool rateLimited;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +27,11 @@ class AsyncPanel extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              offline ? Icons.wifi_off_rounded : Icons.cloud_off_rounded,
+              rateLimited
+                  ? Icons.hourglass_empty_rounded
+                  : offline
+                  ? Icons.wifi_off_rounded
+                  : Icons.cloud_off_rounded,
               size: 36,
               color: Theme.of(context).colorScheme.primary,
             ),
