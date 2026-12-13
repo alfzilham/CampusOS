@@ -5,9 +5,8 @@ import "package:campusos/core/config/app_config.dart";
 List<String> check({
   String url = "https://therealcampusos.vercel.app",
   String id = "campusos-mobile",
-  bool demo = false,
   bool release = true,
-}) => AppConfig.validate(release: release, baseUrl: url, clientId: id, demo: demo);
+}) => AppConfig.validate(release: release, baseUrl: url, clientId: id);
 
 void main() {
   test("accepts the production configuration", () {
@@ -15,7 +14,7 @@ void main() {
   });
 
   test("debug builds are never blocked", () {
-    expect(check(url: "", id: "", demo: true, release: false), isEmpty);
+    expect(check(url: "", id: "", release: false), isEmpty);
   });
 
   test("release requires an API URL and client id", () {
@@ -35,10 +34,6 @@ void main() {
     ]) {
       expect(check(url: url), isNotEmpty, reason: url);
     }
-  });
-
-  test("release rejects demo mode", () {
-    expect(check(demo: true), hasLength(1));
   });
 
   test("messages never echo configuration values", () {

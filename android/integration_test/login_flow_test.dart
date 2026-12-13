@@ -1,5 +1,6 @@
 import "package:campusos/core/providers.dart";
 import "package:campusos/features/auth/data/auth_service.dart";
+import "package:campusos/features/auth/data/public_config.dart";
 import "package:campusos/features/home/data/home_repository.dart";
 import "package:campusos/features/home/domain/campus_models.dart";
 import "package:campusos/main.dart" as app;
@@ -88,6 +89,12 @@ Future<void> _pumpApp(WidgetTester tester, _FakeAuthService auth) async {
       overrides: [
         authServiceProvider.overrideWithValue(auth),
         homeDataProvider.overrideWith((ref) async => _homeData),
+        publicConfigProvider.overrideWith(
+          (ref) async => const PublicConfig(
+            signupEnabled: true,
+            allowedEmailDomains: ["ac.id"],
+          ),
+        ),
       ],
       child: const app.CampusOSApp(),
     ),

@@ -7,7 +7,7 @@ import "package:flutter_test/flutter_test.dart";
 void main() {
   test("server class repository reads all pages with the archived filter", () async {
     final api = _FakeClassApiClient();
-    final repository = ClassesRepository(isDemo: false, apiClient: api);
+    final repository = ClassesRepository(apiClient: api);
 
     final classes = await repository.load(archived: true);
 
@@ -16,17 +16,6 @@ void main() {
       (archived: true, page: 1, limit: 100),
       (archived: true, page: 2, limit: 100),
     ]);
-  });
-
-  test("demo repository never requests server data", () async {
-    final api = _FakeClassApiClient();
-    final repository = ClassesRepository(isDemo: true, apiClient: api);
-
-    final classes = await repository.load(archived: false);
-
-    expect(classes, isNotEmpty);
-    expect(classes.every((course) => !course.archived), isTrue);
-    expect(api.requests, isEmpty);
   });
 }
 

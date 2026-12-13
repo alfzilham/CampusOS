@@ -1,6 +1,5 @@
 import "package:campusos/core/errors/app_error.dart";
 import "package:campusos/core/theme/campus_theme.dart";
-import "package:campusos/features/auth/presentation/auth_controller.dart";
 import "package:campusos/features/notifications/data/notification_repository.dart";
 import "package:campusos/features/notifications/domain/campus_notification.dart";
 import "package:campusos/features/notifications/presentation/notifications_screen.dart";
@@ -9,49 +8,11 @@ import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 
 void main() {
-  testWidgets("demo inbox filters unread and marks all as read", (tester) async {
-    await tester.pumpWidget(_app(const NotificationsScreen(), demo: true));
-    await tester.pumpAndSettle();
-
-    expect(find.text("Tugas baru: Algoritma Dasar"), findsOneWidget);
-    expect(find.text("Contoh notifikasi · data fiktif"), findsOneWidget);
-    expect(find.text("Belum dibaca (2)"), findsOneWidget);
-
-    await tester.tap(find.text("Belum dibaca (2)"));
-    await tester.pumpAndSettle();
-    expect(find.text("Tugas baru: Algoritma Dasar"), findsOneWidget);
-    expect(find.text("Rekap presensi tersedia"), findsNothing);
-
-    await tester.tap(find.byTooltip("Tandai semua dibaca"));
-    await tester.pumpAndSettle();
-    expect(find.text("Belum dibaca (0)"), findsOneWidget);
-    expect(find.text("Semua notifikasi ditandai dibaca."), findsOneWidget);
-
-    await tester.tap(find.text("Belum dibaca (0)"));
-    await tester.pumpAndSettle();
-    expect(find.text("Semua sudah dibaca"), findsOneWidget);
-    expect(find.text("Lihat semua notifikasi"), findsOneWidget);
-  });
-
-  testWidgets("notification inbox text remains readable in light and dark themes", (tester) async {
-    for (final theme in [CampusTheme.light(), CampusTheme.dark()]) {
-      await tester.pumpWidget(_app(const NotificationsScreen(), demo: true, theme: theme));
-      await tester.pumpAndSettle();
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-    }
-  });
-
-  testWidgets("server inbox displays an empty state and supports mark all read", (tester) async {
+  testWidgets("inbox displays notifications and supports mark all read", (tester) async {
     final repository = _FakeNotificationRepository([
       _notification("server-1", read: false, href: null),
     ]);
-    await tester.pumpWidget(
-      _app(
-        const NotificationsScreen(),
-        demo: false,
-        repository: repository,
-      ),
-    );
+    await tester.pumpWidget(_app(const NotificationsScreen(), repository: repository));
     await tester.pumpAndSettle();
 
     expect(find.text("Server notification"), findsOneWidget);
@@ -61,13 +22,9 @@ void main() {
     expect(find.text("Belum dibaca (0)"), findsOneWidget);
   });
 
-  testWidgets("server inbox shows empty and offline error states", (tester) async {
+  testWidgets("inbox shows empty and offline error states", (tester) async {
     await tester.pumpWidget(
-      _app(
-        const NotificationsScreen(),
-        demo: false,
-        repository: _FakeNotificationRepository([]),
-      ),
+      _app(const NotificationsScreen(), repository: _FakeNotificationRepository([])),
     );
     await tester.pumpAndSettle();
     expect(find.text("Belum ada notifikasi"), findsOneWidget);
@@ -75,7 +32,6 @@ void main() {
     await tester.pumpWidget(
       _app(
         const NotificationsScreen(),
-        demo: false,
         repository: _FakeNotificationRepository([], failLoad: true),
       ),
     );
@@ -83,18 +39,32 @@ void main() {
     expect(find.text("Notifikasi belum dapat dimuat"), findsOneWidget);
     expect(find.text("Server sementara tidak tersedia."), findsOneWidget);
   });
+
+  testWidgets("notification inbox text remains readable in light and dark themes", (
+    tester,
+  ) async {
+    for (final theme in [CampusTheme.light(), CampusTheme.dark()]) {
+      await tester.pumpWidget(
+        _app(
+          const NotificationsScreen(),
+          repository: _FakeNotificationRepository([
+            _notification("server-1", read: false, href: null),
+          ]),
+          theme: theme,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+    }
+  });
 }
 
 Widget _app(
   Widget child, {
-  required bool demo,
-  NotificationRepository? repository,
+  required NotificationRepository repository,
   ThemeData? theme,
 }) => ProviderScope(
-  overrides: [
-    authControllerProvider.overrideWith(() => _FixedAuthController(demo: demo)),
-    if (repository != null) notificationRepositoryProvider.overrideWithValue(repository),
-  ],
+  overrides: [notificationRepositoryProvider.overrideWithValue(repository)],
   child: MaterialApp(
     theme: theme ?? CampusTheme.light(),
     locale: const Locale("id", "ID"),
@@ -115,15 +85,6 @@ CampusNotification _notification(String id, {required bool read, required String
       read: read,
       readAt: read ? DateTime.now().toUtc() : null,
     );
-
-class _FixedAuthController extends AuthController {
-  _FixedAuthController({required this.demo});
-
-  final bool demo;
-
-  @override
-  AuthState build() => AuthState(isAuthenticated: true, isDemo: demo);
-}
 
 class _FakeNotificationRepository implements NotificationRepository {
   _FakeNotificationRepository(this.items, {this.failLoad = false});

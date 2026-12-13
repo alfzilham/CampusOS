@@ -5,7 +5,6 @@ import "package:go_router/go_router.dart";
 import "../../../core/errors/app_error.dart";
 import "../../../core/theme/campus_theme.dart";
 import "../../../core/widgets/async_panel.dart";
-import "../../auth/presentation/auth_controller.dart";
 import "../data/academic_providers.dart";
 import "../domain/academic_module.dart";
 
@@ -14,7 +13,6 @@ class AcademicScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDemo = ref.watch(authControllerProvider).isDemo;
     final modules = ref.watch(academicModulesProvider);
     return Scaffold(
       appBar: AppBar(title: const Text("MyAcademic")),
@@ -29,7 +27,7 @@ class AcademicScreen extends ConsumerWidget {
         data: (items) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            _ModuleNotice(isDemo: isDemo),
+            const _ModuleNotice(),
             const SizedBox(height: 16),
             if (items.isEmpty)
               const EmptyPanel(
@@ -56,7 +54,6 @@ class AcademicModuleScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDemo = ref.watch(authControllerProvider).isDemo;
     final module = ref.watch(academicModuleProvider(slug));
     return Scaffold(
       appBar: AppBar(title: const Text("MyAcademic")),
@@ -87,7 +84,7 @@ class AcademicModuleScreen extends ConsumerWidget {
             : ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                 children: [
-                  _ModuleNotice(isDemo: isDemo),
+                  const _ModuleNotice(),
                   const SizedBox(height: 16),
                   Card(
                     child: Padding(
@@ -141,9 +138,7 @@ class AcademicModuleScreen extends ConsumerWidget {
 }
 
 class _ModuleNotice extends StatelessWidget {
-  const _ModuleNotice({required this.isDemo});
-
-  final bool isDemo;
+  const _ModuleNotice();
 
   @override
   Widget build(BuildContext context) => Container(
@@ -156,7 +151,7 @@ class _ModuleNotice extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(
-          isDemo ? Icons.visibility_outlined : Icons.info_outline,
+          Icons.info_outline,
           semanticLabel: "Informasi MyAcademic",
         ),
         const SizedBox(width: 8),

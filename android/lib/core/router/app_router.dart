@@ -241,35 +241,7 @@ class AppShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    body: Column(
-      children: [
-        if (ref.watch(authControllerProvider).isDemo)
-          SafeArea(
-            bottom: false,
-            child: Container(
-              margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFF3CE),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.visibility_outlined, size: 18, color: Color(0xFF694700)),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      "Mode demo · seluruh data bersifat fiktif",
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSecondary),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        Expanded(child: child),
-      ],
-    ),
+    body: child,
     bottomNavigationBar: NavigationBar(
       selectedIndex: _index,
       destinations: _destinations,
@@ -319,7 +291,6 @@ class MoreScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final auth = ref.watch(authControllerProvider);
     final assistant = ref
         .watch(assistantRoleProvider)
         .when(
@@ -335,14 +306,8 @@ class MoreScreen extends ConsumerWidget {
           Card(
             child: ListTile(
               leading: const CircleAvatar(child: Icon(Icons.person_outline)),
-              title: Text(
-                auth.isDemo && auth.demoRole == "assistant"
-                    ? "Asisten Demo"
-                    : auth.isDemo
-                    ? "Mahasiswa Demo"
-                    : "Akun CampusOS",
-              ),
-              subtitle: Text(auth.isDemo ? "Mode demo fiktif" : "Profil akademik"),
+              title: const Text("Akun CampusOS"),
+              subtitle: const Text("Profil akademik"),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push("/app/profil"),
             ),

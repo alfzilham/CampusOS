@@ -1,4 +1,3 @@
-import "package:dio/dio.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../core/errors/app_error.dart";
@@ -11,8 +10,8 @@ final academicRepositoryProvider = Provider<AcademicRepository>(
 );
 
 abstract interface class AcademicRepository {
-  Future<List<AcademicModule>> loadModules({required bool isDemo});
-  Future<AcademicModule?> loadModule({required String slug, required bool isDemo});
+  Future<List<AcademicModule>> loadModules();
+  Future<AcademicModule?> loadModule({required String slug});
 }
 
 class ApiAcademicRepository implements AcademicRepository {
@@ -21,8 +20,7 @@ class ApiAcademicRepository implements AcademicRepository {
   final ApiClient _apiClient;
 
   @override
-  Future<List<AcademicModule>> loadModules({required bool isDemo}) async {
-    if (isDemo) return List.unmodifiable(demoAcademicModules);
+  Future<List<AcademicModule>> loadModules() async {
     final modules = <AcademicModule>[];
     var currentPage = 1;
     late AcademicModulePage page;
@@ -35,15 +33,9 @@ class ApiAcademicRepository implements AcademicRepository {
   }
 
   @override
-  Future<AcademicModule?> loadModule({required String slug, required bool isDemo}) async {
-    if (isDemo) {
-      return demoAcademicModules.where((module) => module.slug == slug).firstOrNull;
-    }
+  Future<AcademicModule?> loadModule({required String slug}) async {
     try {
       return await _apiClient.getAcademicModule(slug);
-    } on DioException catch (error) {
-      if (error.response?.statusCode == 404) return null;
-      rethrow;
     } on AppError catch (error) {
       if (error.code == "NOT_FOUND") return null;
       rethrow;

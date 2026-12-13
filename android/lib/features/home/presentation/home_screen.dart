@@ -7,7 +7,6 @@ import "../../../core/providers.dart";
 import "../../../core/config/campus_datetime.dart";
 import "../../../core/theme/campus_theme.dart";
 import "../../../core/widgets/async_panel.dart";
-import "../../auth/presentation/auth_controller.dart";
 import "../data/home_repository.dart";
 import "../domain/campus_models.dart";
 
@@ -25,7 +24,7 @@ class HomeScreen extends ConsumerWidget {
         offline: true,
         onRetry: () => ref.invalidate(homeDataProvider),
       ),
-      data: (data) => _HomeContent(data: data, demo: ref.watch(authControllerProvider).isDemo),
+      data: (data) => _HomeContent(data: data),
     );
   }
 
@@ -39,10 +38,9 @@ class HomeScreen extends ConsumerWidget {
 }
 
 class _HomeContent extends ConsumerWidget {
-  const _HomeContent({required this.data, required this.demo});
+  const _HomeContent({required this.data});
 
   final HomeData data;
-  final bool demo;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -61,7 +59,6 @@ class _HomeContent extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
-          if (demo) const SizedBox(height: 8),
           Text(
             DateFormat("EEEE, d MMMM", "id_ID").format(now),
             style: TextStyle(color: colors.muted),

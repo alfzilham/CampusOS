@@ -1,7 +1,6 @@
 import "package:campusos/core/theme/campus_theme.dart";
 import "package:campusos/features/home/domain/campus_models.dart";
 import "package:campusos/features/schedule/data/schedule_providers.dart";
-import "package:campusos/features/schedule/data/schedule_repository.dart";
 import "package:campusos/features/schedule/domain/schedule_models.dart";
 import "package:campusos/features/schedule/presentation/calendar_screen.dart";
 import "package:campusos/features/schedule/presentation/schedule_screen.dart";
@@ -59,12 +58,38 @@ void main() {
     final emptyDate = List.generate(7, (index) => week.add(Duration(days: index))).firstWhere(
       (date) => date.weekday != today.weekday,
     );
+    final event = ScheduleEvent(
+      id: "event-1",
+      courseId: "course-1",
+      title: "Pemrograman Dasar",
+      kind: "kuliah",
+      startsAt: CampusDateTime.fromJakarta(
+        year: today.year,
+        month: today.month,
+        day: today.day,
+        hour: 10,
+      ),
+      endsAt: CampusDateTime.fromJakarta(
+        year: today.year,
+        month: today.month,
+        day: today.day,
+        hour: 11,
+      ),
+      room: "Ruang 204",
+      source: "CampusOS",
+      courseCode: "IF101",
+      section: "A",
+      sks: 3,
+    );
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           scheduleWeekEventsProvider.overrideWith(
-            (ref, date) => ScheduleRepository.demoWeekEvents(date.year, date.month, date.day),
+            (ref, date) =>
+                date.year == week.year && date.month == week.month && date.day == week.day
+                ? [event]
+                : const <ScheduleEvent>[],
           ),
         ],
         child: MaterialApp(

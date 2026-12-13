@@ -3,30 +3,14 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../data/auth_service.dart";
 
 class AuthState {
-  const AuthState({
-    this.isAuthenticated = false,
-    this.isDemo = false,
-    this.demoRole = "student",
-    this.isLoading = false,
-    this.error,
-  });
+  const AuthState({this.isAuthenticated = false, this.isLoading = false, this.error});
 
   final bool isAuthenticated;
-  final bool isDemo;
-  final String demoRole;
   final bool isLoading;
   final String? error;
 
-  AuthState copyWith({
-    bool? isAuthenticated,
-    bool? isDemo,
-    String? demoRole,
-    bool? isLoading,
-    String? error,
-  }) => AuthState(
+  AuthState copyWith({bool? isAuthenticated, bool? isLoading, String? error}) => AuthState(
     isAuthenticated: isAuthenticated ?? this.isAuthenticated,
-    isDemo: isDemo ?? this.isDemo,
-    demoRole: demoRole ?? this.demoRole,
     isLoading: isLoading ?? this.isLoading,
     error: error,
   );
@@ -53,14 +37,8 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
-  void enterDemo({bool assistant = false}) => state = AuthState(
-    isAuthenticated: true,
-    isDemo: true,
-    demoRole: assistant ? "assistant" : "student",
-  );
-
   Future<void> signOut() async {
-    if (!state.isDemo) await _authService.signOut();
+    await _authService.signOut();
     state = const AuthState();
   }
 }

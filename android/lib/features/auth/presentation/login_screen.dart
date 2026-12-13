@@ -1,8 +1,10 @@
 import "package:material_ui/material_ui.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:url_launcher/url_launcher.dart";
 
 import "../../../core/config/app_config.dart";
 import "../../../core/theme/campus_theme.dart";
+import "../data/public_config.dart";
 import "auth_controller.dart";
 
 class LoginScreen extends ConsumerWidget {
@@ -12,6 +14,7 @@ class LoginScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authControllerProvider);
     final controller = ref.read(authControllerProvider.notifier);
+    final publicConfig = ref.watch(publicConfigProvider).value;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -53,7 +56,7 @@ class LoginScreen extends ConsumerWidget {
                           Text("Akun CampusOS", style: Theme.of(context).textTheme.titleMedium),
                           const SizedBox(height: 8),
                           Text(
-                            "Kamu akan masuk dengan aman melalui browser. Akun perlu disiapkan oleh pengelola.",
+                            "Masuk dengan aman melalui browser. Pendaftaran dan pemulihan kata sandi dilakukan di situs web CampusOS.",
                             style: TextStyle(
                               color: Theme.of(context).extension<CampusColors>()!.muted,
                             ),
@@ -84,31 +87,34 @@ class LoginScreen extends ConsumerWidget {
                               auth.isLoading ? "Menghubungkan…" : "Masuk dengan CampusOS",
                             ),
                           ),
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                            onPressed: () => _openWeb("/lupa-kata-sandi"),
+                            icon: const Icon(Icons.password_rounded),
+                            label: const Text("Lupa kata sandi"),
+                          ),
+                          if (publicConfig != null && publicConfig.signupEnabled) ...[
+                            const SizedBox(height: 8),
+                            OutlinedButton.icon(
+                              onPressed: () => _openWeb("/daftar"),
+                              icon: const Icon(Icons.person_add_alt_1_rounded),
+                              label: const Text("Daftar akun baru"),
+                            ),
+                            if (publicConfig.allowedEmailDomains.isNotEmpty) ...[
+                              const SizedBox(height: 8),
+                              Text(
+                                "Pendaftaran memakai email kampus (${publicConfig.allowedEmailDomains.join(", ")}).",
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: Theme.of(context).extension<CampusColors>()!.muted,
+                                ),
+                              ),
+                            ],
+                          ],
                         ],
                       ),
                     ),
                   ),
-                  if (AppConfig.demoMode) ...[
-                    const SizedBox(height: 16),
-                    OutlinedButton.icon(
-                      onPressed: controller.enterDemo,
-                      icon: const Icon(Icons.visibility_outlined),
-                      label: const Text("Jelajahi demo fiktif"),
-                    ),
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      onPressed: () => controller.enterDemo(assistant: true),
-                      icon: const Icon(Icons.science_outlined),
-                      label: const Text("Jelajahi demo Asisten lab"),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      "Mode demo hanya memakai data contoh dan tidak mengirim tindakan akademik.",
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: Theme.of(context).extension<CampusColors>()!.muted),
-                    ),
-                  ],
                   const SizedBox(height: 24),
                   Text(
                     "CampusOS · ruang belajar terorganisasi",
@@ -125,3 +131,6 @@ class LoginScreen extends ConsumerWidget {
     );
   }
 }
+
+Future<void> _openWeb(String path) =>
+    launchUrl(Uri.parse("${AppConfig.apiBaseUrl}$path"), mode: LaunchMode.externalApplication);

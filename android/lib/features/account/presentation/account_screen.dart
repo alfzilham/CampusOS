@@ -59,7 +59,7 @@ class AccountScreen extends ConsumerWidget {
                 leading: Icon(Icons.key_outlined),
                 title: Text("Sesi CampusOS"),
                 subtitle: Text(
-                  "Token sesi disimpan di penyimpanan aman Android. Sesi demo bersifat lokal dan tidak memakai kata sandi.",
+                  "Token sesi disimpan di penyimpanan aman Android. Keluar dari aplikasi menghapus sesi di perangkat ini.",
                 ),
                 isThreeLine: true,
               ),

@@ -15,21 +15,24 @@ void main() {
   ]) {
     testWidgets("$name task status badges use the measured semantic colors", (tester) async {
       await initializeDateFormatting("id_ID");
-      final baseTask = CampusTask.demo.first;
-      final doneTask = CampusTask(
-        id: "demo-task-done",
-        courseId: baseTask.courseId,
-        title: "Tugas selesai",
-        instructions: baseTask.instructions,
-        category: baseTask.category,
-        points: baseTask.points,
-        postedAt: baseTask.postedAt,
-        dueAt: baseTask.dueAt,
-        status: "done",
-        allowLate: baseTask.allowLate,
-        source: baseTask.source,
+      CampusTask task(String id, String status) => CampusTask(
+        id: id,
+        courseId: "course-1",
+        title: "Tugas $status",
+        instructions: "Kerjakan soal.",
+        category: "Tugas",
+        points: 100,
+        postedAt: DateTime.utc(2026, 12, 1),
+        dueAt: DateTime.utc(2026, 12, 8),
+        status: status,
+        allowLate: false,
+        source: "CampusOS",
       );
-      final tasks = [...CampusTask.demo, doneTask];
+      final tasks = [
+        task("task-assigned", "assigned"),
+        task("task-missing", "not-submitted"),
+        task("task-done", "done"),
+      ];
       await tester.pumpWidget(
         ProviderScope(
           overrides: [

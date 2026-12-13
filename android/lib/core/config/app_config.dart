@@ -4,8 +4,8 @@ import "package:flutter/foundation.dart";
 ///
 /// Release builds must define `PROD_API_BASE_URL` (HTTPS) and `OAUTH_CLIENT_ID`.
 /// The older names `API_BASE_URL` and `CAMPUSOS_OAUTH_CLIENT_ID` still work for
-/// development. Release builds never fall back to the emulator URL and never
-/// enable demo mode; [validate] reports why a build is not release-ready.
+/// development. Release builds never fall back to the emulator URL;
+/// [validate] reports why a build is not release-ready.
 class AppConfig {
   const AppConfig._();
 
@@ -23,7 +23,6 @@ class AppConfig {
       ? ""
       : _emulatorApiBaseUrl;
   static const oauthClientId = _prodClientId != "" ? _prodClientId : _devClientId;
-  static const demoMode = bool.fromEnvironment("CAMPUSOS_DEMO_MODE", defaultValue: false);
   static const redirectUri = "com.campusos.app:/oauth2redirect";
   static const discoveryUrl = "$apiBaseUrl/api/v1/auth/.well-known/openid-configuration";
   static const resource = "$apiBaseUrl/api/v1";
@@ -34,7 +33,6 @@ class AppConfig {
     bool release = kReleaseMode,
     String baseUrl = apiBaseUrl,
     String clientId = oauthClientId,
-    bool demo = demoMode,
   }) {
     if (!release) return const [];
     final problems = <String>[];
@@ -46,7 +44,6 @@ class AppConfig {
       );
     }
     if (clientId.isEmpty) problems.add("OAUTH_CLIENT_ID belum diatur.");
-    if (demo) problems.add("Mode demo tidak boleh aktif pada build rilis.");
     return problems;
   }
 

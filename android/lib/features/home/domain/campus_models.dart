@@ -20,22 +20,6 @@ class Profile {
     username: json["username"] as String?,
     role: json["role"] as String,
   );
-
-  static const demo = Profile(
-    id: "demo-student",
-    name: "Mahasiswa Demo",
-    email: "mahasiswa.demo@example.test",
-    username: "2300000001",
-    role: "student",
-  );
-
-  static const demoAssistant = Profile(
-    id: "demo-assistant",
-    name: "Asisten Demo",
-    email: "asisten.demo@contoh.id",
-    username: "0000000002",
-    role: "assistant",
-  );
 }
 
 class CampusTask {
@@ -78,38 +62,6 @@ class CampusTask {
     allowLate: json["allowLate"] as bool,
     source: json["source"] as String,
   );
-
-  static List<CampusTask> get demo {
-    final now = DateTime.now();
-    return [
-      CampusTask(
-        id: "demo-task-1",
-        courseId: "demo-course-1",
-        title: "Rancangan algoritma pencarian",
-        instructions: "Susun langkah dan analisis kompleksitas algoritma pencarian.",
-        category: "Tugas individu",
-        points: 100,
-        postedAt: now.subtract(const Duration(days: 2)),
-        dueAt: now.add(const Duration(days: 1, hours: 4)),
-        status: "not-submitted",
-        allowLate: false,
-        source: "demo",
-      ),
-      CampusTask(
-        id: "demo-task-2",
-        courseId: "demo-course-2",
-        title: "Ringkasan sistem basis data",
-        instructions: "Ringkas konsep relasi dan normalisasi untuk diskusi kelas.",
-        category: "Ringkasan",
-        points: 50,
-        postedAt: now.subtract(const Duration(days: 4)),
-        dueAt: now.add(const Duration(days: 3)),
-        status: "assigned",
-        allowLate: true,
-        source: "demo",
-      ),
-    ];
-  }
 }
 
 class ScheduleEvent {

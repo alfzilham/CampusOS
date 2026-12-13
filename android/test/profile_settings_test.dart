@@ -2,6 +2,7 @@ import "package:campusos/features/update/data/update_service.dart";
 import "package:campusos/core/providers.dart";
 import "package:campusos/core/theme/campus_theme.dart";
 import "package:campusos/features/home/data/home_repository.dart";
+import "package:campusos/features/home/domain/campus_models.dart";
 import "package:campusos/features/profile/presentation/profile_screen.dart";
 import "package:campusos/features/settings/data/appearance_controller.dart";
 import "package:campusos/features/settings/presentation/settings_screen.dart";
@@ -25,14 +26,29 @@ void main() {
   testWidgets("profile displays identity from the authenticated profile provider", (tester) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [homeDataProvider.overrideWith((ref) => demoHomeData())],
+        overrides: [
+          homeDataProvider.overrideWith(
+            (ref) => const HomeData(
+              profile: Profile(
+                id: "user-1",
+                name: "Mahasiswa Uji",
+                email: "uji@kampus.ac.id",
+                username: "2300000001",
+                role: "student",
+              ),
+              tasks: [],
+              events: [],
+              scheduleAvailable: true,
+            ),
+          ),
+        ],
         child: MaterialApp(theme: CampusTheme.light(), home: const ProfileScreen()),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text("Mahasiswa Demo"), findsOneWidget);
-    expect(find.text("mahasiswa.demo@example.test"), findsOneWidget);
+    expect(find.text("Mahasiswa Uji"), findsOneWidget);
+    expect(find.text("uji@kampus.ac.id"), findsOneWidget);
     expect(find.text("2300000001"), findsOneWidget);
     expect(find.text("Mahasiswa"), findsOneWidget);
   });
