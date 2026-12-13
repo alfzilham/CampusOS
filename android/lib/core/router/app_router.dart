@@ -5,6 +5,8 @@ import "package:go_router/go_router.dart";
 import "../../features/auth/presentation/auth_controller.dart";
 import "../../features/auth/presentation/login_screen.dart";
 import "../../features/academic/presentation/academic_screen.dart";
+import "../../features/academic/presentation/attendance_screen.dart";
+import "../../features/academic/data/academic_records_repository.dart";
 import "../../features/learning_tools/presentation/study_tools_screen.dart";
 import "../../features/social/presentation/social_screen.dart";
 import "../../features/installation/presentation/install_screen.dart";
@@ -55,10 +57,27 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const ScheduleScreen(),
           ),
           GoRoute(path: "/app/kalender", builder: (context, state) => const CalendarScreen()),
-          GoRoute(path: "/app/rps", builder: (context, state) => const RpsScreen()),
+          GoRoute(
+            path: "/app/rps",
+            builder: (context, state) => const RpsScreen(),
+            routes: [
+              GoRoute(
+                path: ":offeringId",
+                builder: (context, state) =>
+                    RpsDetailScreen(offeringId: state.pathParameters["offeringId"]!),
+              ),
+            ],
+          ),
           GoRoute(
             path: "/app/kontrak-kuliah",
             builder: (context, state) => const ContractsScreen(),
+            routes: [
+              GoRoute(
+                path: ":offeringId",
+                builder: (context, state) =>
+                    ContractDetailScreen(offeringId: state.pathParameters["offeringId"]!),
+              ),
+            ],
           ),
           GoRoute(path: "/app/jelajah", builder: (context, state) => const ExploreScreen()),
           GoRoute(
@@ -312,6 +331,21 @@ class MoreScreen extends ConsumerWidget {
               onTap: () => context.push("/app/profil"),
             ),
           ),
+          if (ref.watch(currentProfileProvider).value?.role case final role?
+              when role == "lecturer" || role == "admin") ...[
+            const SizedBox(height: 8),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.computer_outlined),
+                title: const Text("Alat staf tersedia di web"),
+                subtitle: Text(
+                  role == "lecturer"
+                      ? "Kelola kelas, presensi dan penilaian di web CampusOS."
+                      : "Panel admin hanya tersedia di web CampusOS.",
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 20),
           Text("INFORMASI", style: Theme.of(context).textTheme.labelMedium),
           const SizedBox(height: 8),
