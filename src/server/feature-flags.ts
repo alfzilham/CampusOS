@@ -3,7 +3,7 @@
  * `CAMPUSOS_FLAGS` is a comma-separated list of enabled flags. Unset means: all off in production, all on elsewhere.
  * A flag that depends on missing infrastructure stays off even if listed, so a misconfiguration fails closed.
  */
-export const FEATURE_FLAGS = ["signup", "roleRequests", "chat", "media", "news", "explore"] as const;
+export const FEATURE_FLAGS = ["signup", "roleRequests", "chat", "media"] as const;
 export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
 
 export interface FlagEnvironment {

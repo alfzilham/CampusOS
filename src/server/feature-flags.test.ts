@@ -15,8 +15,8 @@ describe("feature flags", () => {
   });
 
   it("enable only listed flags, ignoring whitespace and unknown names", () => {
-    const env = { NODE_ENV: "production", CAMPUSOS_FLAGS: " news , bogus", ...email };
-    expect(isFlagEnabled("news", env)).toBe(true);
+    const env = { NODE_ENV: "production", CAMPUSOS_FLAGS: " media , bogus", ...storage };
+    expect(isFlagEnabled("media", env)).toBe(true);
     expect(isFlagEnabled("chat", env)).toBe(false);
   });
 
