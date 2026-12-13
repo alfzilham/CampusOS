@@ -9,6 +9,9 @@ import "../../features/schedule/domain/schedule_models.dart";
 import "../../features/notifications/domain/campus_notification.dart";
 import "../../features/academic/domain/academic_module.dart";
 import "../../features/academic/domain/academic_records.dart";
+import "../../features/chat/domain/chat_models.dart";
+import "../../features/media/domain/media_models.dart";
+import "../../features/news/domain/news_models.dart";
 
 class ApiClient {
   ApiClient({required this._dio});
@@ -270,6 +273,112 @@ class ApiClient {
   ) {
     final data = _data(response.data);
     return data == null ? null : parse(_map(data));
+  }
+
+  Future<List<NewsSummary>> getNews({
+    int page = 1,
+    int limit = 20,
+    String? category,
+    String? q,
+  }) async {
+    final response = await _dio
+        .get<Object?>(
+          "/news",
+          queryParameters: {
+            "page": page,
+            "limit": limit,
+            "category": ?category,
+            "q": ?q,
+          },
+        )
+        .orAppError();
+    return _dataList(response.data).map(NewsSummary.fromJson).toList(growable: false);
+  }
+
+  Future<NewsArticle> getNewsArticle(String slug) async => NewsArticle.fromJson(
+    _dataMap(
+      await _dio.get<Object?>("/news/${Uri.encodeComponent(slug)}").orAppError(),
+    ),
+  );
+
+  Future<List<Conversation>> getConversations() async {
+    final response = await _dio.get<Object?>("/chat/conversations").orAppError();
+    return _dataList(response.data).map(Conversation.fromJson).toList(growable: false);
+  }
+
+  Future<List<ChatMessage>> getChatMessages(
+    String conversationId, {
+    int? after,
+    int? before,
+    int limit = 50,
+  }) async {
+    final response = await _dio
+        .get<Object?>(
+          "/chat/conversations/${Uri.encodeComponent(conversationId)}/messages",
+          queryParameters: {
+            "after": ?after,
+            "before": ?before,
+            "limit": limit,
+          },
+        )
+        .orAppError();
+    return _dataList(response.data).map(ChatMessage.fromJson).toList(growable: false);
+  }
+
+  Future<List<ChatPerson>> getChatPeople({String? q, int limit = 20}) async {
+    final response = await _dio
+        .get<Object?>(
+          "/chat/people",
+          queryParameters: {"q": ?q, "limit": limit},
+        )
+        .orAppError();
+    return _dataList(response.data).map(ChatPerson.fromJson).toList(growable: false);
+  }
+
+  Future<List<MediaFile>> getMedia({
+    int page = 1,
+    int limit = 20,
+    String? purpose,
+    String? q,
+  }) async {
+    final response = await _dio
+        .get<Object?>(
+          "/media",
+          queryParameters: {
+            "page": page,
+            "limit": limit,
+            "purpose": ?purpose,
+            "q": ?q,
+          },
+        )
+        .orAppError();
+    return _dataList(response.data).map(MediaFile.fromJson).toList(growable: false);
+  }
+
+  Future<MediaDownload> getMediaUrl(String mediaId) async => MediaDownload.fromJson(
+    _dataMap(
+      await _dio.get<Object?>("/media/${Uri.encodeComponent(mediaId)}/url").orAppError(),
+    ),
+  );
+
+  Future<List<ClassOfferingSummary>> getOfferings({
+    int page = 1,
+    int limit = 20,
+    String? semesterId,
+    String? q,
+  }) async {
+    final response = await _dio
+        .get<Object?>(
+          "/academic/offerings",
+          queryParameters: {
+            "page": page,
+            "limit": limit,
+            "semesterId": ?semesterId,
+            "q": ?q,
+          },
+        )
+        .orAppError();
+    return _dataList(response.data).map(ClassOfferingSummary.fromJson).toList(growable: false);
   }
 
   static Object? _data(Object? payload) {
