@@ -381,6 +381,60 @@ class ApiClient {
     return _dataList(response.data).map(ClassOfferingSummary.fromJson).toList(growable: false);
   }
 
+  Future<ChatMessage> sendChatMessage(
+    String conversationId,
+    String body, {
+    String? attachmentId,
+  }) async => ChatMessage.fromJson(
+    _dataMap(
+      await _dio
+          .post<Object?>(
+            "/chat/conversations/${Uri.encodeComponent(conversationId)}/messages",
+            data: {"body": body, "attachmentId": ?attachmentId},
+          )
+          .orAppError(),
+    ),
+  );
+
+  Future<void> markChatRead(String conversationId, {int? upToSeq}) async {
+    await _dio
+        .post<Object?>(
+          "/chat/conversations/${Uri.encodeComponent(conversationId)}/read",
+          data: {"upToSeq": ?upToSeq},
+        )
+        .orAppError();
+  }
+
+  Future<MediaFile> uploadMedia({
+    required String filename,
+    required List<int> bytes,
+    required String contentType,
+    String purpose = "general",
+  }) async {
+    final form = FormData.fromMap({
+      "purpose": purpose,
+      "file": MultipartFile.fromBytes(
+        bytes,
+        filename: filename,
+        contentType: DioMediaType.parse(contentType),
+      ),
+    });
+    return MediaFile.fromJson(
+      _dataMap(await _dio.post<Object?>("/media", data: form).orAppError()),
+    );
+  }
+
+  Future<Enrollment> joinClass({String? joinCode, String? offeringId}) async => Enrollment.fromJson(
+    _dataMap(
+      await _dio
+          .post<Object?>(
+            "/academic/enrollments",
+            data: {"joinCode": ?joinCode, "offeringId": ?offeringId},
+          )
+          .orAppError(),
+    ),
+  );
+
   static Object? _data(Object? payload) {
     if (payload is! Map) throw const AppError("Respons server tidak sesuai kontrak API.");
     final error = payload["error"];
