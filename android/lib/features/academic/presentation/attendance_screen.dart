@@ -1,8 +1,10 @@
 import "package:material_ui/material_ui.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../../../core/errors/error_messages.dart";
 import "../../../core/theme/campus_theme.dart";
 import "../../../core/widgets/async_panel.dart";
+import "../../auth/presentation/auth_controller.dart";
 import "../data/academic_records_repository.dart";
 import "../domain/academic_records.dart";
 import "academic_async.dart";
@@ -16,7 +18,10 @@ class AttendanceScreen extends ConsumerStatefulWidget {
 
 class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
   final _tokenController = TextEditingController();
+  String? _token;
   String? _parseMessage;
+  String? _resultMessage;
+  bool _submitting = false;
 
   @override
   void dispose() {
@@ -27,15 +32,45 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
   void _parse(String raw) {
     final token = attendanceTokenFrom(raw);
     setState(() {
+      _token = token;
+      _resultMessage = null;
       _parseMessage = token == null
           ? "Tautan atau token QR tidak dikenali."
-          : "Tautan QR dikenali. Check-in menunggu izin academic:write.";
+          : "Tautan QR dikenali.";
     });
+  }
+
+  Future<void> _submit() async {
+    final token = _token;
+    if (token == null || _submitting) return;
+    setState(() {
+      _submitting = true;
+      _resultMessage = null;
+    });
+    try {
+      final result = await ref.read(attendanceCheckInProvider).submit(token);
+      if (!mounted) return;
+      setState(() {
+        _resultMessage = result.alreadyChecked
+            ? "Kehadiran Anda sudah tercatat sebelumnya."
+            : "Check-in berhasil. Kehadiran tercatat pada ${result.markedAt.toLocal()}.";
+        _tokenController.clear();
+        _token = null;
+        _parseMessage = null;
+      });
+      ref.invalidate(attendanceSummaryProvider);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _resultMessage = friendlyErrorMessage(error));
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final value = ref.watch(attendanceSummaryProvider);
+    final canWrite = canWriteAcademic(ref.watch(authControllerProvider));
     final muted = Theme.of(context).extension<CampusColors>()!.muted;
     return Scaffold(
       appBar: AppBar(title: const Text("Absensi")),
@@ -78,18 +113,38 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                       const SizedBox(height: 8),
                       Text(_parseMessage!, style: TextStyle(color: muted)),
                     ],
+                    if (_resultMessage != null) ...[
+                      const SizedBox(height: 8),
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(_resultMessage!),
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton.icon(
-                        onPressed: null,
-                        icon: const Icon(Icons.login_rounded),
-                        label: const Text("Check-in belum aktif"),
+                        onPressed: canWrite && _token != null && !_submitting ? _submit : null,
+                        icon: _submitting
+                            ? const SizedBox.square(
+                                dimension: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(Icons.login_rounded),
+                        label: Text(
+                          _submitting
+                              ? "Mengirim…"
+                              : canWrite
+                              ? "Check-in"
+                              : "Check-in belum aktif",
+                        ),
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      "Check-in memerlukan izin academic:write pada klien OAuth. Pengelola harus memperbarui klien sebelum tombol ini aktif.",
+                      canWrite
+                          ? "Kehadiran hanya tercatat jika sesi kelas sedang dibuka oleh dosen."
+                          : "Masuk lagi untuk memperbarui izin tindakan akademik (academic:write).",
                       style: TextStyle(color: muted),
                     ),
                   ],

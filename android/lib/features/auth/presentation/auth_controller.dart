@@ -73,6 +73,9 @@ class AuthController extends Notifier<AuthState> {
 
 final authControllerProvider = NotifierProvider<AuthController, AuthState>(AuthController.new);
 
+/// True when the session is authenticated and carries academic:write.
+bool canWriteAcademic(AuthState auth) => auth.isAuthenticated && !auth.missingWriteScope;
+
 /// Maps sign-in failures to short Indonesian messages. Raw exception text is
 /// never shown in the UI.
 String authErrorMessage(Object error) {

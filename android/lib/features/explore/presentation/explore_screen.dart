@@ -1,7 +1,10 @@
 import "package:material_ui/material_ui.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../../../core/errors/error_messages.dart";
 import "../../../core/theme/campus_theme.dart";
+import "../../academic/data/academic_records_repository.dart";
+import "../../auth/presentation/auth_controller.dart";
 import "../data/explore_repository.dart";
 
 class ExploreScreen extends ConsumerStatefulWidget {
@@ -21,9 +24,31 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     super.dispose();
   }
 
+  Future<void> _join() async {
+    final code = await showDialog<String>(
+      context: context,
+      builder: (_) => const _JoinDialog(),
+    );
+    if (code == null || code.isEmpty || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final enrollment = await ref.read(exploreRepositoryProvider).join(code);
+      ref.invalidate(exploreOfferingsProvider);
+      ref.invalidate(krsProvider);
+      messenger.showSnackBar(
+        SnackBar(content: Text("Berhasil bergabung ke ${enrollment.offering.title}.")),
+      );
+    } catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text("Belum dapat bergabung: ${friendlyErrorMessage(error)}")),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final value = ref.watch(exploreOfferingsProvider(_query));
+    final canWrite = canWriteAcademic(ref.watch(authControllerProvider));
     final muted = Theme.of(context).extension<CampusColors>()!.muted;
     return Scaffold(
       appBar: AppBar(title: const Text("Jelajah")),
@@ -118,9 +143,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                                   SizedBox(
                                     width: double.infinity,
                                     child: OutlinedButton.icon(
-                                      onPressed: null,
+                                      onPressed: canWrite ? _join : null,
                                       icon: const Icon(Icons.login_rounded),
-                                      label: const Text("Gabung belum aktif"),
+                                      label: Text(
+                                        canWrite ? "Gabung dengan kode" : "Gabung belum aktif",
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -137,4 +164,45 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       ),
     );
   }
+}
+
+class _JoinDialog extends StatefulWidget {
+  const _JoinDialog();
+
+  @override
+  State<_JoinDialog> createState() => _JoinDialogState();
+}
+
+class _JoinDialogState extends State<_JoinDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text("Gabung kelas"),
+    content: TextField(
+      controller: _controller,
+      autofocus: true,
+      textCapitalization: TextCapitalization.characters,
+      decoration: const InputDecoration(
+        labelText: "Kode kelas",
+        hintText: "Minta kode dari dosen",
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text("Batal"),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.pop(context, _controller.text.trim()),
+        child: const Text("Gabung"),
+      ),
+    ],
+  );
 }

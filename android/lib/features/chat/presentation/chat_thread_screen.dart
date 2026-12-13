@@ -4,10 +4,12 @@ import "package:material_ui/material_ui.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:intl/intl.dart";
 
+import "../../../core/errors/error_messages.dart";
 import "../../../core/theme/campus_theme.dart";
 import "../../../core/widgets/async_panel.dart";
 import "../../academic/data/academic_records_repository.dart";
 import "../../academic/presentation/academic_async.dart";
+import "../../auth/presentation/auth_controller.dart";
 import "../data/chat_repository.dart";
 import "../domain/chat_models.dart";
 
@@ -21,7 +23,10 @@ class ChatThreadScreen extends ConsumerStatefulWidget {
 }
 
 class _ChatThreadScreenState extends ConsumerState<ChatThreadScreen> {
+  final _composer = TextEditingController();
   Timer? _poll;
+  bool _sending = false;
+  bool _markedRead = false;
 
   @override
   void initState() {
@@ -35,14 +40,36 @@ class _ChatThreadScreenState extends ConsumerState<ChatThreadScreen> {
   @override
   void dispose() {
     _poll?.cancel();
+    _composer.dispose();
     super.dispose();
+  }
+
+  Future<void> _send() async {
+    final body = _composer.text.trim();
+    if (body.isEmpty || _sending) return;
+    setState(() => _sending = true);
+    try {
+      await ref.read(chatActionsProvider).send(widget.conversationId, body);
+      _composer.clear();
+      ref.invalidate(chatMessagesProvider(widget.conversationId));
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Pesan belum terkirim: ${friendlyErrorMessage(error)}")),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final value = ref.watch(chatMessagesProvider(widget.conversationId));
+    final canWrite = canWriteAcademic(ref.watch(authControllerProvider));
     final myId = ref.watch(currentProfileProvider).value?.id;
     final muted = Theme.of(context).extension<CampusColors>()!.muted;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text("Percakapan"),
@@ -67,16 +94,28 @@ class _ChatThreadScreenState extends ConsumerState<ChatThreadScreen> {
                 body: "Pesan pada percakapan ini akan muncul di sini.",
                 icon: Icons.chat_bubble_outline,
               ),
-              builder: (items) => ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                children: [
-                  for (final message in items)
-                    _MessageBubble(
-                      message: message,
-                      mine: myId != null && message.senderId == myId,
-                    ),
-                ],
-              ),
+              builder: (items) {
+                if (canWrite && !_markedRead && items.isNotEmpty) {
+                  _markedRead = true;
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (!mounted) return;
+                    ref
+                        .read(chatActionsProvider)
+                        .markRead(widget.conversationId, upToSeq: items.last.seq)
+                        .catchError((_) {});
+                  });
+                }
+                return ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  children: [
+                    for (final message in items)
+                      _MessageBubble(
+                        message: message,
+                        mine: myId != null && message.senderId == myId,
+                      ),
+                  ],
+                );
+              },
             ),
           ),
           SafeArea(
@@ -86,20 +125,42 @@ class _ChatThreadScreenState extends ConsumerState<ChatThreadScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  TextField(
-                    enabled: false,
-                    decoration: InputDecoration(
-                      labelText: "Kirim pesan",
-                      hintText: "Menunggu izin academic:write",
-                      prefixIcon: const Icon(Icons.edit_outlined),
-                      border: const OutlineInputBorder(),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _composer,
+                          enabled: canWrite && !_sending,
+                          minLines: 1,
+                          maxLines: 4,
+                          textInputAction: TextInputAction.newline,
+                          decoration: const InputDecoration(
+                            labelText: "Tulis pesan",
+                            prefixIcon: Icon(Icons.edit_outlined),
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton.filled(
+                        tooltip: "Kirim pesan",
+                        onPressed: canWrite && !_sending ? _send : null,
+                        icon: _sending
+                            ? const SizedBox.square(
+                                dimension: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(Icons.send_rounded),
+                      ),
+                    ],
+                  ),
+                  if (!canWrite) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      "Masuk lagi untuk memperbarui izin tindakan akademik (academic:write) sebelum mengirim pesan.",
+                      style: TextStyle(color: muted, fontSize: 12),
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    "Mengirim pesan dan menandai sudah dibaca memerlukan izin academic:write. Pengelola harus memperbarui klien OAuth sebelum tindakan ini aktif.",
-                    style: TextStyle(color: muted, fontSize: 12),
-                  ),
+                  ],
                 ],
               ),
             ),
