@@ -38,8 +38,8 @@ Anonymous visitor, student, assistant, lecturer, admin, mobile app (bearer token
 
 ## Backlog from this review
 
-1. Multi-factor authentication for staff and admin accounts.
+1. Multi-factor authentication for staff and admin accounts (proposal: [MFA_PROPOSAL.md](MFA_PROPOSAL.md)).
 2. CSP nonces to drop `'unsafe-inline'` from `script-src`.
 3. Scheduled jobs (purge, retention) on a scheduler instead of manual runs.
 4. Webhook handling for email bounces and complaints.
-5. Penetration test by a third party before the public launch.
+5. Penetration test by a third party before the public launch ([PENTEST_CHECKLIST.md](PENTEST_CHECKLIST.md)).

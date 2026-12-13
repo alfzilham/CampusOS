@@ -18,7 +18,7 @@ Android release signing and publication are a separate process. Do not publish a
 
 The 2.0.0 draft notes are in [RELEASE_NOTES_v2.0.0.md](RELEASE_NOTES_v2.0.0.md).
 
-- Staging soak: run the release candidate on Staging with migrations and real configuration for at least one week; watch errors, function duration and rate-limit hits.
+- Staging soak: run the release candidate on Staging with migrations and real configuration for at least one week; watch errors, function duration and rate-limit hits. Checklist: [STAGING_SOAK.md](STAGING_SOAK.md).
 - Limited beta: invite one class (lecturer, assistant and students), collect issues through the support email, fix blockers.
 - Run the restore drill and the staging load test (BACKUP_RESTORE.md, PERFORMANCE.md).
 - Complete the Production environment setup and smoke checks in [Deployment](DEPLOYMENT.md).
