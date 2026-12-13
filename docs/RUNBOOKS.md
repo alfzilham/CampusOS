@@ -10,7 +10,7 @@ Short procedures for operators. Never run migrations, seed or user-creation comm
 
 ## Switch a feature off quickly
 
-Remove the flag from `CAMPUSOS_FLAGS` (`signup`, `roleRequests`, `chat`, `media`, `news`, `explore`) in Vercel and redeploy. In production nothing is on unless listed.
+Remove the flag from `CAMPUSOS_FLAGS` (`signup`, `roleRequests`, `chat`, `media`) in Vercel and redeploy. In production nothing is on unless listed. News and Jelajah have no flag.
 
 ## Rotate a secret
 

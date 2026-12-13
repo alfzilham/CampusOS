@@ -6,7 +6,7 @@ This runbook prepares CampusOS for a controlled first production launch. It does
 
 1. Create a Neon project in AWS Singapore (`aws-ap-southeast-1`). Neon fixes the region at project creation; keep the application close to the database ([Neon regions](https://neon.com/docs/introduction/regions)).
 2. Create separate `production` and `preview` database branches. Use the production branch only for real accounts. Preview must contain synthetic data; do not copy real student records into it.
-3. Copy the pooled connection string for `DATABASE_URL` and the direct connection string for `DIRECT_URL`. The pooled hostname contains `-pooler` and is suitable for app requests; use the direct URL for Prisma migrations ([Neon connection pooling](https://neon.com/docs/connect/connection-pooling)). Each environment must use URLs for its own branch.
+3. Copy the pooled connection string for `DATABASE_URL` and the direct connection string for `DIRECT_URL`. The pooled hostname contains `-pooler` and is suitable for app requests; use the direct URL for Prisma migrations ([Neon connection pooling](https://neon.com/docs/connect/connection-pooling)). Each environment must use URLs for its own branch. Keep `sslmode=verify-full` in both URLs: it verifies the certificate and hostname, and `pg` warns on weaker SSL modes.
 4. Import this repository into Vercel with the repository root as the project root and the Next.js preset. Use Node.js 24.x. Keep `npm ci` as install command and `npm run build` as build command. The build validates production env, generates Prisma Client and builds Next.js; it does not run migrations.
 5. Set the Vercel Function region to `sin1` (Singapore, `ap-southeast-1`) to match Neon ([Vercel regions](https://vercel.com/docs/regions), [Function region configuration](https://vercel.com/docs/functions/configuring-functions/region)).
 
@@ -123,7 +123,7 @@ Staging is the Vercel **Preview** environment backed by its own Neon branch (nev
 
 ## 10. Feature flags
 
-`CAMPUSOS_FLAGS` controls real features that depend on owner setup or are still being built (`signup`, `roleRequests`, `chat`, `media`, `news`, `explore`). In production nothing is on until listed. A flag whose infrastructure is missing stays off even when listed: `signup` and `roleRequests` need Resend, `media` needs Supabase. Check flags in services with `isFlagEnabled` from `src/server/feature-flags.ts`.
+`CAMPUSOS_FLAGS` controls real features that depend on owner setup or are still being built (`signup`, `roleRequests`, `chat`, `media`). In production nothing is on until listed. A flag whose infrastructure is missing stays off even when listed: `signup` and `roleRequests` need Resend, `media` needs Supabase. News and Jelajah are always available and have no flag. Check flags in services with `isFlagEnabled` from `src/server/feature-flags.ts`.
 
 ## 11. Scheduled account purge
 
