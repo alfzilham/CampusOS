@@ -259,13 +259,62 @@ class AppShell extends ConsumerWidget {
   ];
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    body: child,
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: _index,
-      destinations: _destinations,
-      onDestinationSelected: (index) =>
-          context.go(["/app", "/app/jadwal", "/app/kelas", "/app/tugas", "/app/lainnya"][index]),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final auth = ref.watch(authControllerProvider);
+    return Scaffold(
+      body: Column(
+        children: [
+          if (auth.missingWriteScope)
+            _ScopeUpgradeBanner(
+              busy: auth.isLoading,
+              onReauthenticate: () => ref.read(authControllerProvider.notifier).reauthenticate(),
+            ),
+          Expanded(child: child),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        destinations: _destinations,
+        onDestinationSelected: (index) =>
+            context.go(["/app", "/app/jadwal", "/app/kelas", "/app/tugas", "/app/lainnya"][index]),
+      ),
+    );
+  }
+}
+
+class _ScopeUpgradeBanner extends StatelessWidget {
+  const _ScopeUpgradeBanner({required this.busy, required this.onReauthenticate});
+
+  final bool busy;
+  final VoidCallback onReauthenticate;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    bottom: false,
+    child: Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.lock_outline_rounded),
+          const SizedBox(width: 8),
+          const Expanded(
+            child: Text(
+              "Sesi Anda belum memiliki izin tindakan akademik. Masuk lagi untuk memperbaruinya.",
+            ),
+          ),
+          const SizedBox(width: 8),
+          TextButton(
+            onPressed: busy ? null : onReauthenticate,
+            child: Text(busy ? "Menghubungkan…" : "Masuk lagi"),
+          ),
+        ],
+      ),
     ),
   );
 }

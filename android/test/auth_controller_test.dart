@@ -15,6 +15,7 @@ class _FakeAuthService extends AuthService {
 
   final Object? failWith;
   bool signedIn = false;
+  bool writeScope = true;
 
   @override
   Future<void> signIn() async {
@@ -24,6 +25,9 @@ class _FakeAuthService extends AuthService {
 
   @override
   Future<String?> accessToken({bool forceRefresh = false}) async => signedIn ? "test-token" : null;
+
+  @override
+  Future<bool> hasScope(String scope) async => scope == "academic:write" && writeScope;
 
   @override
   Future<void> signOut() async {
@@ -95,5 +99,44 @@ void main() {
 
     expect(container.read(authControllerProvider).isAuthenticated, isTrue);
     expect(container.read(authControllerProvider).error, isNull);
+  });
+
+  test("an older session without academic:write asks for a fresh sign-in", () async {
+    final service = _FakeAuthService()
+      ..signedIn = true
+      ..writeScope = false;
+    final container = ProviderContainer(
+      overrides: [authServiceProvider.overrideWithValue(service)],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(authControllerProvider.notifier).restoreSession();
+
+    final state = container.read(authControllerProvider);
+    expect(state.isAuthenticated, isTrue);
+    expect(state.missingWriteScope, isTrue);
+  });
+
+  test("a session granted academic:write does not show the upgrade prompt", () async {
+    final service = _FakeAuthService()..signedIn = true;
+    final container = ProviderContainer(
+      overrides: [authServiceProvider.overrideWithValue(service)],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(authControllerProvider.notifier).restoreSession();
+
+    expect(container.read(authControllerProvider).missingWriteScope, isFalse);
+  });
+
+  test("signing in again clears the upgrade prompt", () async {
+    final container = ProviderContainer(
+      overrides: [authServiceProvider.overrideWithValue(_FakeAuthService())],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(authControllerProvider.notifier).signIn();
+
+    expect(container.read(authControllerProvider).missingWriteScope, isFalse);
   });
 }

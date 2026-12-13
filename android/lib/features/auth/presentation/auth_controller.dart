@@ -5,16 +5,32 @@ import "../../../core/errors/app_error.dart";
 import "../data/auth_service.dart";
 
 class AuthState {
-  const AuthState({this.isAuthenticated = false, this.isLoading = false, this.error});
+  const AuthState({
+    this.isAuthenticated = false,
+    this.isLoading = false,
+    this.error,
+    this.missingWriteScope = false,
+  });
 
   final bool isAuthenticated;
   final bool isLoading;
   final String? error;
 
-  AuthState copyWith({bool? isAuthenticated, bool? isLoading, String? error}) => AuthState(
+  /// The stored session predates the academic:write grant (or the server did
+  /// not grant it). The UI asks for a fresh sign-in instead of letting write
+  /// actions fail with 403.
+  final bool missingWriteScope;
+
+  AuthState copyWith({
+    bool? isAuthenticated,
+    bool? isLoading,
+    String? error,
+    bool? missingWriteScope,
+  }) => AuthState(
     isAuthenticated: isAuthenticated ?? this.isAuthenticated,
     isLoading: isLoading ?? this.isLoading,
     error: error,
+    missingWriteScope: missingWriteScope ?? this.missingWriteScope,
   );
 }
 
@@ -26,17 +42,27 @@ class AuthController extends Notifier<AuthState> {
 
   Future<void> restoreSession() async {
     final token = await _authService.accessToken();
-    state = AuthState(isAuthenticated: token != null);
+    final missing = token != null && !await _authService.hasScope("academic:write");
+    state = AuthState(isAuthenticated: token != null, missingWriteScope: missing);
   }
 
   Future<void> signIn() async {
     state = state.copyWith(isLoading: true, error: null);
     try {
       await _authService.signIn();
-      state = const AuthState(isAuthenticated: true);
+      final missing = !await _authService.hasScope("academic:write");
+      state = AuthState(isAuthenticated: true, missingWriteScope: missing);
     } catch (error) {
       state = AuthState(error: authErrorMessage(error));
     }
+  }
+
+  /// Ends the old session and starts a new authorization so the server can
+  /// grant the current scope set (academic:write).
+  Future<void> reauthenticate() async {
+    await _authService.signOut();
+    state = const AuthState();
+    await signIn();
   }
 
   Future<void> signOut() async {

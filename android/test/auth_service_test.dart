@@ -25,6 +25,7 @@ class _MemoryTokenStore extends TokenStore {
   String? refreshToken;
   String? idToken;
   DateTime? expiresAt;
+  Set<String>? scopes;
   int clearCount = 0;
 
   @override
@@ -37,6 +38,9 @@ class _MemoryTokenStore extends TokenStore {
   Future<String?> readIdToken() async => idToken;
 
   @override
+  Future<Set<String>?> readScopes() async => scopes;
+
+  @override
   Future<DateTime?> readExpiry() async => expiresAt;
 
   @override
@@ -45,11 +49,13 @@ class _MemoryTokenStore extends TokenStore {
     required DateTime? expiresAt,
     String? refreshToken,
     String? idToken,
+    Iterable<String>? scopes,
   }) async {
     this.accessToken = accessToken;
     if (refreshToken != null) this.refreshToken = refreshToken;
     if (idToken != null) this.idToken = idToken;
     if (expiresAt != null) this.expiresAt = expiresAt;
+    if (scopes != null) this.scopes = scopes.toSet();
   }
 
   @override
@@ -59,6 +65,7 @@ class _MemoryTokenStore extends TokenStore {
     refreshToken = null;
     idToken = null;
     expiresAt = null;
+    scopes = null;
   }
 }
 
@@ -110,8 +117,9 @@ void main() {
     );
   });
 
-  test("never requests academic:write until the OAuth client is re-provisioned", () {
-    expect(AuthService.oauthScopes, isNot(contains("academic:write")));
+  test("requests academic:write now that the OAuth client allows it", () {
+    expect(AuthService.oauthScopes, contains("academic:write"));
+    expect(AuthService.oauthScopes, containsAll(["openid", "profile", "offline_access"]));
   });
 
   test("sign-in authorizes with PKCE parameters and stores the tokens", () async {
@@ -123,7 +131,7 @@ void main() {
         expiresAt,
         "id-token",
         "Bearer",
-        null,
+        ["openid", "academic:read", "academic:write"],
         null,
         null,
       ),
@@ -137,13 +145,26 @@ void main() {
     expect(request.clientId, _clientId);
     expect(request.redirectUrl, _redirectUri);
     expect(request.discoveryUrl, _discoveryUrl);
-    expect(request.scopes, containsAll(["openid", "offline_access", "academic:read"]));
-    expect(request.scopes, isNot(contains("academic:write")));
+    expect(
+      request.scopes,
+      containsAll(["openid", "offline_access", "academic:read", "academic:write"]),
+    );
     expect(request.additionalParameters?["resource"], _resource);
     expect(tokenStore.accessToken, "access-token");
     expect(tokenStore.refreshToken, "refresh-token");
     expect(tokenStore.idToken, "id-token");
     expect(tokenStore.expiresAt, expiresAt);
+    expect(tokenStore.scopes, contains("academic:write"));
+    expect(await service.hasScope("academic:write"), isTrue);
+    expect(await service.hasScope("tasks:write"), isFalse);
+  });
+
+  test("a session without stored scopes reports the missing write scope", () async {
+    expect(await service.hasScope("academic:write"), isFalse);
+    tokenStore.scopes = {"openid", "academic:read"};
+    expect(await service.hasScope("academic:write"), isFalse);
+    tokenStore.scopes = {"openid", "academic:write"};
+    expect(await service.hasScope("academic:write"), isTrue);
   });
 
   test("sign-in refuses to start without a client id", () async {

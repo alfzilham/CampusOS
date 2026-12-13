@@ -23,6 +23,7 @@ class AuthService {
     "academic:read",
     "notifications:read",
     "notifications:write",
+    "academic:write",
   ];
 
   AuthService({
@@ -74,8 +75,14 @@ class AuthService {
       refreshToken: result.refreshToken,
       idToken: result.idToken,
       expiresAt: result.accessTokenExpirationDateTime,
+      scopes: result.scopes,
     );
   }
+
+  /// Whether the stored token was granted [scope]. Sessions created before
+  /// scopes were stored report false, so the UI can ask for a fresh sign-in.
+  Future<bool> hasScope(String scope) async =>
+      (await _tokenStore.readScopes())?.contains(scope) ?? false;
 
   Future<String?> accessToken({bool forceRefresh = false}) async {
     final token = await _tokenStore.readAccessToken();
@@ -122,6 +129,7 @@ class AuthService {
         refreshToken: result.refreshToken ?? refreshToken,
         idToken: result.idToken,
         expiresAt: result.accessTokenExpirationDateTime,
+        scopes: result.scopes,
       );
       return accessToken;
     } catch (error) {
