@@ -25,24 +25,45 @@ class AuthService {
     "notifications:write",
   ];
 
-  AuthService({required this._appAuth, required this._tokenStore});
+  AuthService({
+    required this._appAuth,
+    required this._tokenStore,
+    String? clientId,
+    String? redirectUri,
+    String? discoveryUrl,
+    String? resource,
+    List<String>? scopes,
+    Dio? revokeClient,
+  }) : _clientId = clientId ?? AppConfig.oauthClientId,
+       _redirectUri = redirectUri ?? AppConfig.redirectUri,
+       _discoveryUrl = discoveryUrl ?? AppConfig.discoveryUrl,
+       _resource = resource ?? AppConfig.resource,
+       _scopes = scopes ?? oauthScopes,
+       _revokeClient =
+           revokeClient ?? Dio(BaseOptions(contentType: Headers.formUrlEncodedContentType));
 
   final FlutterAppAuth _appAuth;
   final TokenStore _tokenStore;
+  final String _clientId;
+  final String _redirectUri;
+  final String _discoveryUrl;
+  final String _resource;
+  final List<String> _scopes;
+  final Dio _revokeClient;
   Future<String?>? _refreshing;
 
   Future<void> signIn() async {
-    if (AppConfig.oauthClientId.isEmpty) {
+    if (_clientId.isEmpty) {
       throw const AppError("ID klien OAuth belum diatur. Lihat android/README.md.");
     }
 
     final result = await _appAuth.authorizeAndExchangeCode(
       AuthorizationTokenRequest(
-        AppConfig.oauthClientId,
-        AppConfig.redirectUri,
-        discoveryUrl: AppConfig.discoveryUrl,
-        scopes: oauthScopes,
-        additionalParameters: const {"resource": AppConfig.resource},
+        _clientId,
+        _redirectUri,
+        discoveryUrl: _discoveryUrl,
+        scopes: _scopes,
+        additionalParameters: {"resource": _resource},
       ),
     );
 
@@ -67,7 +88,7 @@ class AuthService {
     if (!needsRefresh) return token;
 
     final refreshToken = await _tokenStore.readRefreshToken();
-    if (refreshToken == null || AppConfig.oauthClientId.isEmpty) {
+    if (refreshToken == null || _clientId.isEmpty) {
       await _tokenStore.clear();
       return null;
     }
@@ -84,12 +105,12 @@ class AuthService {
     try {
       final result = await _appAuth.token(
         TokenRequest(
-          AppConfig.oauthClientId,
-          AppConfig.redirectUri,
-          discoveryUrl: AppConfig.discoveryUrl,
+          _clientId,
+          _redirectUri,
+          discoveryUrl: _discoveryUrl,
           refreshToken: refreshToken,
-          scopes: oauthScopes,
-          additionalParameters: const {"resource": AppConfig.resource},
+          scopes: _scopes,
+          additionalParameters: {"resource": _resource},
         ),
       );
       final accessToken = result.accessToken;
@@ -109,16 +130,14 @@ class AuthService {
 
   Future<void> signOut() async {
     final refreshToken = await _tokenStore.readRefreshToken();
-    if (refreshToken != null && AppConfig.oauthClientId.isNotEmpty) {
+    if (refreshToken != null && _clientId.isNotEmpty) {
       try {
-        await Dio(
-          BaseOptions(contentType: Headers.formUrlEncodedContentType),
-        ).post<void>(
+        await _revokeClient.post<void>(
           "${AppConfig.apiBaseUrl}/api/v1/auth/oauth2/revoke",
           data: {
             "token": refreshToken,
             "token_type_hint": "refresh_token",
-            "client_id": AppConfig.oauthClientId,
+            "client_id": _clientId,
           },
         );
       } on DioException {
