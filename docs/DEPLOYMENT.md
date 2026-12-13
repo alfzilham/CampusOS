@@ -155,3 +155,15 @@ Download each template from the same page. Files are UTF-8 with a header row, at
 
 Messages older than 12 months (and their attachment files) are deleted by `npm run chat:purge-old` (`-- --dry-run` reports the count only). Run it weekly with the production `DIRECT_URL`, `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` set so files are removed from storage too; without storage variables the files are only marked deleted. Account deletion cascades to a person's messages, blocks and file records. `npm run user:purge-deleted` (section 11) removes that person's stored files from Supabase Storage before deleting the rows; it keeps and audits an account when a file cannot be removed and exits non-zero so it can be retried. Without Supabase variables, accounts that still have files are not purged. For an immediate erasure, run the purge after waiving the grace period and confirm the `media/<userId>/` prefix is empty.
 
+## 16. Production promotion workflow (proposal)
+
+Today every merge to `main` deploys directly to Production. That is how a deployment reached Production before its migrations were applied (#204). Proposed workflow for the owner to approve and configure in Vercel; the repository side is this documented proposal and the migration release gate in [RELEASING.md](RELEASING.md).
+
+1. **Require an explicit promotion.** In Vercel → Project → Settings → Git, either set the Production Branch to a dedicated `production` branch that is only fast-forwarded after smoke checks, or keep `main` and promote each deployment manually (Deployments → Promote to Production). Preview deployments per PR stay automatic. Merge to `main` then no longer changes what users see.
+2. **Preview database on a Neon branch.** Point Preview `DATABASE_URL` and `DIRECT_URL` at the long-lived Neon `staging` branch (already migrated, synthetic data only), never at the production branch.
+3. **Required Preview environment variables** (Settings → Environment Variables → Preview): `DATABASE_URL`, `DIRECT_URL`, `BETTER_AUTH_SECRET` (different from Production), and `BETTER_AUTH_URL` (the exact stable HTTPS Preview origin, because trusted origins are exact). Optional per feature: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CAMPUSOS_STORAGE_BUCKET` (separate bucket), `RESEND_API_KEY`, `CAMPUSOS_EMAIL_FROM`, `SENTRY_DSN`, `SENTRY_ENVIRONMENT=preview`, `CAMPUSOS_FLAGS=*`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+4. **Before promoting:** Web checks and E2E are green; `npm run db:check` is clean against Production (read-only, owner-run); every pending migration is applied (section 9); the smoke checks in section 5 pass on the Preview deployment.
+5. **Rollback:** Instant Rollback stays available (section 6).
+
+Vercel settings and environment variables are owner-only actions; agents document them and never change them.
+
