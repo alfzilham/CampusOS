@@ -39,6 +39,7 @@ class _MemoryTokenStore extends TokenStore {
     required DateTime? expiresAt,
     String? refreshToken,
     String? idToken,
+    Iterable<String>? scopes,
   }) async {
     this.accessToken = accessToken;
     this.refreshToken = refreshToken;
@@ -68,6 +69,9 @@ class _FakeAuthService extends AuthService {
   @override
   Future<String?> accessToken({bool forceRefresh = false}) async =>
       signedIn ? "test-access-token" : null;
+
+  @override
+  Future<bool> hasScope(String scope) async => true;
 
   @override
   Future<void> signOut() async {
