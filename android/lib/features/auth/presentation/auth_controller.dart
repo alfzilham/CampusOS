@@ -1,5 +1,7 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:flutter_appauth/flutter_appauth.dart";
 
+import "../../../core/errors/app_error.dart";
 import "../data/auth_service.dart";
 
 class AuthState {
@@ -33,7 +35,7 @@ class AuthController extends Notifier<AuthState> {
       await _authService.signIn();
       state = const AuthState(isAuthenticated: true);
     } catch (error) {
-      state = AuthState(error: error.toString());
+      state = AuthState(error: authErrorMessage(error));
     }
   }
 
@@ -44,3 +46,16 @@ class AuthController extends Notifier<AuthState> {
 }
 
 final authControllerProvider = NotifierProvider<AuthController, AuthState>(AuthController.new);
+
+/// Maps sign-in failures to short Indonesian messages. Raw exception text is
+/// never shown in the UI.
+String authErrorMessage(Object error) {
+  if (error is AppError) return error.message;
+  if (error is FlutterAppAuthUserCancelledException) {
+    return "Masuk dibatalkan. Silakan coba lagi.";
+  }
+  if (error is FlutterAppAuthPlatformException) {
+    return "Masuk belum dapat diselesaikan. Periksa koneksi lalu coba lagi.";
+  }
+  return "Masuk belum dapat diselesaikan. Coba lagi.";
+}
