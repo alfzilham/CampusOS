@@ -15,13 +15,9 @@ The app ID is `com.campusos.app`. It was selected because this repository does n
 
 ## Run locally
 
-Start the web app at the repository root with `npm run dev`, then launch an Android emulator. Emulator networking uses `http://10.0.2.2:3000` by default. For local demo data, run:
+Start the web app at the repository root with `npm run dev`, then launch an Android emulator. Emulator networking uses `http://10.0.2.2:3000` by default.
 
-```powershell
-flutter run --dart-define=CAMPUSOS_DEMO_MODE=true
-```
-
-Demo records are fictional and remain local to the app. For the API-backed flow, the Next.js app needs a migrated database, a provisioned account, and a provisioned mobile OAuth client. Set `CAMPUSOS_MOBILE_REDIRECT_URI=com.campusos.app:/oauth2redirect` in the web environment and run `npm run auth:provision-mobile` against that ready database. Then run:
+The API-backed flow needs a migrated database, a provisioned account, and a provisioned mobile OAuth client. Set `CAMPUSOS_MOBILE_REDIRECT_URI=com.campusos.app:/oauth2redirect` in the web environment and run `npm run auth:provision-mobile` against that ready database. Then run:
 
 ```powershell
 flutter run `
@@ -33,7 +29,7 @@ The OAuth flow uses the system browser, authorization code + PKCE, Bearer access
 
 ## Environments
 
-Release builds are configured with `PROD_API_BASE_URL` (HTTPS) and `OAUTH_CLIENT_ID`; a release build that lacks them, points at localhost/emulator/private hosts, or enables demo mode shows a safe configuration error instead of starting. Development still accepts `API_BASE_URL` and `CAMPUSOS_OAUTH_CLIENT_ID`, and `CAMPUSOS_DEMO_MODE` (debug/profile only). All are compile-time `--dart-define` values. Development defaults to the Android emulator host. Production builds must set an HTTPS API URL and the production public client ID. Do not enable demo mode in a production artifact.
+Release builds are configured with `PROD_API_BASE_URL` (HTTPS) and `OAUTH_CLIENT_ID`; a release build that lacks them or points at localhost/emulator/private hosts shows a safe configuration error instead of starting. Development still accepts `API_BASE_URL` and `CAMPUSOS_OAUTH_CLIENT_ID`. All are compile-time `--dart-define` values. Development defaults to the Android emulator host. Production builds must set an HTTPS API URL and the production public client ID.
 
 Cleartext traffic is allowed only in the Android debug source set, and only for `10.0.2.2`. The release manifest has no cleartext exception.
 
@@ -55,7 +51,7 @@ dart format .
 flutter analyze
 flutter test
 flutter build apk --debug
-flutter test integration_test/ -d <emulator-id> --dart-define=CAMPUSOS_DEMO_MODE=true
+flutter test integration_test/ -d <emulator-id>
 ```
 
 To install the debug APK on a running emulator use `flutter install`. Integration tests run against an Android emulator; `flutter test` covers unit, widget, and contract checks.
@@ -64,4 +60,16 @@ Small and large emulator captures for task, schedule, calendar, profile, and set
 
 ## Release signing
 
-Create an upload keystore outside version control and keep its passwords private. Add local values to an untracked `android/key.properties` file and wire a release signing config in `android/app/build.gradle.kts` before producing a release build. Do not commit `key.properties`, keystores, signing passwords, OAuth tokens, or production secrets. The generated release build currently uses no production signing configuration.
+The upload keystore lives outside version control; its passwords are private. Local values go in an untracked `android/key.properties` (the Android module's `android/key.properties` when the working directory is the Flutter project root). Never commit `key.properties`, keystores, signing passwords, OAuth tokens, or production secrets.
+
+Build a signed release from the repository root with:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1
+```
+
+The script runs analyze and tests, builds the APK with the production dart-defines, prints its SHA-256 and size, and verifies the signing certificate against the owner's fingerprint. It fails instead of falling back to the debug key.
+
+## Push notifications
+
+The client abstraction lives in `lib/core/push/push_service.dart`. Firebase code is not included yet: the owner must provide the Firebase configuration first, and the backend device-token endpoint is tracked in issue #277.
