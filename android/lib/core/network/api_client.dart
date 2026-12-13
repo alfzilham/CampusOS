@@ -14,10 +14,11 @@ class ApiClient {
 
   final Dio _dio;
 
-  Future<Profile> getProfile() async => Profile.fromJson(_dataMap(await _dio.get<Object?>("/me")));
+  Future<Profile> getProfile() async =>
+      Profile.fromJson(_dataMap(await _dio.get<Object?>("/me").orAppError()));
 
   Future<List<CampusTask>> getTasks({int limit = 20}) async {
-    final body = await _dio.get<Object?>("/tasks", queryParameters: {"limit": limit});
+    final body = await _dio.get<Object?>("/tasks", queryParameters: {"limit": limit}).orAppError();
     final data = _data(body.data);
     if (data is! List) throw const AppError("Format daftar tugas tidak sesuai kontrak API.");
     return data.map((item) => CampusTask.fromJson(_map(item))).toList(growable: false);
@@ -30,30 +31,37 @@ class ApiClient {
   }) async {
     final query = <String, Object?>{"page": page, "limit": limit};
     if (status case final String currentStatus) query["status"] = currentStatus;
-    final response = await _dio.get<Object?>(
-      "/tasks",
-      queryParameters: query,
-    );
+    final response = await _dio
+        .get<Object?>(
+          "/tasks",
+          queryParameters: query,
+        )
+        .orAppError();
     return _map(response.data);
   }
 
-  Future<CampusTask> getTask(String taskId) async =>
-      CampusTask.fromJson(_dataMap(await _dio.get<Object?>("/tasks/$taskId")));
+  Future<CampusTask> getTask(String taskId) async => CampusTask.fromJson(
+    _dataMap(await _dio.get<Object?>("/tasks/$taskId").orAppError()),
+  );
 
   Future<CampusClassPage> getClassPage({
     required bool archived,
     int page = 1,
     int limit = 100,
   }) async {
-    final response = await _dio.get<Object?>(
-      "/classes",
-      queryParameters: {"page": page, "limit": limit, "archived": archived},
-    );
+    final response = await _dio
+        .get<Object?>(
+          "/classes",
+          queryParameters: {"page": page, "limit": limit, "archived": archived},
+        )
+        .orAppError();
     return CampusClassPage.fromEnvelope(_map(response.data));
   }
 
   Future<CampusClass> getClass(String classId) async => CampusClass.fromJson(
-    _dataMap(await _dio.get<Object?>("/classes/${Uri.encodeComponent(classId)}")),
+    _dataMap(
+      await _dio.get<Object?>("/classes/${Uri.encodeComponent(classId)}").orAppError(),
+    ),
   );
 
   Future<List<ScheduleEvent>> getScheduleEvents({
@@ -62,23 +70,27 @@ class ApiClient {
     int page = 1,
     int limit = 100,
   }) async {
-    final response = await _dio.get<Object?>(
-      "/schedule/events",
-      queryParameters: {
-        "from": from.toUtc().toIso8601String(),
-        "to": to.toUtc().toIso8601String(),
-        "page": page,
-        "limit": limit,
-      },
-    );
+    final response = await _dio
+        .get<Object?>(
+          "/schedule/events",
+          queryParameters: {
+            "from": from.toUtc().toIso8601String(),
+            "to": to.toUtc().toIso8601String(),
+            "page": page,
+            "limit": limit,
+          },
+        )
+        .orAppError();
     return _dataList(response.data).map(ScheduleEvent.fromJson).toList(growable: false);
   }
 
   Future<List<ScheduleTerm>> getScheduleTerms({int page = 1, int limit = 100}) async {
-    final response = await _dio.get<Object?>(
-      "/schedule/terms",
-      queryParameters: {"page": page, "limit": limit},
-    );
+    final response = await _dio
+        .get<Object?>(
+          "/schedule/terms",
+          queryParameters: {"page": page, "limit": limit},
+        )
+        .orAppError();
     return _dataList(response.data).map(ScheduleTerm.fromJson).toList(growable: false);
   }
 
@@ -87,10 +99,12 @@ class ApiClient {
     int page = 1,
     int limit = 100,
   }) async {
-    final response = await _dio.get<Object?>(
-      "/schedule/courses",
-      queryParameters: {"termId": termId, "page": page, "limit": limit},
-    );
+    final response = await _dio
+        .get<Object?>(
+          "/schedule/courses",
+          queryParameters: {"termId": termId, "page": page, "limit": limit},
+        )
+        .orAppError();
     return _dataList(response.data).map(ScheduleCourse.fromJson).toList(growable: false);
   }
 
@@ -99,10 +113,12 @@ class ApiClient {
     required int limit,
     required bool unreadOnly,
   }) async {
-    final response = await _dio.get<Object?>(
-      "/notifications",
-      queryParameters: {"page": page, "limit": limit, "unreadOnly": unreadOnly},
-    );
+    final response = await _dio
+        .get<Object?>(
+          "/notifications",
+          queryParameters: {"page": page, "limit": limit, "unreadOnly": unreadOnly},
+        )
+        .orAppError();
     return _map(response.data);
   }
 
@@ -110,15 +126,17 @@ class ApiClient {
     String id, {
     required bool read,
   }) async {
-    final response = await _dio.patch<Object?>(
-      "/notifications/${Uri.encodeComponent(id)}",
-      data: {"read": read},
-    );
+    final response = await _dio
+        .patch<Object?>(
+          "/notifications/${Uri.encodeComponent(id)}",
+          data: {"read": read},
+        )
+        .orAppError();
     return NotificationReadState.fromJson(_map(_data(response.data)));
   }
 
   Future<int> markAllNotificationsRead() async {
-    final response = await _dio.post<Object?>("/notifications/read-all");
+    final response = await _dio.post<Object?>("/notifications/read-all").orAppError();
     final data = _map(_data(response.data));
     final updated = data["updated"];
     if (updated is! int || updated < 0) {
@@ -128,16 +146,18 @@ class ApiClient {
   }
 
   Future<AcademicModulePage> getAcademicModulePage({int page = 1, int limit = 100}) async {
-    final response = await _dio.get<Object?>(
-      "/academic/modules",
-      queryParameters: {"page": page, "limit": limit},
-    );
+    final response = await _dio
+        .get<Object?>(
+          "/academic/modules",
+          queryParameters: {"page": page, "limit": limit},
+        )
+        .orAppError();
     return AcademicModulePage.fromEnvelope(_map(response.data));
   }
 
   Future<AcademicModule> getAcademicModule(String slug) async => AcademicModule.fromJson(
     _dataMap(
-      await _dio.get<Object?>("/academic/modules/${Uri.encodeComponent(slug)}"),
+      await _dio.get<Object?>("/academic/modules/${Uri.encodeComponent(slug)}").orAppError(),
     ),
   );
 
@@ -210,4 +230,14 @@ Dio createCampusDio(AuthService authService) {
   );
   dio.interceptors.add(CampusAuthInterceptor(dio: dio, authService: authService));
   return dio;
+}
+
+extension _DioAppError<T> on Future<Response<T>> {
+  Future<Response<T>> orAppError() async {
+    try {
+      return await this;
+    } on DioException catch (error) {
+      throw AppError.fromDio(error);
+    }
+  }
 }
