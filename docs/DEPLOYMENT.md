@@ -127,7 +127,7 @@ Staging is the Vercel **Preview** environment backed by its own Neon branch (nev
 
 ## 11. Scheduled account purge
 
-Accounts marked for deletion are removed 30 days after the request. Until a scheduler is set up, the owner runs `npm run user:purge-deleted` (with the production `DIRECT_URL`, see section 3) at least weekly; `-- --dry-run` makes no changes. Run migration `20261209160000_account_deletion` before deploying this feature.
+Accounts marked for deletion are removed 30 days after the request. Until a scheduler is set up, the owner runs `npm run user:purge-deleted` (with the production `DIRECT_URL`, see section 3) at least weekly; `-- --dry-run` makes no changes. Run it with `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` set: stored files are removed before the rows, an account whose file cannot be removed is kept and audited as `account.purge_failed` so the run can be retried, and the command exits non-zero when that happens. Run migration `20261209160000_account_deletion` before deploying this feature.
 
 ## 12. Re-provision the mobile OAuth client after Phase 2
 
@@ -153,5 +153,5 @@ Download each template from the same page. Files are UTF-8 with a header row, at
 
 ## 15. Scheduled chat retention
 
-Messages older than 12 months (and their attachment files) are deleted by `npm run chat:purge-old` (`-- --dry-run` reports the count only). Run it weekly with the production `DIRECT_URL`, `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` set so files are removed from storage too; without storage variables the files are only marked deleted. Account deletion cascades to a person's messages, blocks and file records; their stored files are removed by the same job once their messages age out, so operators should also clear the bucket prefix `media/<userId>/` when honoring an erasure request immediately.
+Messages older than 12 months (and their attachment files) are deleted by `npm run chat:purge-old` (`-- --dry-run` reports the count only). Run it weekly with the production `DIRECT_URL`, `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` set so files are removed from storage too; without storage variables the files are only marked deleted. Account deletion cascades to a person's messages, blocks and file records. `npm run user:purge-deleted` (section 11) removes that person's stored files from Supabase Storage before deleting the rows; it keeps and audits an account when a file cannot be removed and exits non-zero so it can be retried. Without Supabase variables, accounts that still have files are not purged. For an immediate erasure, run the purge after waiving the grace period and confirm the `media/<userId>/` prefix is empty.
 
