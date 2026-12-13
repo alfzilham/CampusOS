@@ -183,7 +183,7 @@ void main() {
     final request = verify(() => appAuth.token(captureAny())).captured.single as TokenRequest;
     expect(request.clientId, _clientId);
     expect(request.refreshToken, "refresh-1");
-    expect(request.scopes, contains("academic:read"));
+    expect(request.scopes, isNull);
     expect(request.additionalParameters?["resource"], _resource);
     expect(tokenStore.accessToken, "new-token");
     expect(tokenStore.refreshToken, "refresh-2");
@@ -196,11 +196,30 @@ void main() {
     verifyNever(() => appAuth.token(any()));
   });
 
-  test("a failed refresh clears the session and returns null", () async {
+  test("a transient refresh failure keeps the session for a later retry", () async {
     tokenStore.accessToken = "old-token";
     tokenStore.refreshToken = "refresh-1";
     tokenStore.expiresAt = DateTime.now().subtract(const Duration(minutes: 1));
-    when(() => appAuth.token(any())).thenThrow(Exception("invalid_grant"));
+    when(() => appAuth.token(any())).thenThrow(Exception("network"));
+
+    expect(await service.accessToken(), isNull);
+    expect(tokenStore.clearCount, 0);
+    expect(tokenStore.refreshToken, "refresh-1");
+  });
+
+  test("a rejected refresh grant clears the session", () async {
+    tokenStore.accessToken = "old-token";
+    tokenStore.refreshToken = "refresh-1";
+    tokenStore.expiresAt = DateTime.now().subtract(const Duration(minutes: 1));
+    when(() => appAuth.token(any())).thenThrow(
+      FlutterAppAuthPlatformException(
+        code: "1",
+        platformErrorDetails: FlutterAppAuthPlatformErrorDetails(
+          error: "invalid_grant",
+          errorDescription: "invalid refresh token",
+        ),
+      ),
+    );
 
     expect(await service.accessToken(), isNull);
     expect(tokenStore.clearCount, 1);
