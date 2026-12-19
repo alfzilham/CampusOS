@@ -78,12 +78,6 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
         value: value,
         onRetry: () => ref.invalidate(attendanceSummaryProvider),
         errorTitle: "Ringkasan presensi belum dapat dimuat",
-        isEmpty: (items) => items.isEmpty,
-        empty: const EmptyPanel(
-          title: "Belum ada ringkasan presensi",
-          body: "Kehadiran per kelas akan muncul setelah kelas berjalan.",
-          icon: Icons.fact_check_outlined,
-        ),
         builder: (items) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
@@ -152,10 +146,17 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            for (final summary in items) ...[
-              _SummaryCard(summary: summary),
-              const SizedBox(height: 8),
-            ],
+            if (items.isEmpty)
+              const EmptyPanel(
+                title: "Belum ada ringkasan presensi",
+                body: "Kehadiran per kelas akan muncul setelah kelas berjalan.",
+                icon: Icons.fact_check_outlined,
+              )
+            else
+              for (final summary in items) ...[
+                _SummaryCard(summary: summary),
+                const SizedBox(height: 8),
+              ],
           ],
         ),
       ),
