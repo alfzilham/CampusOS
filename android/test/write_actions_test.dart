@@ -236,6 +236,19 @@ void main() {
     expect(find.textContaining("Masuk lagi"), findsOneWidget);
   });
 
+  testWidgets("attendance keeps the check-in card visible without history", (tester) async {
+    await tester.pumpWidget(
+      _app(const AttendanceScreen(), [
+        attendanceSummaryProvider.overrideWith((ref) async => []),
+      ]),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text("Check-in QR"), findsOneWidget);
+    expect(find.text("Belum ada ringkasan presensi"), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+  });
+
   testWidgets("chat sends a message and marks the conversation read", (tester) async {
     final actions = _FakeChatActions();
     await tester.pumpWidget(
