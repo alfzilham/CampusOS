@@ -43,6 +43,8 @@ Use concise imperative subjects, optionally scoped, such as `fix(schedule): hand
   Co-authored-by: Codex <noreply@openai.com>
 - Every commit made by Claude Code must end with this trailer:
   Co-authored-by: Claude <noreply@anthropic.com>
+- Every commit made by Opencode must end with exactly this trailer, and no other Co-authored-by trailer for any model or tool:
+  Co-authored-by: Opencode <noreply@opencode.ai>
 
 ## GitHub Authentication
 
