@@ -17,7 +17,7 @@ npm run db:migrate
 npm run dev
 ```
 
-Open http://localhost:3000. Register with an ac.id email (verification emails go to the server log locally), or create accounts with the trusted CLI commands in [Authentication](docs/AUTHENTICATION.md). `npm run db:seed` adds fictional classes for one student and needs `CAMPUSOS_ALLOW_SEED=true` plus `CAMPUSOS_SEED_USER_ID`; it refuses Vercel Production. Deployment and operations: [DEPLOYMENT](docs/DEPLOYMENT.md), [RUNBOOKS](docs/RUNBOOKS.md).
+Open http://localhost:3000. Register with an ac.id email (verification emails go to the server log locally), or create accounts with the trusted CLI commands in [Authentication](docs/ARCHITECTURE.md#authentication-and-session-settings). `npm run db:seed` adds fictional classes for one student and needs `CAMPUSOS_ALLOW_SEED=true` plus `CAMPUSOS_SEED_USER_ID`; it refuses Vercel Production. Deployment and operations: [WORKFLOW](docs/WORKFLOW.md#deployment-runbook) (deployment, runbooks, releasing); project status and how to resume: [CHECKPOINT](docs/CHECKPOINT.md).
 
 Production build:
 
