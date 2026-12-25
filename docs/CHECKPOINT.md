@@ -28,7 +28,7 @@ Kept in the owner's local archive folder `_Archive/CampusOS` (with `SHA256SUMS.t
 - `graphify-out/graph.json`, `graphify-out/GRAPH_REPORT.md`, `graphify-out/manifest.json` (regenerable with `graphify update .`)
 - `skills-list.txt` (names of installed agent skills; the skills themselves are regenerable)
 - `stash-patches/stash-0.patch` to `stash-9.patch` and `stash-list.txt` (the 10 local git stashes, kept as patches)
-- `git/local-only-branches.bundle` (four branches that were never pushed; they are also pushed to GitHub as same-named branches)
+- `git/local-only-branches.bundle` (three `codex/mobile-*` branches that were never pushed; they are now on GitHub under the same names. A fourth local branch was only ahead by a merge commit that is already in `main`)
 
 The Android release keystore (`campusos-release.jks`, alias `campusos`) lives outside the project folder on the owner's machine, with a second copy in the owner's Documents folder. It signs the Android app. **Never regenerate or replace it**; a different key breaks updates for installed apps. Its passwords are only in `key.properties`/the owner's password manager.
 
