@@ -2,7 +2,7 @@ import type { AppRole } from "../rbac";
 import { AppError } from "./app-error";
 import type { AuditEventInput } from "./audit-service";
 
-/** Deleted accounts are purged 30 days after the request (docs/PRODUCTION_PLAN.md). */
+/** Deleted accounts are purged 30 days after the request (docs/PRD.md). */
 export const DELETION_GRACE_DAYS = 30;
 
 export interface AccountActor { id: string; role: AppRole }

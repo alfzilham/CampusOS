@@ -1,8 +1,10 @@
 # SPEC — CampusOS
 
-Spesifikasi ini membedakan implementasi prototipe, fondasi backend, dan migrasi modul. Mode demo memakai data fixture; server mode memakai API untuk resource yang sudah dimigrasikan. Tidak ada klaim data resmi.
+Kontrak API ada di [openapi.yaml](openapi.yaml) (sumber kebenaran; dijaga `tests/openapi-contract.test.ts`). Dokumen ini memuat perilaku modul, izin peran, dan riwayat migrasi.
 
-## Perilaku per modul
+> **Status (2026-12-26).** Tabel "Perilaku per modul", "Status migrasi" dan "Status mobile Android" di bawah ditulis saat proyek masih prototipe dengan mode demo; banyak baris yang menyebut "Belum ada API" atau "hanya demo" sekarang usang. Setelah v2.0.0 mode demo web hilang dan modul Pesan, Media, Berita, Jelajah, RPS, kontrak, presensi QR, KRS, nilai, bimbingan dan staf sudah punya API di `src/app/api/v1/` (lihat ARCHITECTURE.md). Tabel lama dipertahankan sebagai riwayat; gunakan `openapi.yaml` dan ARCHITECTURE.md untuk keadaan sekarang. Yang **belum diverifikasi**: perilaku di perangkat Android untuk check-in QR dan join kelas, serta Pesan/Media di Production (flag mati).
+
+## Perilaku per modul (riwayat prototipe)
 
 | Modul | Perilaku yang diminta | Batas atau validasi |
 |---|---|---|
@@ -35,7 +37,7 @@ Guard UI bukan otorisasi. Endpoint data yang tersedia memeriksa sesi/scope, role
 
 REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile memakai OAuth authorization code + PKCE dan Bearer JWT dengan scope `profile:read`, `tasks:read`, `schedule:read`, `notifications:read`, `notifications:write`, atau `academic:read` sesuai endpoint. Envelope REST, error, pagination, status code, dan endpoint terperinci ada di [openapi.yaml](openapi.yaml). OAuth protocol routes mempertahankan format protokol Better Auth. Di server mode, Android memakai endpoint baca untuk beranda, tugas, profil, jadwal, kalender mingguan, kelas, metadata katalog MyAcademic, dan notifikasi; web membaca profil, daftar/detail tugas, kalender, kelas, preferensi notifikasi, dan inbox melalui API. Tujuan modul akademik tetap placeholder tanpa integrasi resmi. Belum ada database yang dimigrasikan di lingkungan ini.
 
-## Status migrasi
+## Status migrasi (riwayat prototipe)
 
 | Modul | Status data | API | Selesai |
 |---|---|---|---|
@@ -60,7 +62,7 @@ REST memakai `/api/v1`; resource web menerima session cookie, sedangkan mobile m
 
 Perbarui tabel ini dan OpenAPI pada PR yang memigrasikan modul terkait.
 
-## Status mobile Android
+## Status mobile Android (riwayat prototipe)
 
 | Slice | Status | Catatan |
 |---|---|---|
@@ -133,3 +135,98 @@ Android `AuthService.oauthScopes` kini meminta `academic:read`; skrip provisioni
 3. Pengujian manual mencakup layar kecil/besar, light/dark, pembaca layar, konektivitas terputus, 401/403/429/5xx, refresh bersamaan, sesi kedaluwarsa, dan pemulihan setelah aplikasi dibuka ulang.
 4. Aksi yang mengubah data memiliki konfirmasi, idempotency bila relevan, hasil server yang tegas, audit trail server, serta desain retry yang tidak menggandakan aksi.
 5. UAT oleh pemilik produk/data dan persetujuan rilis direkam sebelum distribusi publik.
+
+
+## MFA for staff and admin accounts (proposal)
+
+_Merged from the former SPEC.md. Not implemented._
+
+Status: **proposal only, not implemented.** Multi-factor authentication is a backlog item from the threat model (compromised admin account) and needs the owner's approval and a migration before any code ships.
+
+### Goal
+
+A stolen password alone must not give access to an admin or lecturer account. Students may enroll voluntarily but are not forced.
+
+### Why now
+
+- Admin accounts can read every student record, change roles and see the audit log. One phished password is a full compromise.
+- The threat model lists MFA as the mitigation for credential stuffing and admin account takeover; it is also a common penetration-test finding.
+- `ac.id` email ownership is not a strong second factor.
+
+### Options
+
+| Option | Pros | Cons | Source of truth |
+|---|---|---|---|
+| TOTP authenticator app | Works offline, familiar, cheap | Shared secret can be phished, users lose devices | Better Auth `twoFactor` plugin |
+| Passkeys / WebAuthn | Phishing-resistant, no shared secret | Browser/device support, recovery still needed | Better Auth `passkey` plugin |
+| Email one-time code | No extra app | Depends on email, weaker against a compromised mailbox | Custom, not preferred as the only factor |
+
+Recommended first step: **TOTP plus single-use recovery codes**, then add passkeys when Better Auth's plugin is reviewed. Email OTP only as a last-resort recovery path through support.
+
+### Proposed behavior
+
+1. Every account with role `admin` or `lecturer` must enroll at the next sign-in after the flag is on; a short grace period keeps them signed in.
+2. Students may opt in from **Akun**.
+3. Recovery codes are generated once, shown once and stored hashed. An admin can reset another account's MFA only through a documented, audited support flow that verifies identity.
+4. Disabling MFA for an admin requires a second admin and is audited.
+5. Sign-in challenge is rate limited per account and IP, like the password step.
+6. Audit events: `mfa.enrolled`, `mfa.disabled`, `mfa.recovery_used`, `mfa.reset_requested`.
+
+### Implementation sketch
+
+- Enable the Better Auth `twoFactor` plugin and run its schema migration (additive).
+- New flag `mfa` (off by default in production) so enrollment can be staged.
+- Web: enrollment screen under **Akun**, challenge step on `/login`, recovery-code download.
+- API: the session must carry the MFA-verified state before staff endpoints accept the request; enforce in the session helper, not only the UI.
+- Mobile: the OAuth flow needs a challenge step; coordinate with the Mobile Agent and update `openapi.yaml`/`ARCHITECTURE.md`.
+- Tests: challenge required, wrong code rejected and rate limited, recovery code single use, disabled MFA rejected for staff, admin reset audited.
+
+### Open decisions (owner)
+
+1. TOTP only, or TOTP plus passkeys?
+2. Required for lecturers, or only admins?
+3. Grace period length and the support process for lost devices.
+
+### Acceptance criteria
+
+- A staff account without a completed second factor cannot read staff or admin endpoints.
+- Recovery works for a lost device without weakening another account.
+- Flag off means no behavior change.
+- Threat model, ARCHITECTURE.md, WORKFLOW.md and release notes updated.
+
+
+## Release notes for the v2 line (draft)
+
+_Merged from the former SPEC.md. It was never published as v2.0.0; see CHECKPOINT.md for the release naming used at shelving._
+
+Status: **draft, not released.** Tag `v2.0.0` and publish the GitHub Release only after the staging soak and limited beta in the launch checklist below, and with the owner's approval (see [WORKFLOW.md](WORKFLOW.md)).
+
+### Highlights
+
+CampusOS is no longer a prototype. Every screen works on real data through the `/api/v1` API shared by the web and Android apps, and demo mode, fixtures and the demo panel are gone.
+
+- **Accounts:** sign-up with a verified ac.id email, onboarding profile (NPM, study program, cohort), password reset, email change, active sessions, data export, account deletion with a 30-day grace period, admin-approved roles.
+- **Academic:** semesters and classes, KRS with SKS and capacity rules, Jelajah catalog and join codes, schedules and calendar from weekly meetings, QR attendance with a camera link, KHS with IPS/IPK, student card, finance information, RPS, course contracts, academic calendar, consultation and final-project guidance.
+- **Teaching:** staff area for lecturers, lab assistants and admins: rosters, announcements, attendance sessions, assignments with grading, RPS and contract editors, guidance inbox.
+- **Administration:** users and roles, approvals, audit log, CSV import with dry run, news CMS, moderation reports.
+- **Social and content:** direct and class-group chat with live updates, blocks and reports; file uploads with signed downloads and submission attachments; news.
+- **Quality and security:** enforced CSP, rate limits, bot protection, audit logging, dependency audit gate, accessibility (axe) and abuse-case e2e tests, bundle budget, threat model, runbooks, incident response, backup procedure, UU PDP retention policy.
+
+### Breaking changes
+
+- `CAMPUSOS_DEMO_MODE=true` is rejected at startup. Remove `CAMPUSOS_DEMO_MODE` and `NEXT_PUBLIC_CAMPUSOS_DEMO_MODE` from every environment. Local development needs a PostgreSQL database.
+- `/api/v1/classes` and `/api/v1/schedule/*` now read the shared academic model. Response shapes are unchanged, but ids are class-offering and semester ids; legacy per-user course data is no longer returned.
+- The classroom attendance QR now encodes `https://<host>/app/absensi#t=<token>`. App scanners must read the `t` fragment value.
+- The simulated study-tools page (`/app/alat-belajar`) was removed.
+
+### Upgrade steps (owner)
+
+1. Apply all pending migrations with `npm run db:migrate` on Preview, then Production (see WORKFLOW.md section 3).
+2. Set the environment variables in WORKFLOW.md (Resend, Turnstile, Supabase, Sentry, `CAMPUSOS_FLAGS`), and delete the demo flags.
+3. Re-provision the mobile OAuth client (`npm run auth:provision-mobile`).
+4. Grant the first admin with `npm run user:set-role -- --role admin` and load data with the CSV import.
+5. Schedule the retention jobs (WORKFLOW.md).
+
+### Known limitations
+
+No automatic integration with campus systems; no MFA; no malware scanning of uploads; chat live updates are best effort (polling every 5 seconds is the source of truth); email and push delivery of notifications are not implemented; the Android app is updated separately.

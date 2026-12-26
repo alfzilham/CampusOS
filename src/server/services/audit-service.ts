@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { AppRole } from "../rbac";
 
-/** Audit retention agreed in docs/PRODUCTION_PLAN.md: 24 months. */
+/** Audit retention agreed in docs/PRD.md: 24 months. */
 export const AUDIT_RETENTION_MONTHS = 24;
 
 export interface AuditEventInput {
